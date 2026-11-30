@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, images: entry.image ? [entry.image] : undefined },
+    openGraph: { title, description, url: path, images: [entry.image || '/opengraph-image'] },
   };
 }
 export default async function Page({ params }: Props) {

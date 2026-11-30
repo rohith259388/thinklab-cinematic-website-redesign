@@ -18,7 +18,7 @@ const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
 });
 
 const defaultMetadata: Metadata = pageMetadata({
-  title: 'Contact',
+  title: 'Contact Our Digital Marketing Team',
   description:
     'Start the next spark. Speak with Thinklab Digital Solutions — Vijayawada, AP, India and Mascot, Sydney, Australia. +61 493 305 496 · +91 93475 80911.',
   path: '/contact',

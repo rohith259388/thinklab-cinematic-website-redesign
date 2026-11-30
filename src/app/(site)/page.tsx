@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Thinklab is a digital marketing agency in Vijayawada and Sydney: SEO, Google Ads, social media, websites, branding and automation. Talk to our team.",
     alternates: { canonical: "/" },
-    openGraph: { url: "https://www.thinklabdigitalsolutions.com/" },
+    openGraph: { url: "https://www.thinklabdigitalsolutions.com/", images: ["/opengraph-image"] },
   };
   const { page } = await siteContent();
   return {

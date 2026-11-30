@@ -14,7 +14,7 @@ const ProjectBendGallery = dynamic(() => import('@/components/home/ProjectBendGa
 });
 
 const defaultMetadata: Metadata = pageMetadata({
-  title: 'Projects',
+  title: 'Marketing & Website Case Studies',
   description: 'Explore Thinklab’s work across websites, Shopify stores, branding, SEO and digital marketing.',
   path: '/projects',
 });

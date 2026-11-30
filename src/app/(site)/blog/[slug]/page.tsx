@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
+import { isoDate, absoluteUrl } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, type: "article", images: entry.image ? [entry.image] : undefined },
+    openGraph: { title, description, url: path, type: "article", images: [entry.image || '/opengraph-image'] },
   };
 }
 export default async function Page({ params }: Props) {
@@ -35,9 +36,9 @@ export default async function Page({ params }: Props) {
             "@type": "BlogPosting",
             headline: entry.title,
             description: entry.summary,
-            image: entry.image || undefined,
-            datePublished: entry.date || undefined,
-            dateModified: entry.date || undefined,
+            image: absoluteUrl(entry.image),
+            datePublished: isoDate(entry.date),
+            dateModified: isoDate(entry.date),
             author: { "@type": "Organization", name: BRAND.name },
             publisher: { "@type": "Organization", name: BRAND.name },
             mainEntityOfPage: `https://www.thinklabdigitalsolutions.com/blog/${slug}`,

@@ -22,6 +22,6 @@ export async function generateMetadata() {
     title,
     description,
     alternates: { canonical: page?.canonical || undefined },
-    openGraph: { title, description, url: page?.canonical || undefined },
+    openGraph: { title, description, url: page?.canonical || undefined, images: ['/opengraph-image'] },
   };
 }

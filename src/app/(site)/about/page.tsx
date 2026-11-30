@@ -21,7 +21,7 @@ const Accordion = dynamic(() => import('@/components/ui/Accordion'), {
 });
 
 const defaultMetadata: Metadata = pageMetadata({
-  title: 'About',
+  title: 'About Our Digital Marketing Agency',
   description:
     'Who we are — the history, mission and vision of Thinklab Digital Solutions, the founders and the squad turning molten ideas into measurable digital growth.',
   path: '/about',

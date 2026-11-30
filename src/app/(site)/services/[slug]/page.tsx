@@ -4,15 +4,25 @@ import { notFound, redirect } from 'next/navigation';
 import { serviceDetails } from '@/lib/live';
 import DetailPage from '@/components/content/DetailPage';
 import { BRAND } from '@/lib/content';
+import { normalizeTitle } from '@/lib/seo';
+
+// Explicit, keyword-bearing titles for the two services an SEO review called out by name;
+// every other service falls back to its normalized (non-shouty) title.
+const SEO_TITLE_OVERRIDES: Record<string, string> = {
+  'digital-marketing': 'Digital Marketing Services in Vijayawada',
+  'website-development': 'Website Development in Vijayawada',
+};
+
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() { return serviceDetails.filter(e => !e.archive).map(e => ({ slug: e.slug })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = serviceDetails.find(e => e.slug === slug);
   if (!entry) return { title: 'Page not found' };
+  const title = SEO_TITLE_OVERRIDES[slug] || normalizeTitle(entry.title);
   const description = entry.summary.slice(0, 160);
   const path = `/services/${slug}`;
-  return { title: entry.title, description, alternates: { canonical: path }, openGraph: { title: entry.title, description, url: path } };
+  return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, images: ['/opengraph-image'] } };
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;

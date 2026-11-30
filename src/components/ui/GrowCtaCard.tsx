@@ -20,7 +20,7 @@ export default function GrowCtaCard({
   title = 'Are You Ready To Grow?',
   subtitle = 'Book A session with the team.',
   buttonText = 'Book Now',
-  buttonHref = '/hammer-time',
+  buttonHref = '/contact',
 }: GrowCtaCardProps) {
   return (
     <div

@@ -14,7 +14,7 @@ import { CmsText } from '@/components/cms/Canvas';
 import { pageMetadata } from '@/lib/seo';
 
 const defaultMetadata: Metadata = pageMetadata({
-  title: 'Services',
+  title: 'SEO, Web & Digital Marketing Services',
   description:
     'Digital marketing, website development, brand strategy, workflow & AI automation, CRM services and strategic planning — every Thinklab service powers a different chamber of one growth engine.',
   path: '/services',

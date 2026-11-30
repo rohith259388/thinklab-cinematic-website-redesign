@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
+import { isoDate } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path },
+    openGraph: { title, description, url: path, images: ['/opengraph-image'] },
   };
 }
 export default async function Page({ params }: Props) {
@@ -25,7 +26,9 @@ export default async function Page({ params }: Props) {
   const entry = (await entries("careers")).find((e) => e.slug === slug);
   if (!entry) notFound();
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
-  const location = entry.blocks.find((b) => b.text.startsWith("Location:"))?.text.replace("Location: ", "");
+  // "Location: Hyderabad, HITEC City Office" -> city "Hyderabad", the rest kept as region/office detail.
+  const rawLocation = entry.blocks.find((b) => b.text.startsWith("Location:"))?.text.replace("Location: ", "");
+  const [city, ...rest] = rawLocation ? rawLocation.split(",").map((s) => s.trim()) : [];
   return (
     <CmsPage>
       <script
@@ -36,10 +39,18 @@ export default async function Page({ params }: Props) {
             "@type": "JobPosting",
             title: entry.title,
             description: entry.summary,
-            datePosted: entry.date || undefined,
+            datePosted: isoDate(entry.date),
             hiringOrganization: { "@type": "Organization", name: BRAND.name, sameAs: "https://www.thinklabdigitalsolutions.com/" },
-            jobLocation: location
-              ? { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: location } }
+            jobLocation: city
+              ? {
+                  "@type": "Place",
+                  address: {
+                    "@type": "PostalAddress",
+                    addressLocality: city,
+                    addressRegion: rest.join(", ") || undefined,
+                    addressCountry: "IN",
+                  },
+                }
               : undefined,
           }),
         }}
