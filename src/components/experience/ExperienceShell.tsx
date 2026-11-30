@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from '@/lib/motion';
+import WebGLGate from './WebGLGate';
 
 const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), {
   ssr: false,
@@ -13,6 +14,10 @@ const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), {
  * client-side navigation transforms the scene instead of restarting it.
  */
 export default function ExperienceShell() {
+  // Mount the heavy WebGL scene once the main thread is idle, so its renderer/shader
+  // setup never competes with first paint and hydration for LCP.
+  const [canMount, setCanMount] = useState(false);
+
   useEffect(() => {
     const onPointer = (e: PointerEvent) => {
       motion.pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -31,5 +36,18 @@ export default function ExperienceShell() {
     };
   }, []);
 
-  return <ExperienceCanvas />;
+  useEffect(() => {
+    const ric = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
+    const cic = window.cancelIdleCallback ?? clearTimeout;
+    const id = ric(() => setCanMount(true));
+    return () => cic(id as number);
+  }, []);
+
+  if (!canMount) return null;
+
+  return (
+    <WebGLGate>
+      <ExperienceCanvas />
+    </WebGLGate>
+  );
 }

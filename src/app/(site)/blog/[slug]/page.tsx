@@ -3,24 +3,48 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
+import { BRAND } from "@/lib/content";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("blog")).find((e) => e.slug === slug);
-  return entry
-    ? {
-        title: ("seoTitle" in entry && entry.seoTitle) || entry.title,
-        description:
-          ("seoDescription" in entry && entry.seoDescription) ||
-          entry.summary.slice(0, 160),
-        alternates: { canonical: entry.canonical || `/blog/${slug}` },
-      }
-    : { title: "Page not found" };
+  if (!entry) return { title: "Page not found" };
+  const title = ("seoTitle" in entry && entry.seoTitle) || entry.title;
+  const description =
+    ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
+  const path = entry.canonical || `/blog/${slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: path, type: "article", images: entry.image ? [entry.image] : undefined },
+  };
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   const entry = (await entries("blog")).find((e) => e.slug === slug);
   if (!entry) notFound();
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
-  return <CmsPage>{<DetailPage entry={entry} page="blog" back="/blog" label="Insights" />}</CmsPage>;
+  return (
+    <CmsPage>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: entry.title,
+            description: entry.summary,
+            image: entry.image || undefined,
+            datePublished: entry.date || undefined,
+            dateModified: entry.date || undefined,
+            author: { "@type": "Organization", name: BRAND.name },
+            publisher: { "@type": "Organization", name: BRAND.name },
+            mainEntityOfPage: `https://www.thinklabdigitalsolutions.com/blog/${slug}`,
+          }),
+        }}
+      />
+      <DetailPage entry={entry} page="blog" back="/blog" label="Insights" />
+    </CmsPage>
+  );
 }

@@ -200,20 +200,20 @@ async function handlePost(req: NextRequest) {
       if (!mime || mime !== file.type)
         throw new Error("Unsupported image format");
 
+      // Re-encode every upload as WebP (keeps transparency, far smaller than PNG/JPEG
+      // for the same visual quality) and cap dimensions so a huge camera-original
+      // doesn't ship to visitors at full resolution.
       let cleaned = bytes;
+      let storedMime = mime;
       try {
         const sharpModule = await import("sharp").then((m) => m.default || m).catch(() => null);
         if (sharpModule) {
           cleaned = await sharpModule(bytes, { limitInputPixels: 40_000_000 })
             .rotate()
-            .toFormat(
-              mime === "image/png"
-                ? "png"
-                : mime === "image/jpeg"
-                  ? "jpeg"
-                  : "webp",
-            )
+            .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
+            .webp({ quality: 82 })
             .toBuffer();
+          storedMime = "image/webp";
         }
       } catch {}
 
@@ -221,7 +221,7 @@ async function handlePost(req: NextRequest) {
       await db.collection("cms_media").insertOne({
         id,
         name: file.name.slice(0, 200),
-        mime,
+        mime: storedMime,
         bytes: cleaned,
         alt: String(form.get("alt") || "").slice(0, 1000),
         created: new Date(),

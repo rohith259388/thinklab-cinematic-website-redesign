@@ -7,11 +7,12 @@ import StageSetter from '@/components/experience/StageSetter';
 import PageHero from '@/components/ui/PageHero';
 import GrowCtaCard from '@/components/ui/GrowCtaCard';
 import { entries } from '@/lib/cms/public';
+import { pageMetadata } from '@/lib/seo';
 
 const ArticleLibrary = dynamic(() => import('@/components/content/ArticleLibrary'), {
   loading: () => <Loader minHeight={400} />,
 });
-const defaultMetadata: Metadata = { title: 'Insights', description: 'Ideas from Thinklab on marketing, websites, brand strategy, CRM, automation and business growth.', alternates: { canonical: '/blog' } };
+const defaultMetadata: Metadata = pageMetadata({ title: 'Insights', description: 'Ideas from Thinklab on marketing, websites, brand strategy, CRM, automation and business growth.', path: '/blog' });
 export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 export default async function BlogPage() {
   const articles = await entries('blog');

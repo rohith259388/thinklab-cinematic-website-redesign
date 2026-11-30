@@ -16,9 +16,12 @@ export default async function CustomPage() {
 }
 export async function generateMetadata() {
   const { page } = await siteContent();
+  const title = page?.seoTitle || page?.title;
+  const description = page?.seoDescription || page?.summary;
   return {
-    title: page?.seoTitle || page?.title,
-    description: page?.seoDescription || page?.summary,
+    title,
+    description,
     alternates: { canonical: page?.canonical || undefined },
+    openGraph: { title, description, url: page?.canonical || undefined },
   };
 }

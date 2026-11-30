@@ -7,16 +7,17 @@ import type { Metadata } from 'next';
 import StageSetter from '@/components/experience/StageSetter';
 import PageHero from '@/components/ui/PageHero';
 import { entries } from '@/lib/cms/public';
+import { pageMetadata } from '@/lib/seo';
 
 const ProjectBendGallery = dynamic(() => import('@/components/home/ProjectBendGallery'), {
   loading: () => <Loader minHeight={500} />,
 });
 
-const defaultMetadata: Metadata = {
+const defaultMetadata: Metadata = pageMetadata({
   title: 'Projects',
   description: 'Explore Thinklab’s work across websites, Shopify stores, branding, SEO and digital marketing.',
-  alternates: { canonical: '/projects' },
-};
+  path: '/projects',
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const { page } = await siteContent();

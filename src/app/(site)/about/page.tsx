@@ -14,17 +14,18 @@ import SectionIntro from '@/components/ui/SectionIntro';
 import Marquee from '@/components/ui/Marquee';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
 import { CmsText } from '@/components/cms/Canvas';
+import { pageMetadata } from '@/lib/seo';
 
 const Accordion = dynamic(() => import('@/components/ui/Accordion'), {
   loading: () => <Loader minHeight={200} />,
 });
 
-const defaultMetadata: Metadata = {
+const defaultMetadata: Metadata = pageMetadata({
   title: 'About',
   description:
     'Who we are — the history, mission and vision of Thinklab Digital Solutions, the founders and the squad turning molten ideas into measurable digital growth.',
-  alternates: { canonical: '/about' },
-};
+  path: '/about',
+});
 export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 
 export default function AboutPage() {

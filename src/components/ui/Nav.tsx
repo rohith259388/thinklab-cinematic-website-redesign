@@ -114,15 +114,21 @@ export default function Nav() {
           {/* Thinklab Digital Solutions Brand Logo (adaptive dark/light) */}
           <div className="relative h-9 sm:h-10 w-auto flex items-center">
             {/* Black logo on light backgrounds */}
-            <img
+            <Image
               src="/images/thinklab-logo-black.png"
               alt="Thinklab Digital Solutions"
+              width={1000}
+              height={311}
+              priority
               className="h-8 sm:h-9 w-auto object-contain hidden [.header-light_&]:block"
             />
             {/* White logo on dark backgrounds */}
-            <img
+            <Image
               src="/images/thinklab-logo-white.png"
               alt="Thinklab Digital Solutions"
+              width={913}
+              height={292}
+              priority
               className="h-8 sm:h-9 w-auto object-contain block [.header-light_&]:hidden"
             />
           </div>
@@ -142,9 +148,11 @@ export default function Nav() {
       <dialog ref={dialog} id="site-menu" aria-label="Site navigation" className="menu-dialog" style={{ '--menu-count': NAV.length + (menu?.length ?? 0) } as CSSProperties} onCancel={() => setOpen(false)} onClose={() => setOpen(false)}>
         <div className="menu-top">
           <Link href="/" className="wordmark flex items-center" onClick={() => setOpen(false)} aria-label="Thinklab — Home">
-            <img
+            <Image
               src="/images/thinklab-logo-black.png"
               alt="Thinklab Digital Solutions"
+              width={1000}
+              height={311}
               className="h-8 sm:h-9 w-auto object-contain"
             />
           </Link>

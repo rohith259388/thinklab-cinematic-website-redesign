@@ -27,7 +27,9 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.thinklabdigitalsolutions.com'),
   title: {
     default: 'Thinklab Digital Solutions — The Right Partner For Digital Growth',
-    template: '%s — Thinklab Digital Solutions',
+    // Short suffix: a per-page title + " | Thinklab" should stay well under the
+    // ~60-character limit search engines display before truncating.
+    template: '%s | Thinklab',
   },
   description: BRAND.descriptor,
   keywords: [
@@ -49,6 +51,9 @@ export const metadata: Metadata = {
     siteName: 'Thinklab Digital Solutions',
     type: 'website',
   },
+  twitter: {
+    card: 'summary_large_image',
+  },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -62,6 +67,52 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const ORG_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': 'https://www.thinklabdigitalsolutions.com/#vijayawada',
+      name: BRAND.name,
+      url: 'https://www.thinklabdigitalsolutions.com/',
+      image: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
+      email: BRAND.email,
+      telephone: '+919347580911',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Vijayawada',
+        addressRegion: 'Andhra Pradesh',
+        addressCountry: 'IN',
+      },
+      sameAs: [
+        'https://www.instagram.com/thinklab_digital_solutions',
+        'https://au.linkedin.com/company/think-lab-digital-solutions',
+        'https://www.facebook.com/share/1CL8BgY2jp/',
+      ],
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': 'https://www.thinklabdigitalsolutions.com/#sydney',
+      name: BRAND.name,
+      url: 'https://www.thinklabdigitalsolutions.com/',
+      image: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
+      email: BRAND.email,
+      telephone: '+61493305496',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Mascot',
+        addressRegion: 'New South Wales',
+        addressCountry: 'AU',
+      },
+      sameAs: [
+        'https://www.instagram.com/thinklab_digital_solutions',
+        'https://au.linkedin.com/company/think-lab-digital-solutions',
+        'https://www.facebook.com/share/1CL8BgY2jp/',
+      ],
+    },
+  ],
+};
+
 export const viewport: Viewport = {
   themeColor: '#050505',
   width: 'device-width',
@@ -72,6 +123,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${leagueSpartan.variable} ${grotesk.variable} ${plex.variable}`}>
       <body className="grain overflow-x-clip bg-[#050505] text-[#fcfcf7]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }}
+        />
         {children}
         <ServiceWorker />
       </body>

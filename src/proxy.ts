@@ -2,8 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const PUBLIC_ADMIN_PATHS = ['/admin/login', '/admin/register'];
 
+// Crawler/file requests that must never fall through to the CMS catch-all page
+// (src/app/(site)/[slug]/page.tsx): that route streams a loading fallback before
+// its notFound() check resolves, so it answers these with 200 instead of 404.
+const KNOWN_NON_ROUTES = new Set(['/sitemap_index.xml', '/llms.txt']);
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  if (KNOWN_NON_ROUTES.has(pathname)) {
+    return new NextResponse('Not Found', { status: 404 });
+  }
 
   // Fast path: no session cookie at all means the workspace can't be opened, so
   // redirect before rendering anything. Expired/revoked sessions are caught by

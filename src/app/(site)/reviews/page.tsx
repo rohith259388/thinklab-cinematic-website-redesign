@@ -8,12 +8,13 @@ import PageHero from '@/components/ui/PageHero';
 import { TESTIMONIALS } from '@/lib/content';
 import { Reveal } from '@/components/ui/Reveal';
 import { CmsText } from '@/components/cms/Canvas';
+import { pageMetadata } from '@/lib/seo';
 
-const defaultMetadata: Metadata = {
+const defaultMetadata: Metadata = pageMetadata({
   title: 'Client Reviews',
   description: 'Hear from the clients and collaborators who work with Thinklab Digital Solutions.',
-  alternates: { canonical: '/reviews' },
-};
+  path: '/reviews',
+});
 export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 
 export default function ReviewsPage() {

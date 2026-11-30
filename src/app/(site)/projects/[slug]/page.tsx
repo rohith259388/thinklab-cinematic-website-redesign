@@ -7,15 +7,17 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("projects")).find((e) => e.slug === slug);
-  return entry
-    ? {
-        title: ("seoTitle" in entry && entry.seoTitle) || entry.title,
-        description:
-          ("seoDescription" in entry && entry.seoDescription) ||
-          entry.summary.slice(0, 160),
-        alternates: { canonical: entry.canonical || `/projects/${slug}` },
-      }
-    : { title: "Page not found" };
+  if (!entry) return { title: "Page not found" };
+  const title = ("seoTitle" in entry && entry.seoTitle) || entry.title;
+  const description =
+    ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
+  const path = entry.canonical || `/projects/${slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: path, images: entry.image ? [entry.image] : undefined },
+  };
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;
