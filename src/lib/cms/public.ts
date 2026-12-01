@@ -58,32 +58,57 @@ const toDocument = (d: Record<string, any>): Document =>
     updated: d.updated instanceof Date ? d.updated.toISOString() : String(d.updated || ''),
   }) as unknown as Document;
 
+async function fetchPublishedDocuments(): Promise<Document[]> {
+  const rows = await withQuickTimeout(
+    getDb().then((db) =>
+      db
+        .collection('cms_documents')
+        .find(
+          { deleted: false, published: { $ne: null } },
+          { projection: { _id: 0, id: 1, kind: 1, slug: 1, published: 1, revision: 1, updated: 1 } },
+        )
+        .sort({ updated: -1 })
+        .toArray(),
+    ),
+    4000,
+  );
+  return rows.map(toDocument);
+}
+
+// At most one background refresh in flight per isolate, so an expired TTL under
+// concurrent requests doesn't fire a fetch per request.
+let refreshing: Promise<void> | null = null;
+function refreshInBackground() {
+  if (refreshing) return;
+  refreshing = fetchPublishedDocuments()
+    .then((docs) => {
+      snap.__cmsPublished = { at: Date.now(), docs };
+    })
+    .catch(() => {
+      // Keep serving the existing snapshot; it'll retry on the next expiry.
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+}
+
 /** Published documents, or null when no database is configured or it is unreachable. */
 const publishedDocuments = cache(async (): Promise<Document[] | null> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return null;
   const current = snap.__cmsPublished;
-  if (current && Date.now() - current.at < PUBLISHED_TTL_MS) return current.docs;
+  if (current) {
+    // Stale-while-revalidate: an expired snapshot is still served immediately — the
+    // request never blocks on a DB round-trip — while a background fetch refreshes
+    // it for the requests that follow.
+    if (Date.now() - current.at >= PUBLISHED_TTL_MS) refreshInBackground();
+    return current.docs;
+  }
   try {
-    const rows = await withQuickTimeout(
-      getDb().then((db) =>
-        db
-          .collection('cms_documents')
-          .find(
-            { deleted: false, published: { $ne: null } },
-            { projection: { _id: 0, id: 1, kind: 1, slug: 1, published: 1, revision: 1, updated: 1 } },
-          )
-          .sort({ updated: -1 })
-          .toArray(),
-      ),
-      4000,
-    );
-    const docs = rows.map(toDocument);
+    const docs = await fetchPublishedDocuments();
     snap.__cmsPublished = { at: Date.now(), docs };
     return docs;
   } catch {
-    // Serve the last good snapshot rather than silently reverting to built-in defaults.
-    if (current) return current.docs;
     console.warn('[cms] Database unavailable, using static content fallback.');
     return null;
   }
