@@ -38,15 +38,17 @@ export default function HomeJourney() {
     const playHero = () => {
       if (intro) return;
       intro = gsap.timeline();
+      // Position-only reveal: content is visible in server HTML (no JS/slow load never
+      // shows a blank hero), GSAP only slides it into place — it never sets opacity to 0.
       intro
-        .fromTo('[data-hero-badge]', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out' })
+        .fromTo('[data-hero-badge]', { y: 26 }, { y: 0, duration: 0.9, ease: 'power3.out' })
         .fromTo(
           '[data-hero-line]',
-          { yPercent: 112, rotate: 3, autoAlpha: 0 },
-          { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1.25, stagger: 0.12, ease: 'power4.out' },
+          { yPercent: 112, rotate: 3 },
+          { yPercent: 0, rotate: 0, duration: 1.25, stagger: 0.12, ease: 'power4.out' },
           '-=0.5',
         )
-        .fromTo('[data-hero-ui]', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.09, ease: 'power3.out' }, '-=0.7');
+        .fromTo('[data-hero-ui]', { y: 26 }, { y: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out' }, '-=0.7');
     };
 
     const onReady = () => playHero();
@@ -120,23 +122,23 @@ export default function HomeJourney() {
     <section ref={wrap} className="journey" aria-label="The Living Idea">
       <div className="journey-stage">
         <div ref={heroIn} className="hero-composition">
-          <div data-hero-badge className="hero-eyebrow opacity-0">
+          <div data-hero-badge className="hero-eyebrow">
             <span className="status-dot" />{' '}
             <CmsText field="hero.badge">Helping Brands Grow Faster Online.</CmsText>
           </div>
           <h1 className="hero-title">
             <span className="hero-title-left">
-              <span data-hero-line className="block opacity-0">
+              <span data-hero-line className="block">
                 <CmsText field="hero.title.left">The Right Partner</CmsText>
               </span>
             </span>
             <span className="hero-title-right">
-              <span data-hero-line className="block opacity-0">
+              <span data-hero-line className="block">
                 <CmsText field="hero.title.right">For Digital <em>Growth.</em></CmsText>
               </span>
             </span>
           </h1>
-          <div data-hero-ui className="hero-description opacity-0">
+          <div data-hero-ui className="hero-description">
             <span className="micro-label">
               <CmsText field="hero.kicker">SMALL SPARK. BIG IMPACT.</CmsText>
             </span>
@@ -149,7 +151,7 @@ export default function HomeJourney() {
               <CmsText field="hero.cta">Contact Us</CmsText> <ArrowUpRight size={17} />
             </Link>
           </div>
-          <div data-hero-ui className="hero-coordinate opacity-0">
+          <div data-hero-ui className="hero-coordinate">
             <span>
               <CmsText field="hero.reviews">★ 200+ 5 STAR REVIEWS</CmsText>
             </span>

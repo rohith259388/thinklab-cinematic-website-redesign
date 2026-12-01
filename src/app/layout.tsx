@@ -123,6 +123,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${leagueSpartan.variable} ${grotesk.variable} ${plex.variable}`}>
       <body className="grain overflow-x-clip bg-[#050505] text-[#fcfcf7]">
+        {/*
+          Runs synchronously before paint. Without it the intro overlay stays
+          display:none (see .intro-overlay in globals.css), so the real page is what
+          shows when JavaScript never runs — e.g. a crawler or a user with JS disabled.
+          With JS, this flips it on before the first frame, so the animated intro still
+          plays exactly as before for everyone else.
+        */}
+        <script
+          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }}

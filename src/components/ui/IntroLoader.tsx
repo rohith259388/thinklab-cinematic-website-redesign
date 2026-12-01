@@ -201,7 +201,7 @@ export default function IntroLoader() {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[9999] overflow-hidden bg-[#050505] text-white pointer-events-none select-none will-change-transform"
+      className="intro-overlay overflow-hidden bg-[#050505] text-white pointer-events-none select-none will-change-transform"
       aria-label="thinklab"
     >
       <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
