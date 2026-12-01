@@ -100,6 +100,14 @@ export default function DetailPage({ entry: originalEntry, page, back, label }: 
       {toc.length > 0 && <ContentToc toc={toc} mobile />}
       <RichContent doc={doc} editable={editing} html={html} />
       {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}
+      {page === 'blog' && /vijayawada/i.test(`${entry.slug} ${entry.title} ${entry.category}`) && (
+        <p className="mt-6 text-sm text-[#aaa6b2]">
+          Looking for digital marketing in Vijayawada? See our{' '}
+          <Link href="/services/digital-marketing" className="underline underline-offset-4">
+            Digital Marketing services
+          </Link>.
+        </p>
+      )}
       {isJob && <CareerApplyForm role={entry.title} roleSlug={entry.slug} />}
       <div className="detail-end">{!isJob && <><Link href={destination} className="btn-drop px-7 py-4">{cta}<ArrowUpRight size={18} /></Link><p className="mt-6 text-xs text-[#aaa6b2]">Have a different challenge in mind? We’d love to hear it.</p></>}<GalleryBackLink href={back} className="text-link mt-7"><ArrowLeft size={15} /> Back to {label.toLowerCase()}</GalleryBackLink></div>
     </article></div></div></>;

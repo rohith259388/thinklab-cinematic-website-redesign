@@ -131,7 +131,7 @@ export function SectionView({
             {s.items.map((it, i) => {
               const card = (
                 <>
-                  {it.image && <img src={it.image} alt="" loading="lazy" className="cms-s-card-img" {...pick(`items:${i}:image`)} />}
+                  {it.image && <img src={it.image} alt={it.title} loading="lazy" className="cms-s-card-img" {...pick(`items:${i}:image`)} />}
                   <span className="cms-s-index">{String(i + 1).padStart(2, '0')}</span>
                   <h3 {...e(`items:${i}:title`)}>{it.title}</h3>
                   <Paragraphs text={it.body} edit={e(`items:${i}:body`)} />
@@ -179,7 +179,7 @@ export function SectionView({
               <blockquote key={i} className="cms-s-card cms-s-testimonial">
                 <Paragraphs text={it.body} edit={e(`items:${i}:body`)} />
                 <footer>
-                  {it.image && <img src={it.image} alt="" loading="lazy" {...pick(`items:${i}:image`)} />}
+                  {it.image && <img src={it.image} alt={it.title} loading="lazy" {...pick(`items:${i}:image`)} />}
                   <span {...e(`items:${i}:title`)}>{it.title}</span>
                 </footer>
               </blockquote>
