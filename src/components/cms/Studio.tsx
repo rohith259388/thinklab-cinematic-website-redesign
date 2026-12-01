@@ -15,6 +15,7 @@ import InsightRichEditor from "./InsightRichEditor";
 import { blocksToHtml } from "@/lib/cms/html-migration";
 import { baseLinks } from "./builder/shared";
 import { builtInPages } from "@/lib/cms/blocks";
+import { compressImageForUpload } from "@/lib/image-compress";
 import "./studio.css";
 import "./builder/builder.css";
 type Field = { key: string; value: string; global: boolean };
@@ -1011,8 +1012,9 @@ export default function Studio({
                   const file = e.target.files?.[0];
                   if (!file) return;
                   void run(async () => {
+                    const compressed = await compressImageForUpload(file);
                     const form = new FormData();
-                    form.set("file", file);
+                    form.set("file", compressed);
                     form.set(
                       "alt",
                       prompt("Describe this image for accessibility") || "",

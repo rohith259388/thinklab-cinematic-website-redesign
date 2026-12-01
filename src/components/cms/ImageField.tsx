@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef } from 'react';
+import { compressImageForUpload } from '@/lib/image-compress';
 
 interface Asset {
   id: string;
@@ -32,8 +33,9 @@ export default function ImageField({
     setUploading(true);
     setError('');
     try {
+      const compressed = await compressImageForUpload(file);
       const form = new FormData();
-      form.set('file', file);
+      form.set('file', compressed);
       form.set('alt', file.name.replace(/\.[^/.]+$/, ''));
       const res = await fetch('/api/cms/upload', {
         method: 'POST',
