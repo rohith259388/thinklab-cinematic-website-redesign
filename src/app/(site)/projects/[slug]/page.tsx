@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
-import { stripBrandSuffix } from "@/lib/seo";
+import { stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -28,12 +28,25 @@ export default async function Page({ params }: Props) {
     notFound();
   }
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
-  return <CmsPage>{(
-    <DetailPage
-      entry={entry}
-      page="projects"
-      back="/projects"
-      label="Projects"
-    />
-  )}</CmsPage>;
+  return (
+    <CmsPage>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbSchema([
+              { name: "Projects", path: "/projects" },
+              { name: entry.title, path: `/projects/${slug}` },
+            ]),
+          ),
+        }}
+      />
+      <DetailPage
+        entry={entry}
+        page="projects"
+        back="/projects"
+        label="Projects"
+      />
+    </CmsPage>
+  );
 }

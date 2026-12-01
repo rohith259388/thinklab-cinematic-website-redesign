@@ -86,6 +86,17 @@ export default async function HomePage() {
       {
         <>
           <StageSetter page="home" />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: BRAND.name,
+                url: "https://www.thinklabdigitalsolutions.com/",
+              }),
+            }}
+          />
           {/* 1. HERO SECTION */}
           <HomeJourney />
 

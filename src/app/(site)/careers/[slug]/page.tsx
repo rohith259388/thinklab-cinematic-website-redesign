@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
-import { isoDate, stripBrandSuffix } from "@/lib/seo";
+import { isoDate, stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -45,27 +45,33 @@ export default async function Page({ params }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "JobPosting",
-            title: entry.title,
-            description: entry.summary,
-            datePosted: isoDate(entry.date),
-            employmentType: jobType || undefined,
-            hiringOrganization: { "@type": "Organization", name: BRAND.name, sameAs: "https://www.thinklabdigitalsolutions.com/" },
-            jobLocation: city
-              ? {
-                  "@type": "Place",
-                  address: {
-                    "@type": "PostalAddress",
-                    streetAddress: officeDetail,
-                    addressLocality: city,
-                    addressRegion: CITY_REGION[city],
-                    addressCountry: "IN",
-                  },
-                }
-              : undefined,
-          }),
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "JobPosting",
+              title: entry.title,
+              description: entry.summary,
+              datePosted: isoDate(entry.date),
+              employmentType: jobType || undefined,
+              hiringOrganization: { "@type": "Organization", name: BRAND.name, sameAs: "https://www.thinklabdigitalsolutions.com/" },
+              jobLocation: city
+                ? {
+                    "@type": "Place",
+                    address: {
+                      "@type": "PostalAddress",
+                      streetAddress: officeDetail,
+                      addressLocality: city,
+                      addressRegion: CITY_REGION[city],
+                      addressCountry: "IN",
+                    },
+                  }
+                : undefined,
+            },
+            breadcrumbSchema([
+              { name: "Careers", path: "/careers" },
+              { name: entry.title, path: `/careers/${slug}` },
+            ]),
+          ]),
         }}
       />
       <DetailPage entry={entry} page="about" back="/careers" label="Careers" />

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
-import { isoDate, absoluteUrl, stripBrandSuffix } from "@/lib/seo";
+import { isoDate, absoluteUrl, stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -34,18 +34,24 @@ export default async function Page({ params }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: entry.title,
-            description: entry.summary,
-            image: absoluteUrl(entry.image),
-            datePublished: isoDate(entry.date),
-            dateModified: isoDate(entry.date),
-            author: { "@type": "Organization", name: BRAND.name },
-            publisher: { "@type": "Organization", name: BRAND.name },
-            mainEntityOfPage: `https://www.thinklabdigitalsolutions.com/blog/${slug}`,
-          }),
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "BlogPosting",
+              headline: entry.title,
+              description: entry.summary,
+              image: absoluteUrl(entry.image),
+              datePublished: isoDate(entry.date),
+              dateModified: isoDate(entry.date),
+              author: { "@type": "Organization", name: BRAND.name },
+              publisher: { "@type": "Organization", name: BRAND.name },
+              mainEntityOfPage: `https://www.thinklabdigitalsolutions.com/blog/${slug}`,
+            },
+            breadcrumbSchema([
+              { name: "Insights", path: "/blog" },
+              { name: entry.title, path: `/blog/${slug}` },
+            ]),
+          ]),
         }}
       />
       <DetailPage entry={entry} page="blog" back="/blog" label="Insights" />

@@ -28,6 +28,20 @@ export function normalizeTitle(title: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+/** BreadcrumbList schema for a listing page -> its detail page. */
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
 /** Relative image paths aren't valid in JSON-LD; schema.org fields need an absolute URL. */
 export function absoluteUrl(path: string | undefined): string | undefined {
   if (!path) return undefined;
