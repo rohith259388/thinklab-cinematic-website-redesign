@@ -4,6 +4,11 @@ import './globals.css';
 import { BRAND } from '@/lib/content';
 import ServiceWorker from '@/components/ui/ServiceWorker';
 
+// League Spartan is the body/display font (--font-display, --font-body) used for the
+// hero heading — the only one worth preloading. Space Grotesk has exactly one
+// narrow use (studio.css) and IBM Plex Mono, despite appearing in a couple of
+// above-the-fold micro-labels, is small muted text that isn't the LCP element —
+// neither is worth the extra <link rel="preload">.
 const leagueSpartan = League_Spartan({
   subsets: ['latin'],
   variable: '--font-league-spartan',
@@ -14,6 +19,7 @@ const grotesk = Space_Grotesk({
   subsets: ['latin'],
   variable: '--font-grotesk',
   display: 'swap',
+  preload: false,
 });
 
 const plex = IBM_Plex_Mono({
@@ -21,6 +27,7 @@ const plex = IBM_Plex_Mono({
   weight: ['400', '500'],
   variable: '--font-plex',
   display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
