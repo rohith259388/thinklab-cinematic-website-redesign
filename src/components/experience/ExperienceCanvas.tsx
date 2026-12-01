@@ -149,11 +149,20 @@ const subscribePt = (cb: () => void) => {
 };
 const ptActive = () => Boolean(document.documentElement.dataset.pt);
 
+// True while the tab is in the background — no point spending GPU/CPU on an invisible frame.
+const subscribeVisibility = (cb: () => void) => {
+  document.addEventListener('visibilitychange', cb);
+  return () => document.removeEventListener('visibilitychange', cb);
+};
+const isHidden = () => document.hidden;
+
 export default function ExperienceCanvas() {
   const quality = useMemo<Quality>(() => detectQuality(), []);
   // Freeze the organism (and its bloom pass) during transitions so the main thread and GPU
   // are free for the panel morph — matters most on low-power Windows/Android devices.
-  const paused = useSyncExternalStore(subscribePt, ptActive, () => false);
+  const transitioning = useSyncExternalStore(subscribePt, ptActive, () => false);
+  const hidden = useSyncExternalStore(subscribeVisibility, isHidden, () => false);
+  const paused = transitioning || hidden;
 
   useEffect(() => {
     motion.reduced = quality === 'low';
