@@ -2,13 +2,21 @@
 
 import React, { useEffect, useState } from 'react';
 
+// Computed once per page load and reused by every 3D component: testing with
+// getContext() is the only reliable way to detect WebGL support, but it's also what
+// triggers the browser's own "context could not be created" console message when
+// it's off — so every extra attempt was another copy of that message.
+let cached: boolean | null = null;
+
 export function hasWebGL(): boolean {
+  if (cached !== null) return cached;
   try {
     const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    cached = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
   } catch {
-    return false;
+    cached = false;
   }
+  return cached;
 }
 
 /** Swallows a render-time failure from the 3D scene so the rest of the site keeps working. */

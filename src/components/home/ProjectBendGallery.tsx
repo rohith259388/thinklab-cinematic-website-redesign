@@ -6,6 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 import * as THREE from 'three';
 import type { ProjectCard } from './ProjectGallery';
 import { useProjectTransition } from '@/components/transition/ProjectTransition';
+import { hasWebGL } from '@/components/experience/WebGLGate';
 import {
   CARD_VERT,
   CARD_FRAG,
@@ -46,18 +47,16 @@ export default function ProjectBendGallery({
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: true,
-      });
-    } catch {
+    if (!hasWebGL()) {
       canvas.dataset.galleryReady = '1'; // flat DOM cards are ready immediately
       return; // WebGL fallback
     }
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+    });
     setGl(true);
 
     // Tell the card ↔ hero transition when every logo is on the GPU, so the closing
@@ -198,12 +197,14 @@ export default function ProjectBendGallery({
     let prevY = window.scrollY;
     let vel = 0;
     let raf = 0;
-    const clock = new THREE.Clock();
+    // THREE.Clock is deprecated; Timer is its replacement (needs an explicit update() per frame).
+    const timer = new THREE.Timer();
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      timer.update();
       if (deferred.length && !document.documentElement.dataset.pt) loadDeferred(false);
-      const t = clock.getElapsedTime();
+      const t = timer.getElapsed();
       const dy = window.scrollY - prevY;
       prevY = window.scrollY;
       vel += ((dy / H) * 6 - vel) * 0.1;
