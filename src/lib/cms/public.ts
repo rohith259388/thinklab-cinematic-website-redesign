@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { getDb, document } from './store';
+import { getDb, document, requestContext } from './store';
 import { session } from './auth';
 import { emptyContent, type Content, type Kind, type Document } from './schema';
 import { projects, articles, careers } from '../live';
@@ -90,6 +90,15 @@ function refreshInBackground() {
     .finally(() => {
       refreshing = null;
     });
+  // On Cloudflare Workers the isolate can be torn down right after the response is
+  // sent, which would kill this fire-and-forget fetch before it finishes — waitUntil
+  // keeps the worker alive until it settles. requestContext() is null on plain
+  // Node.js (next dev/start), where there's no such teardown to worry about.
+  try {
+    requestContext()?.waitUntil(refreshing);
+  } catch {
+    // no-op
+  }
 }
 
 /** Published documents, or null when no database is configured or it is unreachable. */

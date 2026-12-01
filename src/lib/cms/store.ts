@@ -39,7 +39,7 @@ const g = globalThis as typeof globalThis & {
 };
 const perRequest = new WeakMap<object, Promise<MongoClient>>();
 
-function requestContext(): { waitUntil(p: Promise<unknown>): void } | null {
+export function requestContext(): { waitUntil(p: Promise<unknown>): void } | null {
   try {
     return (getCloudflareContext().ctx as { waitUntil(p: Promise<unknown>): void }) ?? null;
   } catch {
