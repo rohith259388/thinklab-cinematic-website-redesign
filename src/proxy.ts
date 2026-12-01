@@ -7,8 +7,29 @@ const PUBLIC_ADMIN_PATHS = ['/admin/login', '/admin/register'];
 // its notFound() check resolves, so it answers these with 200 instead of 404.
 const KNOWN_NON_ROUTES = new Set(['/sitemap_index.xml', '/llms.txt']);
 
+// Only the production apex/www hosts get canonicalized — everything else (localhost,
+// Vercel/Cloudflare preview URLs, *.loca.lt tunnels) is left alone so dev/preview keep working.
+const PROD_HOST = 'www.thinklabdigitalsolutions.com';
+const APEX_HOST = 'thinklabdigitalsolutions.com';
+
+/** Collapses http(s)://[www.]thinklabdigitalsolutions.com into one canonical https://www. host. */
+function canonicalRedirect(req: NextRequest): NextResponse | null {
+  const host = req.headers.get('host') || '';
+  if (host !== APEX_HOST && host !== PROD_HOST) return null;
+  const proto = req.headers.get('x-forwarded-proto') || req.nextUrl.protocol.replace(':', '');
+  if (host === PROD_HOST && proto === 'https') return null;
+  const url = req.nextUrl.clone();
+  url.protocol = 'https:';
+  url.host = PROD_HOST;
+  url.port = '';
+  return NextResponse.redirect(url, 301);
+}
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  const canonical = canonicalRedirect(req);
+  if (canonical) return canonical;
 
   if (KNOWN_NON_ROUTES.has(pathname)) {
     return new NextResponse('Not Found', { status: 404 });
