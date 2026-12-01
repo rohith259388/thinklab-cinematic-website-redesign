@@ -161,9 +161,6 @@ export default function HomeJourney() {
           </div>
           <div data-hero-ui className="hero-coordinate">
             <span>
-              <CmsText field="hero.reviews">★ 200+ 5 STAR REVIEWS</CmsText>
-            </span>
-            <span>
               <CmsText field="hero.locations">INDIA ↔ AUSTRALIA</CmsText>
             </span>
           </div>

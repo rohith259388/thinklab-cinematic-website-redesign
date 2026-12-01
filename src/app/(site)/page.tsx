@@ -9,7 +9,6 @@ import { ArrowUpRight, Mail, Phone, Plus, Star } from "lucide-react";
 import {
   BRAND,
   SERVICES,
-  STATS,
   HOME_FAQS,
   WHY_US,
   FEATURES,
@@ -21,7 +20,7 @@ import HomeJourney from "@/components/home/HomeJourney";
 import InsightsBento from "@/components/home/InsightsBento";
 import { entries, siteContent } from "@/lib/cms/public";
 import { CmsText } from "@/components/cms/Canvas";
-import { Reveal, CountUp, SplitWords } from "@/components/ui/Reveal";
+import { Reveal, SplitWords } from "@/components/ui/Reveal";
 
 const ProjectBendGallery = dynamic(() => import("@/components/home/ProjectBendGallery"), {
   loading: () => <Loader minHeight={500} />,
@@ -324,24 +323,6 @@ export default async function HomePage() {
                     </Reveal>
                   </div>
                 </div>
-              </div>
-
-              {/* STATISTICS SECTION */}
-              <div className="stats-line">
-                {STATS.map((s, i) => (
-                  <Reveal key={s.label} delay={i * 0.08}>
-                    <p>
-                      <CountUp
-                        end={s.value}
-                        prefix={s.prefix ?? ""}
-                        suffix={s.suffix ?? ""}
-                      />
-                    </p>
-                    <span className="micro-label">
-                      <CmsText field={`home.stats.label.${i}`}>{s.label}</CmsText>
-                    </span>
-                  </Reveal>
-                ))}
               </div>
             </section>
 
