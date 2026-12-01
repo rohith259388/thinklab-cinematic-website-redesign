@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { getDb, document } from './store';
 import { session } from './auth';
 import { emptyContent, type Content, type Kind, type Document } from './schema';
+import { type RedirectRule } from './redirects';
 import { projects, articles, careers } from '../live';
 
 export const previewDocument = cache(async () => {
@@ -40,10 +41,18 @@ async function withQuickTimeout<T>(promise: Promise<T>, ms = 2000): Promise<T> {
 // that handled the publish; other isolates pick the change up within PUBLISHED_TTL_MS.
 const PUBLISHED_TTL_MS = 15_000;
 type Snapshot = { at: number; docs: Document[] };
-const snap = globalThis as typeof globalThis & { __cmsPublished?: Snapshot | null };
+type RedirectSnapshot = { at: number; rules: RedirectRule[] };
+const snap = globalThis as typeof globalThis & {
+  __cmsPublished?: Snapshot | null;
+  __cmsRedirects?: RedirectSnapshot | null;
+};
 
 export function invalidatePublishedCache() {
   snap.__cmsPublished = null;
+}
+
+export function invalidateRedirectsCache() {
+  snap.__cmsRedirects = null;
 }
 
 const toDocument = (d: Record<string, any>): Document =>
@@ -168,3 +177,53 @@ export const siteContent = cache(async (slugOverride?: string) => {
     .sort((a, b) => a.title.localeCompare(b.title));
   return { page, global, previewId: preview?.id || null, menu };
 });
+
+/** Active URL redirect rules configured in Admin Studio, cached for 15s. */
+const publishedRedirects = cache(async (): Promise<RedirectRule[]> => {
+  const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
+  if (!uri) return [];
+  const current = snap.__cmsRedirects;
+  if (current && Date.now() - current.at < PUBLISHED_TTL_MS) return current.rules;
+  try {
+    const rows = await withQuickTimeout(
+      getDb().then((db) =>
+        db
+          .collection('cms_redirects')
+          .find({ enabled: { $ne: false } }, { projection: { _id: 0 } })
+          .sort({ updatedAt: -1 })
+          .toArray(),
+      ),
+      3000,
+    );
+    const rules: RedirectRule[] = rows.map((r) => ({
+      id: String(r.id || ''),
+      from: String(r.from || ''),
+      to: String(r.to || ''),
+      code: Number(r.code) === 302 ? 302 : 301,
+      enabled: r.enabled !== false,
+      note: typeof r.note === 'string' ? r.note : '',
+      updatedAt: r.updatedAt instanceof Date ? r.updatedAt.toISOString() : String(r.updatedAt || ''),
+    }));
+    snap.__cmsRedirects = { at: Date.now(), rules };
+    return rules;
+  } catch {
+    return current ? current.rules : [];
+  }
+});
+
+/** Resolves an active redirect rule matching `rawPath` (trailing-slash and case-insensitive safe). */
+export async function resolveRedirect(rawPath: string): Promise<RedirectRule | null> {
+  if (!rawPath) return null;
+  let clean = rawPath.split(/[?#]/)[0].trim();
+  if (!clean.startsWith('/')) clean = '/' + clean;
+  clean = clean.replace(/\/{2,}/g, '/');
+  if (clean.length > 1) clean = clean.replace(/\/+$/, '');
+  if (clean === '/') return null;
+
+  const rules = await publishedRedirects();
+  if (!rules.length) return null;
+  const exact = rules.find((r) => r.enabled && r.from === clean);
+  if (exact) return exact;
+  const lower = clean.toLowerCase();
+  return rules.find((r) => r.enabled && r.from.toLowerCase() === lower) ?? null;
+}

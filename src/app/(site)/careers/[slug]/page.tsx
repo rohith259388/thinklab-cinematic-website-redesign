@@ -1,7 +1,7 @@
 import CmsPage from '@/components/cms/Page';
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { entries, previewDocument } from "@/lib/cms/public";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { entries, previewDocument, resolveRedirect } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -19,6 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;
+  const redir = await resolveRedirect(`/careers/${slug}`);
+  if (redir) {
+    if (redir.code === 301) permanentRedirect(redir.to);
+    redirect(redir.to);
+  }
   const entry = (await entries("careers")).find((e) => e.slug === slug);
   if (!entry) notFound();
   if (entry.archive && !(await previewDocument())) redirect(entry.source);

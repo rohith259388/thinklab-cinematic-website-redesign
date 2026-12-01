@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { getDb, documents, document, releaseDb } from "@/lib/cms/store";
-import { invalidatePublishedCache } from "@/lib/cms/public";
+import { invalidatePublishedCache, invalidateRedirectsCache } from "@/lib/cms/public";
+import { validateRedirectInput } from "@/lib/cms/redirects";
 import {
   hashPassword,
   verifyPassword,
@@ -87,6 +88,24 @@ async function handleGet(req: NextRequest) {
     if (action === "documents") {
       const kind = req.nextUrl.searchParams.get("kind") || undefined;
       return json(await documents(kind));
+    }
+    if (action === "redirects") {
+      const rules = await db
+        .collection("cms_redirects")
+        .find({}, { projection: { _id: 0 } })
+        .sort({ updatedAt: -1 })
+        .toArray();
+      return json(
+        rules.map((r) => ({
+          id: r.id,
+          from: r.from,
+          to: r.to,
+          code: Number(r.code) === 302 ? 302 : 301,
+          enabled: r.enabled !== false,
+          note: r.note || "",
+          updatedAt: r.updatedAt instanceof Date ? r.updatedAt.toISOString() : String(r.updatedAt || ""),
+        })),
+      );
     }
     return json(await documents());
   } catch (e) {
@@ -641,7 +660,7 @@ async function handlePost(req: NextRequest) {
 
     const token = getTokenFromReq(req);
     const user = await requireUser(
-      ["publish", "unpublish", "delete", "user"].includes(action || ""),
+      ["publish", "unpublish", "delete", "user", "redirect-save", "redirect-delete", "rename-slug"].includes(action || ""),
       token
     );
 
@@ -692,6 +711,141 @@ async function handlePost(req: NextRequest) {
       return json({ ok: true });
     }
 
+    if (action === "redirect-save") {
+      const parsed = validateRedirectInput(b);
+      const id = typeof b.id === "string" && b.id.trim() ? b.id.trim() : "";
+
+      const conflict = await db.collection("cms_redirects").findOne({
+        from: parsed.from,
+        ...(id ? { id: { $ne: id } } : {}),
+      });
+      if (conflict) {
+        throw new Error(`A redirect from "${parsed.from}" already exists. Edit that rule instead.`);
+      }
+
+      // Guard against immediate 2-hop loop (A -> B while active B -> A exists)
+      const cleanDest = parsed.to.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+      const reverseHit = await db.collection("cms_redirects").findOne({
+        from: cleanDest,
+        enabled: true,
+        ...(id ? { id: { $ne: id } } : {}),
+      });
+      if (reverseHit && String(reverseHit.to || "").split(/[?#]/)[0].replace(/\/+$/, "") === parsed.from) {
+        throw new Error(`Loop detected: "${cleanDest}" already redirects back to "${parsed.from}".`);
+      }
+
+      const now = new Date();
+      if (id) {
+        const res = await db.collection("cms_redirects").updateOne(
+          { id },
+          { $set: { ...parsed, updatedAt: now } },
+        );
+        if (!res.matchedCount) throw new Error("Redirect rule not found");
+      } else {
+        await db.collection("cms_redirects").insertOne({
+          id: randomUUID(),
+          ...parsed,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+
+      invalidateRedirectsCache();
+      try {
+        revalidatePath(parsed.from);
+        revalidatePath("/", "layout");
+      } catch {}
+      const rules = await db
+        .collection("cms_redirects")
+        .find({}, { projection: { _id: 0 } })
+        .sort({ updatedAt: -1 })
+        .toArray();
+      return json({ ok: true, rules });
+    }
+
+    if (action === "redirect-delete") {
+      const id = typeof b.id === "string" ? b.id.trim() : "";
+      if (!id) throw new Error("Redirect ID is required");
+      await db.collection("cms_redirects").deleteOne({ id });
+      invalidateRedirectsCache();
+      try {
+        revalidatePath("/", "layout");
+      } catch {}
+      return json({ ok: true });
+    }
+
+    if (action === "rename-slug") {
+      const d = await db.collection("cms_documents").findOne({ id: b.id });
+      if (!d || d.deleted) throw new Error("Document not found");
+      if (b.revision !== d.revision) {
+        throw new Error("Conflict: reload the latest draft before changing URL.");
+      }
+      if (
+        d.kind === "global" ||
+        (d.kind === "page" &&
+          ["/", "about", "services", "projects", "reviews", "blog", "careers", "contact"].includes(d.slug))
+      ) {
+        throw new Error("Built-in route URLs cannot be renamed.");
+      }
+
+      const newSlug = validateSlug(b.newSlug, d.kind as any);
+      if (
+        d.kind === "page" &&
+        ["projects", "blog", "careers", "services", "about", "contact", "reviews"].includes(newSlug)
+      ) {
+        throw new Error("This route is reserved");
+      }
+      if (newSlug === d.slug) throw new Error("New URL slug is the same as the current slug.");
+
+      const dup = await db.collection("cms_documents").findOne({
+        kind: d.kind,
+        slug: newSlug,
+        deleted: false,
+        id: { $ne: d.id },
+      });
+      if (dup) throw new Error("That URL slug is already in use.");
+
+      const oldPath = documentPath({ kind: d.kind, slug: d.slug } as any);
+      const newPath = documentPath({ kind: d.kind, slug: newSlug } as any);
+      const now = new Date();
+
+      await db.collection("cms_documents").updateOne(
+        { id: d.id },
+        { $set: { slug: newSlug, updated: now }, $inc: { revision: 1 } },
+      );
+
+      let redirectCreated = false;
+      if (b.createRedirect !== false && oldPath !== newPath) {
+        await db.collection("cms_redirects").updateOne(
+          { from: oldPath },
+          {
+            $set: {
+              from: oldPath,
+              to: newPath,
+              code: 301,
+              enabled: true,
+              note: `Auto-created when ${d.kind} URL changed to ${newPath}`,
+              updatedAt: now,
+            },
+            $setOnInsert: { id: randomUUID(), createdAt: now },
+          },
+          { upsert: true },
+        );
+        redirectCreated = true;
+      }
+
+      invalidatePublishedCache();
+      invalidateRedirectsCache();
+      try {
+        revalidatePath(oldPath);
+        revalidatePath(newPath);
+        revalidatePath("/", "layout");
+        revalidatePath("/sitemap.xml");
+      } catch {}
+
+      return json({ ok: true, doc: await document(d.id), redirectCreated });
+    }
+
     if (action === "create") {
       if (!kinds.includes(b.kind) || b.kind === "global")
         throw new Error("Invalid collection");
@@ -713,8 +867,8 @@ async function handlePost(req: NextRequest) {
       const id = randomUUID();
       const content =
         b.content && typeof b.content === "object"
-          ? validateContent({ ...emptyContent(b.title || slug), ...b.content })
-          : validateContent(emptyContent(b.title || slug));
+          ? validateContent({ ...emptyContent(b.title || slug), ...b.content }, b.kind)
+          : validateContent(emptyContent(b.title || slug), b.kind);
 
       await db.collection("cms_documents").insertOne({
         id,
@@ -742,7 +896,7 @@ async function handlePost(req: NextRequest) {
       throw new Error("Conflict: reload the latest draft before saving.");
 
     let content = d.draft;
-    if (action === "save") content = validateContent(b.content);
+    if (action === "save") content = validateContent(b.content, d.kind);
     if (action === "restore") {
       const v = await db.collection("cms_versions").findOne({
         id: b.version,
@@ -784,7 +938,7 @@ async function handlePost(req: NextRequest) {
           draft: content,
           published:
             action === "publish"
-              ? validateContent(content)
+              ? validateContent(content, d.kind)
               : action === "unpublish" || action === "delete"
                 ? null
                 : d.published,

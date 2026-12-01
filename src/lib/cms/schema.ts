@@ -144,7 +144,26 @@ export function safeUrl(value: string, image = false) {
     /^(mailto:|tel:)[^\s<>]+$/.test(value)
   );
 }
-const text = (v: unknown, max = 10000): string => {
+export const MAX_BLOG_WORDS = 2000;
+
+export function countWords(raw: string): number {
+  if (!raw || typeof raw !== 'string') return 0;
+  const plain = raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain ? plain.split(' ').length : 0;
+}
+
+export function countArticleWords(c: Pick<Content, 'html' | 'blocks'>): number {
+  if (c.html && c.html.trim()) {
+    return countWords(c.html);
+  }
+  return (c.blocks || []).reduce((sum, b) => sum + countWords(b.text || ''), 0);
+}
+
+const text = (v: unknown, max = 40000): string => {
   if (typeof v !== 'string' || v.length > max)
     throw new Error('Invalid text or text too long');
   return v;
@@ -159,7 +178,7 @@ const number = (v: unknown, max: number) => {
     throw new Error('Invalid size');
   return v;
 };
-export function validateContent(raw: unknown): Content {
+export function validateContent(raw: unknown, kind?: Kind): Content {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     throw new Error('Invalid content');
   const r = raw as Record<string, unknown>,
@@ -209,7 +228,7 @@ export function validateContent(raw: unknown): Content {
   out.blocks = r.blocks.map((b) => {
     if (!b || !(blockTypes as readonly string[]).includes(b.type))
       throw new Error('Unsupported rich text block');
-    const block: Block = { type: b.type, text: text(b.text ?? '') };
+    const block: Block = { type: b.type, text: text(b.text ?? '', 40000) };
     if (b.extra !== undefined && b.extra !== '') block.extra = text(b.extra);
     if (b.type === 'img' && !safeUrl(block.text, true))
       throw new Error('Invalid image URL');
@@ -317,6 +336,12 @@ export function validateContent(raw: unknown): Content {
       }),
     };
   });
+  if (kind === 'blog') {
+    const words = countArticleWords(out);
+    if (words > MAX_BLOG_WORDS) {
+      throw new Error(`Blog content is ${words} words. Maximum allowed is ${MAX_BLOG_WORDS} words.`);
+    }
+  }
   return out;
 }
 export function validateSlug(slug: unknown, kind: Kind) {
