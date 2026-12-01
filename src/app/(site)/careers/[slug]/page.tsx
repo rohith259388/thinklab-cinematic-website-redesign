@@ -1,7 +1,7 @@
 import CmsPage from '@/components/cms/Page';
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { entries, previewDocument } from "@/lib/cms/public";
+import { entries, previewDocument, databaseDown } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
 import { isoDate, stripBrandSuffix } from "@/lib/seo";
@@ -24,8 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   const entry = (await entries("careers")).find((e) => e.slug === slug);
-  if (!entry) notFound();
+  if (!entry) {
+    if (await databaseDown()) throw new Error('Content temporarily unavailable');
+    notFound();
+  }
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
+  const jobType = entry.blocks.find((b) => b.text.startsWith("Type:"))?.text.replace("Type:", "").trim();
   // "Location: Hyderabad, HITEC City Office" -> city "Hyderabad", office detail "HITEC City Office".
   // The text after the comma is a sub-location/office, not a state, so look up the real
   // state by city instead of trusting it to be one.
@@ -47,6 +51,7 @@ export default async function Page({ params }: Props) {
             title: entry.title,
             description: entry.summary,
             datePosted: isoDate(entry.date),
+            employmentType: jobType || undefined,
             hiringOrganization: { "@type": "Organization", name: BRAND.name, sameAs: "https://www.thinklabdigitalsolutions.com/" },
             jobLocation: city
               ? {

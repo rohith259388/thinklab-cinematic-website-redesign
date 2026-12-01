@@ -1,7 +1,7 @@
 import CmsPage from '@/components/cms/Page';
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { entries, previewDocument } from "@/lib/cms/public";
+import { entries, previewDocument, databaseDown } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
 import { isoDate, absoluteUrl, stripBrandSuffix } from "@/lib/seo";
@@ -24,7 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   const entry = (await entries("blog")).find((e) => e.slug === slug);
-  if (!entry) notFound();
+  if (!entry) {
+    if (await databaseDown()) throw new Error('Content temporarily unavailable');
+    notFound();
+  }
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
   return (
     <CmsPage>

@@ -31,7 +31,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    const fixed = [['/about-us', '/about'], ['/contact-us', '/contact'], ['/case-studies', '/projects'], ['/blogs', '/blog'], ['/hammer-time', '/contact']];
+    const fixed = [
+      ['/about-us', '/about'],
+      ['/contact-us', '/contact'],
+      ['/case-studies', '/projects'],
+      ['/blogs', '/blog'],
+      ['/hammer-time', '/contact'],
+      ['/case-studies/amigohelp-ai', '/projects/amigo-ai'],
+      ['/blog/digital-marketing-agency-in-vijayawada', '/blog/best-digital-marketing-agency-in-vijayawada'],
+      ['/careers/web-developer-intern', '/careers/web-developer-vijayawada'],
+    ];
     const entries = [
       ...data.projects.filter(p => !p.archive).map(p => [new URL(p.source).pathname, `/projects/${p.slug}`]),
       ...data.articles.map(p => [new URL(p.source).pathname, `/blog/${p.slug}`]),

@@ -94,6 +94,11 @@ export async function publicDocuments(kind: Kind) {
   return docs ? docs.filter((d) => d.kind === kind) : null;
 }
 
+/** True when a database is configured but didn't answer — distinguishes a real 404 from an outage. */
+export async function databaseDown() {
+  return Boolean(process.env.MONGODB_URI || process.env.DATABASE_URL) && (await publishedDocuments()) === null;
+}
+
 function parseItemTimestamp(item: { updated?: string | Date; date?: string }): number {
   if (item.updated) {
     const t = new Date(item.updated).getTime();
