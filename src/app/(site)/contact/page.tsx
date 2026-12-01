@@ -11,17 +11,18 @@ import PageHero from '@/components/ui/PageHero';
 import Magnetic from '@/components/ui/Magnetic';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
 import { CmsText } from '@/components/cms/Canvas';
+import { pageMetadata } from '@/lib/seo';
 
 const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
   loading: () => <div className="glass p-9"><Loader minHeight={420} /></div>,
 });
 
-const defaultMetadata: Metadata = {
-  title: 'Contact',
+const defaultMetadata: Metadata = pageMetadata({
+  title: 'Contact Our Digital Marketing Team',
   description:
     'Start the next spark. Speak with Thinklab Digital Solutions — Vijayawada, AP, India and Mascot, Sydney, Australia. +61 493 305 496 · +91 93475 80911.',
-  alternates: { canonical: '/contact' },
-};
+  path: '/contact',
+});
 export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 
 export default function ContactPage() {

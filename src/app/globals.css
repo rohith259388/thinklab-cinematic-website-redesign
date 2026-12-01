@@ -5175,3 +5175,19 @@ html[data-pt="forward"] .project-hero [data-pt-copy] > * {
     font-size: clamp(20px, min(39px, calc((var(--menu-row) - 17px) / 1.1)), 39px);
   }
 }
+
+/*
+ * Intro overlay: hidden unless JavaScript actually ran (see the inline script in
+ * src/app/layout.tsx). Without this, the full-screen opaque intro div was in the
+ * server HTML and covered the real page forever on any client that never runs JS
+ * (crawlers, JS disabled, or a script failure) — see IntroLoader.tsx.
+ */
+.intro-overlay {
+  display: none;
+}
+html.js .intro-overlay {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}

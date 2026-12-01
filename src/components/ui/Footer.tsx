@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { CmsText, CmsLink } from "@/components/cms/Canvas";
 import { ArrowUpRight } from "lucide-react";
-import { BRAND, NAV } from "@/lib/content";
+import { BRAND, NAV, SERVICES } from "@/lib/content";
 
 export default function Footer() {
   return (
@@ -96,6 +97,12 @@ export default function Footer() {
               </CmsLink>
             ),
           )}
+          {SERVICES.map((s) => (
+            <Link key={s.id} href={`/services/${s.id}`}>
+              {s.title}
+              <ArrowUpRight size={14} />
+            </Link>
+          ))}
         </nav>
       </div>
       <div className="footer-social">

@@ -113,16 +113,25 @@ export default function Nav() {
         <Link href="/" className="wordmark flex items-center" aria-label="Thinklab — Home">
           {/* Thinklab Digital Solutions Brand Logo (adaptive dark/light) */}
           <div className="relative h-9 sm:h-10 w-auto flex items-center">
-            {/* Black logo on light backgrounds */}
-            <img
+            {/* Black logo on light backgrounds — only shown once client JS detects a
+                light section behind the header, so it isn't the LCP candidate. */}
+            <Image
               src="/images/thinklab-logo-black.png"
               alt="Thinklab Digital Solutions"
+              width={1000}
+              height={311}
+              sizes="40px"
               className="h-8 sm:h-9 w-auto object-contain hidden [.header-light_&]:block"
             />
-            {/* White logo on dark backgrounds */}
-            <img
+            {/* White logo on dark backgrounds — the server-rendered default (light
+                state starts false), so this is what's actually visible at first paint. */}
+            <Image
               src="/images/thinklab-logo-white.png"
               alt="Thinklab Digital Solutions"
+              width={913}
+              height={292}
+              priority
+              sizes="40px"
               className="h-8 sm:h-9 w-auto object-contain block [.header-light_&]:hidden"
             />
           </div>
@@ -142,9 +151,12 @@ export default function Nav() {
       <dialog ref={dialog} id="site-menu" aria-label="Site navigation" className="menu-dialog" style={{ '--menu-count': NAV.length + (menu?.length ?? 0) } as CSSProperties} onCancel={() => setOpen(false)} onClose={() => setOpen(false)}>
         <div className="menu-top">
           <Link href="/" className="wordmark flex items-center" onClick={() => setOpen(false)} aria-label="Thinklab — Home">
-            <img
+            <Image
               src="/images/thinklab-logo-black.png"
               alt="Thinklab Digital Solutions"
+              width={1000}
+              height={311}
+              sizes="40px"
               className="h-8 sm:h-9 w-auto object-contain"
             />
           </Link>

@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { getDb, document } from './store';
+import { getDb, document, requestContext } from './store';
 import { session } from './auth';
 import { emptyContent, type Content, type Kind, type Document } from './schema';
 import { type RedirectRule } from './redirects';
@@ -67,32 +67,66 @@ const toDocument = (d: Record<string, any>): Document =>
     updated: d.updated instanceof Date ? d.updated.toISOString() : String(d.updated || ''),
   }) as unknown as Document;
 
+async function fetchPublishedDocuments(): Promise<Document[]> {
+  const rows = await withQuickTimeout(
+    getDb().then((db) =>
+      db
+        .collection('cms_documents')
+        .find(
+          { deleted: false, published: { $ne: null } },
+          { projection: { _id: 0, id: 1, kind: 1, slug: 1, published: 1, revision: 1, updated: 1 } },
+        )
+        .sort({ updated: -1 })
+        .toArray(),
+    ),
+    4000,
+  );
+  return rows.map(toDocument);
+}
+
+// At most one background refresh in flight per isolate, so an expired TTL under
+// concurrent requests doesn't fire a fetch per request.
+let refreshing: Promise<void> | null = null;
+function refreshInBackground() {
+  if (refreshing) return;
+  refreshing = fetchPublishedDocuments()
+    .then((docs) => {
+      snap.__cmsPublished = { at: Date.now(), docs };
+    })
+    .catch(() => {
+      // Keep serving the existing snapshot; it'll retry on the next expiry.
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  // On Cloudflare Workers the isolate can be torn down right after the response is
+  // sent, which would kill this fire-and-forget fetch before it finishes — waitUntil
+  // keeps the worker alive until it settles. requestContext() is null on plain
+  // Node.js (next dev/start), where there's no such teardown to worry about.
+  try {
+    requestContext()?.waitUntil(refreshing);
+  } catch {
+    // no-op
+  }
+}
+
 /** Published documents, or null when no database is configured or it is unreachable. */
 const publishedDocuments = cache(async (): Promise<Document[] | null> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return null;
   const current = snap.__cmsPublished;
-  if (current && Date.now() - current.at < PUBLISHED_TTL_MS) return current.docs;
+  if (current) {
+    // Stale-while-revalidate: an expired snapshot is still served immediately — the
+    // request never blocks on a DB round-trip — while a background fetch refreshes
+    // it for the requests that follow.
+    if (Date.now() - current.at >= PUBLISHED_TTL_MS) refreshInBackground();
+    return current.docs;
+  }
   try {
-    const rows = await withQuickTimeout(
-      getDb().then((db) =>
-        db
-          .collection('cms_documents')
-          .find(
-            { deleted: false, published: { $ne: null } },
-            { projection: { _id: 0, id: 1, kind: 1, slug: 1, published: 1, revision: 1, updated: 1 } },
-          )
-          .sort({ updated: -1 })
-          .toArray(),
-      ),
-      4000,
-    );
-    const docs = rows.map(toDocument);
+    const docs = await fetchPublishedDocuments();
     snap.__cmsPublished = { at: Date.now(), docs };
     return docs;
   } catch {
-    // Serve the last good snapshot rather than silently reverting to built-in defaults.
-    if (current) return current.docs;
     console.warn('[cms] Database unavailable, using static content fallback.');
     return null;
   }
@@ -101,6 +135,25 @@ const publishedDocuments = cache(async (): Promise<Document[] | null> => {
 export async function publicDocuments(kind: Kind) {
   const docs = await publishedDocuments();
   return docs ? docs.filter((d) => d.kind === kind) : null;
+}
+
+/** True when a database is configured but didn't answer — distinguishes a real 404 from an outage. */
+export async function databaseDown() {
+  return Boolean(process.env.MONGODB_URI || process.env.DATABASE_URL) && (await publishedDocuments()) === null;
+}
+
+/**
+ * Whether a single-segment slug is a real published custom page — for proxy.ts to decide
+ * whether it's safe to answer a plain, non-React 404 for an unknown path (see the comment
+ * there for why that matters). Reads the same already-cached snapshot everything else
+ * uses, so this is normally free; returns null (meaning "don't know, don't guess") when
+ * the database is unconfigured or hasn't answered yet, rather than ever risking a false
+ * negative on a real page.
+ */
+export async function isKnownPageSlug(slug: string): Promise<boolean | null> {
+  const docs = await publishedDocuments();
+  if (docs === null) return null;
+  return docs.some((d) => d.kind === 'page' && d.slug === slug);
 }
 
 function parseItemTimestamp(item: { updated?: string | Date; date?: string }): number {

@@ -31,6 +31,7 @@ import {
 } from 'react';
 import type * as THREE_NS from 'three';
 import { gsap } from '@/lib/gsap';
+import { hasWebGL } from '@/components/experience/WebGLGate';
 import {
   BEND_DEPTH,
   CAM_Z,
@@ -230,7 +231,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
     if (glInit.current) return glInit.current;
     glInit.current = (async () => {
       const el = canvas.current;
-      if (!el) return null;
+      if (!el || !hasWebGL()) return null;
       try {
         const THREE = await import('three');
         const renderer = new THREE.WebGLRenderer({ canvas: el, alpha: true, antialias: true });

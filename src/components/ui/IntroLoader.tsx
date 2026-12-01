@@ -53,6 +53,17 @@ export default function IntroLoader() {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
+    // layout.tsx's inline bootstrap script only adds "js" on a wide screen, without
+    // reduced motion, and once per browser session — everyone else skips the intro
+    // outright: no scroll lock, no animation, just the signals the rest of the scene
+    // depends on.
+    if (!document.documentElement.classList.contains('js')) {
+      motion.ready = true;
+      window.dispatchEvent(new CustomEvent('thinklab:ready'));
+      setGone(true);
+      return;
+    }
+
     document.documentElement.style.overflow = 'hidden';
     if (typeof window !== 'undefined') {
       window.__lenis?.stop();
@@ -104,7 +115,7 @@ export default function IntroLoader() {
 
       gsap.to(portalState, {
         radius: maxPortalRadius,
-        duration: 1.35,
+        duration: 0.54,
         ease: 'power2.inOut',
         onUpdate: () => {
           const rr = portalState.radius;
@@ -147,9 +158,11 @@ export default function IntroLoader() {
 
     // ─────────────────────────────────────────────────────────────
     // STEP 1: Border draws symmetrically from D and S up to top center
+    // Durations scaled to ~0.4x the original sequence so the whole intro — border,
+    // reveal and the portal transition below — fits in 1.5s on first desktop visit.
     // ─────────────────────────────────────────────────────────────
-    const borderStartTime = 0.08;
-    const borderDuration = 1.15;
+    const borderStartTime = 0.03;
+    const borderDuration = 0.46;
     tl.set(borderPath, { opacity: 1 }, borderStartTime);
     tl.to(
       [maskLeft, maskRight],
@@ -161,9 +174,9 @@ export default function IntroLoader() {
     // STEP 2: Cord drops + bulb illuminates, simultaneously with the text
     // ─────────────────────────────────────────────────────────────
     // Cord, bulb and text all begin together the moment the border closes.
-    const revealStartTime = borderStartTime + borderDuration + 0.05;
+    const revealStartTime = borderStartTime + borderDuration + 0.02;
     const stemStartTime = revealStartTime;
-    const stemDuration = 0.55;
+    const stemDuration = 0.22;
     tl.set(stem, { opacity: 1 }, stemStartTime);
     tl.to(
       stemMask,
@@ -172,7 +185,7 @@ export default function IntroLoader() {
     );
 
     const bulbStartTime = revealStartTime;
-    tl.to(bulbGroup, { opacity: 1, duration: 0.8, ease: 'power2.out' }, bulbStartTime);
+    tl.to(bulbGroup, { opacity: 1, duration: 0.32, ease: 'power2.out' }, bulbStartTime);
 
     // ─────────────────────────────────────────────────────────────
     // STEP 2b: Text fades in from top to bottom (with 'i' stem below bulb)
@@ -180,13 +193,13 @@ export default function IntroLoader() {
     const textStartTime = revealStartTime;
     tl.to(
       textGroup,
-      { clipPath: 'inset(0 0 0% 0)', duration: 1.1, ease: 'power2.out' },
+      { clipPath: 'inset(0 0 0% 0)', duration: 0.44, ease: 'power2.out' },
       textStartTime
     );
-    tl.to(textGroup, { opacity: 1, duration: 0.8, ease: 'power1.out' }, textStartTime);
+    tl.to(textGroup, { opacity: 1, duration: 0.32, ease: 'power1.out' }, textStartTime);
 
     // Hold briefly before circular bubble reveal
-    tl.to({}, { duration: 0.4 });
+    tl.to({}, { duration: 0.12 });
 
     tl.play();
 
@@ -201,7 +214,7 @@ export default function IntroLoader() {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[9999] overflow-hidden bg-[#050505] text-white pointer-events-none select-none will-change-transform"
+      className="intro-overlay overflow-hidden bg-[#050505] text-white pointer-events-none select-none will-change-transform"
       aria-label="thinklab"
     >
       <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />

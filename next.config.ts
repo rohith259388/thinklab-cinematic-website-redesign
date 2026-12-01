@@ -18,8 +18,47 @@ const nextConfig: NextConfig = {
       { protocol: 'http', hostname: '**' },
     ],
   },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          // Short max-age to start: raise it once this has run in production a while.
+          { key: 'Strict-Transport-Security', value: 'max-age=86400' },
+          // Report-only: logs violations to the console without blocking anything, so it's
+          // safe to ship before the real policy (covering Google Sign-In, inline JSON-LD/
+          // bootstrap scripts, and CMS-hosted images from arbitrary origins) is verified.
+          {
+            key: 'Content-Security-Policy-Report-Only',
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: https: http:",
+              "font-src 'self' data:",
+              "connect-src 'self' https:",
+              "frame-src 'self' https://accounts.google.com",
+              "frame-ancestors 'self'",
+            ].join('; '),
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
-    const fixed = [['/about-us', '/about'], ['/contact-us', '/contact'], ['/case-studies', '/projects'], ['/blogs', '/blog'], ['/hammer-time', '/contact']];
+    const fixed = [
+      ['/about-us', '/about'],
+      ['/contact-us', '/contact'],
+      ['/case-studies', '/projects'],
+      ['/blogs', '/blog'],
+      ['/hammer-time', '/contact'],
+      ['/case-studies/amigohelp-ai', '/projects/amigo-ai'],
+      ['/blog/digital-marketing-agency-in-vijayawada', '/blog/best-digital-marketing-agency-in-vijayawada'],
+      ['/careers/web-developer-intern', '/careers/web-developer-vijayawada'],
+    ];
     const entries = [
       ...data.projects.filter(p => !p.archive).map(p => [new URL(p.source).pathname, `/projects/${p.slug}`]),
       ...data.articles.map(p => [new URL(p.source).pathname, `/blog/${p.slug}`]),

@@ -91,7 +91,7 @@ export function buildProjectContent(input: ProjectTemplateInput): Content {
   content.alt = input.alt || input.title;
   content.date = new Date().getFullYear().toString();
   content.source = input.source || '';
-  content.seoTitle = `${input.title} — Thinklab Case Study`;
+  content.seoTitle = input.title;
   content.seoDescription = input.summary.slice(0, 155);
 
   const blocks: { type: string; text: string }[] = [];
@@ -156,7 +156,7 @@ export function buildBlogContent(input: BlogTemplateInput): Content {
   content.date = input.date || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   content.image = input.image || '';
   content.alt = input.alt || input.title;
-  content.seoTitle = `${input.title} — Thinklab Insights`;
+  content.seoTitle = input.title;
   content.seoDescription = input.summary.slice(0, 155);
 
   const blocks: { type: string; text: string }[] = [];
@@ -235,7 +235,7 @@ function buildBlogFromBody(input: BlogTemplateInput): Content {
   content.date = input.date || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   content.image = input.image || '';
   content.alt = input.alt || input.title;
-  content.seoTitle = `${input.title} — Thinklab Insights`;
+  content.seoTitle = input.title;
   content.seoDescription = summary.slice(0, 155);
   content.blocks = blocks;
   content.html = blocksToHtml(blocks);
@@ -250,7 +250,7 @@ export function buildCareerContent(input: CareerTemplateInput): Content {
   content.tags = `${input.department}, ${input.type || 'Full-time'}`;
   content.date = input.date || 'Immediate';
   content.apply = input.apply || 'mailto:info@thinklabdigitalsolutions.com';
-  content.seoTitle = `${input.title} — Careers at Thinklab`;
+  content.seoTitle = input.title;
   content.seoDescription = input.summary.slice(0, 155);
 
   const blocks: { type: string; text: string }[] = [];

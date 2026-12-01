@@ -38,9 +38,13 @@ const LeadForm = dynamic(() => import("@/components/ui/LeadForm"), {
 
 export async function generateMetadata(): Promise<Metadata> {
   const fallback: Metadata = {
-    title: "Thinklab — The Right Partner For Digital Growth",
-    description: BRAND.descriptor,
+    // Set as an absolute title so the root layout's "%s | Thinklab" template
+    // doesn't repeat the brand a second time.
+    title: { absolute: "Digital Marketing Agency in Vijayawada & Sydney | Thinklab" },
+    description:
+      "Thinklab is a digital marketing agency in Vijayawada and Sydney: SEO, Google Ads, social media, websites, branding and automation. Talk to our team.",
     alternates: { canonical: "/" },
+    openGraph: { url: "https://www.thinklabdigitalsolutions.com/", images: ["/opengraph-image"] },
   };
   const { page } = await siteContent();
   return {
@@ -88,10 +92,9 @@ export default async function HomePage() {
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
                 "@context": "https://schema.org",
-                "@type": "Organization",
+                "@type": "WebSite",
                 name: BRAND.name,
                 url: "https://www.thinklabdigitalsolutions.com/",
-                description: BRAND.descriptor,
               }),
             }}
           />

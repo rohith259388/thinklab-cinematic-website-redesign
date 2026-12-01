@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import NotFoundView from '@/components/ui/NotFoundView';
 
 export const metadata: Metadata = {
-  title: '404 — Page Not Found',
-  description: 'The requested page could not be found on Thinklab Digital Solutions.',
+  title: { absolute: 'Page not found | Thinklab' },
+  robots: { index: false, follow: false },
 };
 
 export default function SiteNotFound() {
