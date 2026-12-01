@@ -10,7 +10,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("careers")).find((e) => e.slug === slug);
   if (!entry) return { title: "Page not found" };
-  const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || entry.title);
+  // When there's no custom seoTitle, build a more specific one from the job's own
+  // title + city (from its "Location:" line) instead of just the bare job title.
+  const city = entry.blocks.find((b) => b.text.startsWith("Location:"))?.text.replace("Location: ", "").split(",")[0]?.trim();
+  const withCity = city ? `${entry.title} Job in ${city}` : entry.title;
+  // Leave room for the " | Thinklab" suffix the root layout's title template adds.
+  const fallbackTitle = withCity.length <= 50 ? withCity : entry.title;
+  const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || fallbackTitle);
   const description =
     ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
   const path = entry.canonical || `/careers/${slug}`;

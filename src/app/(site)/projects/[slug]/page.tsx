@@ -9,7 +9,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("projects")).find((e) => e.slug === slug);
   if (!entry) return { title: "Page not found" };
-  const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || entry.title);
+  // Several project titles are just the client's name ("Hreemkar Papers", "Bliss
+  // Valley") with no indication it's a case study — titles that already have their
+  // own descriptor (an em/en dash) are left alone.
+  const hasDescriptor = /[–—]/.test(entry.title);
+  const withCaseStudy = hasDescriptor ? entry.title : `${entry.title} Case Study`;
+  const fallbackTitle = withCaseStudy.length <= 50 ? withCaseStudy : entry.title;
+  const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || fallbackTitle);
   const description =
     ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
   const path = entry.canonical || `/projects/${slug}`;
