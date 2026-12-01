@@ -241,12 +241,6 @@ export const TESTIMONIALS = [
     quote: 'Their system improved our client engagement and lead conversions. The easy to use tools streamlined our entire sales process.',
   },
   {
-    name: 'Daniel Foster',
-    role: 'CEO',
-    company: 'House Finder',
-    quote: 'Their system improved our client engagement and lead conversions. The easy to use tools streamlined our entire sales process.',
-  },
-  {
     name: 'Brian White',
     role: 'MD',
     company: 'Ray White',
