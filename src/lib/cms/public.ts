@@ -133,6 +133,20 @@ export async function databaseDown() {
   return Boolean(process.env.MONGODB_URI || process.env.DATABASE_URL) && (await publishedDocuments()) === null;
 }
 
+/**
+ * Whether a single-segment slug is a real published custom page — for proxy.ts to decide
+ * whether it's safe to answer a plain, non-React 404 for an unknown path (see the comment
+ * there for why that matters). Reads the same already-cached snapshot everything else
+ * uses, so this is normally free; returns null (meaning "don't know, don't guess") when
+ * the database is unconfigured or hasn't answered yet, rather than ever risking a false
+ * negative on a real page.
+ */
+export async function isKnownPageSlug(slug: string): Promise<boolean | null> {
+  const docs = await publishedDocuments();
+  if (docs === null) return null;
+  return docs.some((d) => d.kind === 'page' && d.slug === slug);
+}
+
 function parseItemTimestamp(item: { updated?: string | Date; date?: string }): number {
   if (item.updated) {
     const t = new Date(item.updated).getTime();
