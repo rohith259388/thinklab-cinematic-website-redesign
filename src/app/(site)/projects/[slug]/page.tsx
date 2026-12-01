@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
+import { stripBrandSuffix } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("projects")).find((e) => e.slug === slug);
   if (!entry) return { title: "Page not found" };
-  const title = ("seoTitle" in entry && entry.seoTitle) || entry.title;
+  const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || entry.title);
   const description =
     ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
   const path = entry.canonical || `/projects/${slug}`;

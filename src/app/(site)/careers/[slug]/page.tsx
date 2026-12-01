@@ -4,13 +4,13 @@ import { notFound, redirect } from "next/navigation";
 import { entries, previewDocument } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
-import { isoDate } from "@/lib/seo";
+import { isoDate, stripBrandSuffix } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("careers")).find((e) => e.slug === slug);
   if (!entry) return { title: "Page not found" };
-  const title = ("seoTitle" in entry && entry.seoTitle) || entry.title;
+  const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || entry.title);
   const description =
     ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
   const path = entry.canonical || `/careers/${slug}`;
@@ -26,9 +26,16 @@ export default async function Page({ params }: Props) {
   const entry = (await entries("careers")).find((e) => e.slug === slug);
   if (!entry) notFound();
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
-  // "Location: Hyderabad, HITEC City Office" -> city "Hyderabad", the rest kept as region/office detail.
+  // "Location: Hyderabad, HITEC City Office" -> city "Hyderabad", office detail "HITEC City Office".
+  // The text after the comma is a sub-location/office, not a state, so look up the real
+  // state by city instead of trusting it to be one.
+  const CITY_REGION: Record<string, string> = { Vijayawada: 'Andhra Pradesh', Hyderabad: 'Telangana' };
   const rawLocation = entry.blocks.find((b) => b.text.startsWith("Location:"))?.text.replace("Location: ", "");
   const [city, ...rest] = rawLocation ? rawLocation.split(",").map((s) => s.trim()) : [];
+  const trailing = rest.join(", ");
+  // The comma-separated text is sometimes the real state (already correct) and sometimes an
+  // office/sub-location (wrongly used as the state before) — only the latter is a street address.
+  const officeDetail = trailing && trailing.toLowerCase() !== (city && CITY_REGION[city] || '').toLowerCase() ? trailing : undefined;
   return (
     <CmsPage>
       <script
@@ -46,8 +53,9 @@ export default async function Page({ params }: Props) {
                   "@type": "Place",
                   address: {
                     "@type": "PostalAddress",
+                    streetAddress: officeDetail,
                     addressLocality: city,
-                    addressRegion: rest.join(", ") || undefined,
+                    addressRegion: CITY_REGION[city],
                     addressCountry: "IN",
                   },
                 }

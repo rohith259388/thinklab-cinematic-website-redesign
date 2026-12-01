@@ -11,7 +11,7 @@ import { CmsText } from '@/components/cms/Canvas';
 import { pageMetadata } from '@/lib/seo';
 
 const defaultMetadata: Metadata = pageMetadata({
-  title: 'Client Reviews',
+  title: 'Client Reviews of Our Marketing Agency',
   description: 'Hear from the clients and collaborators who work with Thinklab Digital Solutions.',
   path: '/reviews',
 });

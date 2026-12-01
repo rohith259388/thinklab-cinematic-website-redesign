@@ -11,6 +11,15 @@ export function isoDate(input: string | undefined): string | undefined {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
+/**
+ * Strips a redundant "— Thinklab Insights/Case Study/..." suffix baked into older CMS
+ * entries' seoTitle: the root layout's "%s | Thinklab" template already brands every
+ * title, so these entries were rendering the brand name twice.
+ */
+export function stripBrandSuffix(title: string): string {
+  return title.replace(/\s*—\s*(Thinklab|Careers at Thinklab).*$/i, '').trim();
+}
+
 /** "DIGITAL MARKETING SERVICES" -> "Digital Marketing Services", for the <title> tag only. */
 export function normalizeTitle(title: string): string {
   if (title !== title.toUpperCase()) return title;
