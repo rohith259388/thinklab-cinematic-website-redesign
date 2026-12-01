@@ -13,6 +13,7 @@
  *   node scripts/recompress-cms-media.mjs                  # dry run (default) — prints what would change
  *   node scripts/recompress-cms-media.mjs --backup out.json # dry run, and write a full backup of cms_media first
  *   node scripts/recompress-cms-media.mjs --backup out.json --apply   # actually re-encode and write back
+ *   node scripts/recompress-cms-media.mjs --restore out.json          # undo: write every document in the backup back as-is
  *
  * --apply without --backup is refused: always take a backup first.
  */
@@ -20,7 +21,7 @@ import { MongoClient } from 'mongodb';
 import sharp from 'sharp';
 import dotenv from 'dotenv';
 import path from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +38,8 @@ const args = process.argv.slice(2);
 const apply = args.includes('--apply');
 const backupIdx = args.indexOf('--backup');
 const backupPath = backupIdx >= 0 ? args[backupIdx + 1] : null;
+const restoreIdx = args.indexOf('--restore');
+const restorePath = restoreIdx >= 0 ? args[restoreIdx + 1] : null;
 const MAX_DIMENSION = 2000;
 const QUALITY = 82;
 
@@ -45,11 +48,40 @@ if (apply && !backupPath) {
   process.exit(1);
 }
 
+function toBuffer(bytes) {
+  if (Buffer.isBuffer(bytes)) return bytes;
+  if (bytes?.buffer) return Buffer.from(bytes.buffer);
+  return Buffer.from(bytes);
+}
+
+async function restore(col, filePath) {
+  const docs = JSON.parse(await readFile(filePath, 'utf8'));
+  console.log(`\nRestoring ${docs.length} document(s) from ${filePath}...\n`);
+  for (const doc of docs) {
+    await col.updateOne(
+      { id: doc.id },
+      { $set: { bytes: toBuffer(doc.bytes), mime: doc.mime } },
+    );
+    console.log(`  restored ${doc.id}  ${doc.name || '(no name)'}`);
+  }
+  console.log(`\nDone. ${docs.length} document(s) restored to their backed-up state.\n`);
+}
+
 async function main() {
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db();
+  // The app always uses the "thinklab" database explicitly (see getDb() in
+  // src/lib/cms/store.ts) — client.db() with no name depends on the URI's path and
+  // silently picks the wrong database ("test" or whatever else) when that's absent.
+  const db = client.db('thinklab');
   const col = db.collection('cms_media');
+
+  if (restorePath) {
+    await restore(col, restorePath);
+    await client.close();
+    return;
+  }
+
   const docs = await col.find({}).toArray();
 
   console.log(`\nFound ${docs.length} media document(s).\n`);
@@ -65,11 +97,7 @@ async function main() {
   let savedBytes = 0;
 
   for (const doc of docs) {
-    const original = Buffer.isBuffer(doc.bytes)
-      ? doc.bytes
-      : doc.bytes?.buffer
-        ? Buffer.from(doc.bytes.buffer)
-        : Buffer.from(doc.bytes);
+    const original = toBuffer(doc.bytes);
 
     try {
       const recompressed = await sharp(original, { limitInputPixels: 40_000_000 })
