@@ -53,6 +53,17 @@ export default function IntroLoader() {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
+    // layout.tsx's inline bootstrap script only adds "js" on a wide screen, without
+    // reduced motion, and once per browser session — everyone else skips the intro
+    // outright: no scroll lock, no animation, just the signals the rest of the scene
+    // depends on.
+    if (!document.documentElement.classList.contains('js')) {
+      motion.ready = true;
+      window.dispatchEvent(new CustomEvent('thinklab:ready'));
+      setGone(true);
+      return;
+    }
+
     document.documentElement.style.overflow = 'hidden';
     if (typeof window !== 'undefined') {
       window.__lenis?.stop();

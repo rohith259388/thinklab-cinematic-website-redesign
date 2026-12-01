@@ -53,10 +53,18 @@ export default function HomeJourney() {
 
     const onReady = () => playHero();
 
-    if (motion.ready) {
-      playHero();
-    } else {
-      window.addEventListener('thinklab:ready', onReady, { once: true });
+    // When the intro was skipped (small screen, reduced motion, or already shown this
+    // session — see layout.tsx/IntroLoader.tsx), the hero is already sitting in its
+    // final server-rendered position; sliding it in from off-position would be a
+    // pointless animation with nothing having been hidden first.
+    const introSkipped = !document.documentElement.classList.contains('js');
+
+    if (!introSkipped) {
+      if (motion.ready) {
+        playHero();
+      } else {
+        window.addEventListener('thinklab:ready', onReady, { once: true });
+      }
     }
 
     const captions = chapterRefs.current;
