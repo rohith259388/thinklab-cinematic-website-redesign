@@ -120,23 +120,8 @@ export const HERO = {
   heading: 'The Right Partner For Digital Growth',
   kicker: 'Helping Businesses Scale with Data-Driven Marketing',
   sub: 'We grow your business with SEO, digital marketing, high converting websites, and performance campaigns that bring real leads and sales.',
-  reviews: '200+ 5 Star Reviews',
   cta: 'Contact Us',
 };
-
-export interface StatItem {
-  value: number;
-  label: string;
-  suffix?: string;
-  prefix?: string;
-}
-
-export const STATS: StatItem[] = [
-  { value: 98, suffix: '%', label: 'Client Success Rate' },
-  { value: 200, suffix: '+', label: 'Campaigns Launched' },
-  { value: 150, suffix: '%', label: 'Revenue Increased' },
-  { value: 200, suffix: '+', label: '5 Star Reviews' },
-];
 
 export const FEATURES = [
   {

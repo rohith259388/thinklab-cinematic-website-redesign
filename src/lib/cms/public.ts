@@ -137,6 +137,27 @@ export async function publicDocuments(kind: Kind) {
   return docs ? docs.filter((d) => d.kind === kind) : null;
 }
 
+/**
+ * Like publishedDocuments(), but never trusts a stale snapshot to say "not found" — only
+ * to decide a slug is unknown, confirmed by a real, blocking read when the cached
+ * snapshot is past its TTL (whereas the normal path serves stale data immediately and
+ * refreshes in the background). A page published moments ago must never 404 just
+ * because this isolate's snapshot hasn't caught up yet.
+ */
+async function publishedDocumentsFresh(): Promise<Document[] | null> {
+  const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
+  if (!uri) return null;
+  const current = snap.__cmsPublished;
+  if (current && Date.now() - current.at < PUBLISHED_TTL_MS) return current.docs;
+  try {
+    const docs = await fetchPublishedDocuments();
+    snap.__cmsPublished = { at: Date.now(), docs };
+    return docs;
+  } catch {
+    return current ? current.docs : null;
+  }
+}
+
 /** True when a database is configured but didn't answer — distinguishes a real 404 from an outage. */
 export async function databaseDown() {
   return Boolean(process.env.MONGODB_URI || process.env.DATABASE_URL) && (await publishedDocuments()) === null;
@@ -153,7 +174,22 @@ export async function databaseDown() {
 export async function isKnownPageSlug(slug: string): Promise<boolean | null> {
   const docs = await publishedDocuments();
   if (docs === null) return null;
-  return docs.some((d) => d.kind === 'page' && d.slug === slug);
+  if (docs.some((d) => d.kind === 'page' && d.slug === slug)) return true;
+  // Looked unknown on a (possibly stale) snapshot — confirm with a fresh read before
+  // ever answering 404, in case it was published in the last PUBLISHED_TTL_MS.
+  const fresh = await publishedDocumentsFresh();
+  if (fresh === null) return null;
+  return fresh.some((d) => d.kind === 'page' && d.slug === slug);
+}
+
+/** Same as isKnownPageSlug, for /projects, /blog and /careers detail pages. */
+export async function isKnownEntrySlug(kind: 'projects' | 'blog' | 'careers', slug: string): Promise<boolean | null> {
+  const docs = await publishedDocuments();
+  if (docs === null) return null;
+  if (docs.some((d) => d.kind === kind && d.slug === slug)) return true;
+  const fresh = await publishedDocumentsFresh();
+  if (fresh === null) return null;
+  return fresh.some((d) => d.kind === kind && d.slug === slug);
 }
 
 function parseItemTimestamp(item: { updated?: string | Date; date?: string }): number {

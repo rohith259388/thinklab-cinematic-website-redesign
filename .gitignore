@@ -27,3 +27,4 @@ npm-debug.log*
 .env*
 __pycache__/
 *.pyc
+cms-backup*.json

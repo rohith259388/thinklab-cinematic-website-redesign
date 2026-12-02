@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isKnownPageSlug, resolveRedirect } from './lib/cms/public';
+import { isKnownPageSlug, isKnownEntrySlug, resolveRedirect } from './lib/cms/public';
+import { serviceDetails } from './lib/live';
+import { SECURITY_HEADERS } from './lib/security-headers';
 
 const PUBLIC_ADMIN_PATHS = ['/admin/login', '/admin/register'];
 
@@ -24,30 +26,57 @@ const NOT_FOUND_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-
  * client-side Flight payload, never as literal HTML — confirmed by testing Next's own
  * built-in default 404 UI with no custom not-found.tsx at all: same empty <body>. A
  * client that never runs JS (a crawler, JS disabled, a script failure) sees a blank
- * page with a 404 status instead of the "page not found" text. For single-segment
- * paths — the only shape the CMS catch-all page (src/app/(site)/[slug]/page.tsx)
- * handles — we can know independently of React whether the slug is real, so answer
- * those directly with a plain, non-React 404 response.
- *
- * Multi-segment unknown paths (e.g. /foo/bar) don't match any route at all and are a
- * separate, lower-traffic case this doesn't cover.
+ * page with a 404 status instead of the "page not found" text. Covers the two route
+ * shapes backed by CMS documents, where we can know independently of React whether the
+ * slug is real: single-segment (the catch-all custom page, src/app/(site)/[slug]),
+ * /projects|blog|careers/[slug] (checked against CMS documents), and /services/[slug]
+ * (checked against the static service list, no DB needed). Other unmatched paths (e.g.
+ * /foo/bar/baz) aren't covered by this, but do get the branded React 404 for real
+ * browser navigations via the [...slug] catch-all route.
  */
-async function staticNotFound(req: NextRequest): Promise<NextResponse | null> {
-  // Interactive browser navigations and Next.js RSC transitions should render
-  // our branded React NotFoundView (not-found.tsx) instead of bare HTML.
-  if (req.headers.get('sec-fetch-dest') === 'document' || req.headers.get('rsc') === '1') {
-    return null;
-  }
-  const slug = req.nextUrl.pathname.slice(1);
-  if (!slug || slug.includes('/') || STATIC_TOP_LEVEL_ROUTES.has(slug)) return null;
-  // null means "database down/unconfigured" — don't guess, let the normal (slower,
-  // JS-dependent) path handle it rather than risk 404ing a real page.
-  const known = await isKnownPageSlug(slug);
-  if (known !== false) return null;
-  return new NextResponse(NOT_FOUND_HTML, {
+const ENTRY_LISTING_KINDS = { projects: 'projects', blog: 'blog', careers: 'careers' } as const;
+
+function notFoundResponse(): NextResponse {
+  const res = new NextResponse(NOT_FOUND_HTML, {
     status: 404,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
+  for (const [key, value] of SECURITY_HEADERS) res.headers.set(key, value);
+  return res;
+}
+
+async function staticNotFound(req: NextRequest): Promise<NextResponse | null> {
+  // Interactive browser navigations and Next.js RSC transitions should render our
+  // branded React NotFoundView (not-found.tsx) instead of bare HTML — and, for a
+  // custom page, correctly fall through to the preview-aware React path too.
+  if (req.headers.get('sec-fetch-dest') === 'document' || req.headers.get('rsc') === '1') {
+    return null;
+  }
+  const segments = req.nextUrl.pathname.slice(1).split('/').filter(Boolean);
+
+  if (segments.length === 2 && segments[0] === 'services') {
+    // Statically known at build time — no DB round-trip needed. Archived services are
+    // still a known slug (the page redirects them), so only a true miss 404s.
+    const known = serviceDetails.some((e) => e.slug === segments[1]);
+    return known ? null : notFoundResponse();
+  }
+
+  let known: boolean | null;
+  if (segments.length === 1) {
+    const [slug] = segments;
+    if (!slug || STATIC_TOP_LEVEL_ROUTES.has(slug)) return null;
+    known = await isKnownPageSlug(slug);
+  } else if (segments.length === 2 && segments[0] in ENTRY_LISTING_KINDS) {
+    const [listing, slug] = segments;
+    known = await isKnownEntrySlug(ENTRY_LISTING_KINDS[listing as keyof typeof ENTRY_LISTING_KINDS], slug);
+  } else {
+    return null;
+  }
+
+  // null means "database down/unconfigured" — don't guess, let the normal (slower,
+  // JS-dependent) path handle it rather than risk 404ing a real page.
+  if (known !== false) return null;
+  return notFoundResponse();
 }
 
 // Only the production apex/www hosts get canonicalized — everything else (localhost,
@@ -68,6 +97,17 @@ function canonicalRedirect(req: NextRequest): NextResponse | null {
   return NextResponse.redirect(url, 301);
 }
 
+// Hosts that are never the live production site, but must still work unindexed —
+// localhost, the sandboxed dev tunnels in next.config.ts's allowedDevOrigins, and
+// Cloudflare's local preview port.
+const DEV_HOST_PATTERNS = [/^localhost(:\d+)?$/, /^127\.0\.0\.1(:\d+)?$/, /\.loca\.lt$/, /\.pinggy\.link$/, /\.trycloudflare\.com$/];
+
+function isNonCanonicalPublicHost(req: NextRequest): boolean {
+  const host = req.headers.get('host') || '';
+  if (host === PROD_HOST || host === APEX_HOST) return false;
+  return !DEV_HOST_PATTERNS.some((p) => p.test(host));
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -86,6 +126,9 @@ export async function proxy(req: NextRequest) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
+  // A draft custom page being previewed (?__cms_preview=...) is always opened from a
+  // real browser, so the sec-fetch-dest/rsc gate inside staticNotFound() already sends
+  // it down the real React/notFound()-aware path instead of ever being hard-404'd here.
   const notFound = await staticNotFound(req);
   if (notFound) return notFound;
 
@@ -116,6 +159,14 @@ export async function proxy(req: NextRequest) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow');
     res.headers.set('Cache-Control', 'private, no-store');
     res.headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+  } else if (isNonCanonicalPublicHost(req)) {
+    // A Vercel deployment alias or any other stray host serving this same codebase —
+    // confirmed reachable and fully indexable in practice (same content, 200, no
+    // deployment protection). Keeping it out of Google doesn't require taking it
+    // down; a noindex header is enough, and it's what the canonical redirect above
+    // already can't cover (redirects are only for the apex host, not an entirely
+    // different domain).
+    res.headers.set('X-Robots-Tag', 'noindex');
   }
   return res;
 }

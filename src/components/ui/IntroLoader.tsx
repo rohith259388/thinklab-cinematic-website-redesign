@@ -115,7 +115,7 @@ export default function IntroLoader() {
 
       gsap.to(portalState, {
         radius: maxPortalRadius,
-        duration: 0.54,
+        duration: 0.43,
         ease: 'power2.inOut',
         onUpdate: () => {
           const rr = portalState.radius;
@@ -158,11 +158,14 @@ export default function IntroLoader() {
 
     // ─────────────────────────────────────────────────────────────
     // STEP 1: Border draws symmetrically from D and S up to top center
-    // Durations scaled to ~0.4x the original sequence so the whole intro — border,
-    // reveal and the portal transition below — fits in 1.5s on first desktop visit.
+    // Durations scaled down (~0.32x the original sequence) so the whole intro —
+    // border, reveal and the portal transition below — clears by 1.5s measured from
+    // first paint on first desktop visit. An earlier ~0.4x pass measured at ~1.8s in
+    // practice (this animation's own duration plus real JS bootstrap/mount time), so
+    // this leaves more headroom for that overhead than the pure animation math alone.
     // ─────────────────────────────────────────────────────────────
-    const borderStartTime = 0.03;
-    const borderDuration = 0.46;
+    const borderStartTime = 0.02;
+    const borderDuration = 0.37;
     tl.set(borderPath, { opacity: 1 }, borderStartTime);
     tl.to(
       [maskLeft, maskRight],
@@ -176,7 +179,7 @@ export default function IntroLoader() {
     // Cord, bulb and text all begin together the moment the border closes.
     const revealStartTime = borderStartTime + borderDuration + 0.02;
     const stemStartTime = revealStartTime;
-    const stemDuration = 0.22;
+    const stemDuration = 0.18;
     tl.set(stem, { opacity: 1 }, stemStartTime);
     tl.to(
       stemMask,
@@ -185,7 +188,7 @@ export default function IntroLoader() {
     );
 
     const bulbStartTime = revealStartTime;
-    tl.to(bulbGroup, { opacity: 1, duration: 0.32, ease: 'power2.out' }, bulbStartTime);
+    tl.to(bulbGroup, { opacity: 1, duration: 0.26, ease: 'power2.out' }, bulbStartTime);
 
     // ─────────────────────────────────────────────────────────────
     // STEP 2b: Text fades in from top to bottom (with 'i' stem below bulb)
@@ -193,13 +196,13 @@ export default function IntroLoader() {
     const textStartTime = revealStartTime;
     tl.to(
       textGroup,
-      { clipPath: 'inset(0 0 0% 0)', duration: 0.44, ease: 'power2.out' },
+      { clipPath: 'inset(0 0 0% 0)', duration: 0.35, ease: 'power2.out' },
       textStartTime
     );
-    tl.to(textGroup, { opacity: 1, duration: 0.32, ease: 'power1.out' }, textStartTime);
+    tl.to(textGroup, { opacity: 1, duration: 0.26, ease: 'power1.out' }, textStartTime);
 
     // Hold briefly before circular bubble reveal
-    tl.to({}, { duration: 0.12 });
+    tl.to({}, { duration: 0.1 });
 
     tl.play();
 

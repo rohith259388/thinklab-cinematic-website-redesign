@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import data from './src/lib/live-content.json';
+import { SECURITY_HEADERS } from './src/lib/security-headers';
 const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
@@ -22,29 +23,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/:path*',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          // Short max-age to start: raise it once this has run in production a while.
-          { key: 'Strict-Transport-Security', value: 'max-age=86400' },
-          // Report-only: logs violations to the console without blocking anything, so it's
-          // safe to ship before the real policy (covering Google Sign-In, inline JSON-LD/
-          // bootstrap scripts, and CMS-hosted images from arbitrary origins) is verified.
-          {
-            key: 'Content-Security-Policy-Report-Only',
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com",
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: https: http:",
-              "font-src 'self' data:",
-              "connect-src 'self' https:",
-              "frame-src 'self' https://accounts.google.com",
-              "frame-ancestors 'self'",
-            ].join('; '),
-          },
-        ],
+        headers: SECURITY_HEADERS.map(([key, value]) => ({ key, value })),
       },
     ];
   },
