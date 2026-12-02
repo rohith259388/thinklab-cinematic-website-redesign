@@ -171,6 +171,22 @@ async function publishedDocumentsFresh(): Promise<Document[] | null> {
   }
 }
 
+/**
+ * Published documents for rendering a page. When a database is configured but didn't
+ * answer, this throws instead of letting the page fall back to the bundled content:
+ * pages are cached (revalidate = 60), and a render that throws during revalidation
+ * makes Next.js keep serving the last good cached page, whereas a fallback render would
+ * be cached and shown in place of the real CMS content until the next refresh.
+ * Without a configured database (local dev, the CI build) the bundled content is used.
+ */
+async function documentsForRender(): Promise<Document[] | null> {
+  const docs = await publishedDocuments();
+  if (docs === null && (process.env.MONGODB_URI || process.env.DATABASE_URL)) {
+    throw new Error('Content temporarily unavailable');
+  }
+  return docs;
+}
+
 /** True when a database is configured but didn't answer — distinguishes a real 404 from an outage. */
 export async function databaseDown() {
   return Boolean(process.env.MONGODB_URI || process.env.DATABASE_URL) && (await publishedDocuments()) === null;
@@ -223,7 +239,7 @@ function parseItemTimestamp(item: { updated?: string | Date; date?: string }): n
  * APIs like draftMode() aren't allowed.
  */
 export async function entries(kind: 'projects' | 'blog' | 'careers', { preview: withPreview = true } = {}) {
-  const rows = await publicDocuments(kind);
+  const rows = (await documentsForRender())?.filter((d) => d.kind === kind) ?? null;
   const preview = withPreview ? await previewDocument() : null;
   const fallback = { projects, blog: articles, careers }[kind].map((e) => ({
     ...emptyContent(),
@@ -276,7 +292,7 @@ function toSlug(path: string) {
  */
 export const siteContent = cache(async (path: string) => {
   const slug = toSlug(path);
-  const [docs, preview] = await Promise.all([publishedDocuments(), previewDocument()]);
+  const [docs, preview] = await Promise.all([documentsForRender(), previewDocument()]);
   let page = (docs?.find((d) => d.kind === 'page' && d.slug === slug)?.published ?? null) as Content | null;
   let global = (docs?.find((d) => d.kind === 'global' && d.slug === 'site')?.published ?? null) as Content | null;
   if (preview?.kind === 'page' && preview.slug === slug) page = preview.draft;
