@@ -120,7 +120,7 @@ export default function Nav() {
               alt="Thinklab Digital Solutions"
               width={1000}
               height={311}
-              sizes="40px"
+              sizes="120px"
               className="h-8 sm:h-9 w-auto object-contain hidden [.header-light_&]:block"
             />
             {/* White logo on dark backgrounds — the server-rendered default (light
@@ -131,7 +131,7 @@ export default function Nav() {
               width={913}
               height={292}
               priority
-              sizes="40px"
+              sizes="120px"
               className="h-8 sm:h-9 w-auto object-contain block [.header-light_&]:hidden"
             />
           </div>
@@ -156,7 +156,7 @@ export default function Nav() {
               alt="Thinklab Digital Solutions"
               width={1000}
               height={311}
-              sizes="40px"
+              sizes="120px"
               className="h-8 sm:h-9 w-auto object-contain"
             />
           </Link>
