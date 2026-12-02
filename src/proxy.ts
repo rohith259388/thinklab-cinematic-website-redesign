@@ -90,6 +90,17 @@ function canonicalRedirect(req: NextRequest): NextResponse | null {
   return NextResponse.redirect(url, 301);
 }
 
+// Hosts that are never the live production site, but must still work unindexed —
+// localhost, the sandboxed dev tunnels in next.config.ts's allowedDevOrigins, and
+// Cloudflare's local preview port.
+const DEV_HOST_PATTERNS = [/^localhost(:\d+)?$/, /^127\.0\.0\.1(:\d+)?$/, /\.loca\.lt$/, /\.pinggy\.link$/, /\.trycloudflare\.com$/];
+
+function isNonCanonicalPublicHost(req: NextRequest): boolean {
+  const host = req.headers.get('host') || '';
+  if (host === PROD_HOST || host === APEX_HOST) return false;
+  return !DEV_HOST_PATTERNS.some((p) => p.test(host));
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -136,6 +147,14 @@ export async function proxy(req: NextRequest) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow');
     res.headers.set('Cache-Control', 'private, no-store');
     res.headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+  } else if (isNonCanonicalPublicHost(req)) {
+    // A Vercel deployment alias or any other stray host serving this same codebase —
+    // confirmed reachable and fully indexable in practice (same content, 200, no
+    // deployment protection). Keeping it out of Google doesn't require taking it
+    // down; a noindex header is enough, and it's what the canonical redirect above
+    // already can't cover (redirects are only for the apex host, not an entirely
+    // different domain).
+    res.headers.set('X-Robots-Tag', 'noindex');
   }
   return res;
 }
