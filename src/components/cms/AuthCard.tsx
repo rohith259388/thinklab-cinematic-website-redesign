@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import '@/components/cms/studio.css';
 
@@ -43,7 +43,7 @@ export default function AuthCard({ initialMode }: AuthCardProps) {
 
   const handleCredentialResponse = useCallback(
     async (response: any) => {
-      const token = response?.credential || response?.access_token;
+      const token = response?.credential;
       if (token) {
         setBusy(true);
         setError('');
@@ -62,6 +62,9 @@ export default function AuthCard({ initialMode }: AuthCardProps) {
     },
     [api]
   );
+
+  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const googleButtonRendered = useRef(false);
 
   // Load Google Identity Services script immediately on mount
   useEffect(() => {
@@ -94,83 +97,51 @@ export default function AuthCard({ initialMode }: AuthCardProps) {
     };
   }, []);
 
-  const handleGoogleLogin = async () => {
-    let activeClientId = googleClientId || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
-    if (!activeClientId) {
-      try {
-        const res = await fetch('/api/cms/auth-config');
-        const data = await res.json();
-        if (data?.googleClientId) {
-          activeClientId = data.googleClientId;
-          setGoogleClientId(activeClientId);
-        }
-      } catch {}
-    }
+  // Render Google's own ID-token Sign-In button into googleButtonRef, instead of
+  // driving google.accounts.id.prompt() ("One Tap") from a click on our own button.
+  // One Tap can silently not appear at all — a cooldown after a prior dismissal, or
+  // Chrome's FedCM/third-party-cookie restrictions — leaving the user staring at a
+  // button that does nothing with no error shown. A rendered button has no such
+  // cooldown: it's a real, always-clickable element the whole time.
+  useEffect(() => {
+    if (!googleClientId || googleButtonRendered.current) return;
+    let cancelled = false;
+    let attempts = 0;
 
-    if (!activeClientId) {
-      setError(
-        'Google Sign-In requires NEXT_PUBLIC_GOOGLE_CLIENT_ID to be configured. You can sign in with your email and password above.'
-      );
-      return;
-    }
-    const win = window as any;
-
-    // Wait briefly if script is still initializing
-    if (!win.google?.accounts) {
-      let attempts = 0;
-      while (!win.google?.accounts && attempts < 10) {
-        await new Promise((r) => setTimeout(r, 150));
+    const tryRender = () => {
+      if (cancelled || googleButtonRendered.current) return;
+      const win = window as any;
+      if (!win.google?.accounts?.id) {
         attempts++;
-      }
-    }
-
-    // 1. Try Google OAuth2 popup client (opens clean popup, no iframe replacement, matches circular UI permanently)
-    if (win.google?.accounts?.oauth2) {
-      try {
-        const client = win.google.accounts.oauth2.initTokenClient({
-          client_id: activeClientId,
-          scope: 'email profile openid',
-          callback: async (tokenResponse: any) => {
-            if (tokenResponse?.access_token) {
-              setBusy(true);
-              setError('');
-              try {
-                const res = await api('google-login', { credential: tokenResponse.access_token });
-                if (res?.user) {
-                  try { localStorage.setItem('thinklab_studio_user', JSON.stringify(res.user)); } catch {}
-                }
-                window.location.href = '/admin';
-              } catch (err: any) {
-                setError(err.message || 'Google authentication failed.');
-              } finally {
-                setBusy(false);
-              }
-            } else if (tokenResponse?.error) {
-              setError(tokenResponse.error_description || 'Google sign-in was canceled.');
-            }
-          },
-        });
-        client.requestAccessToken();
+        if (attempts > 20) {
+          setError('Could not load Google Sign-In. Please refresh the page, or use your email and password above.');
+          return;
+        }
+        setTimeout(tryRender, 150);
         return;
-      } catch (err) {
-        console.warn('OAuth2 client init failed, trying ID prompt fallback', err);
       }
-    }
-
-    // 2. Fallback to ID prompt if oauth2 is not available
-    if (win.google?.accounts?.id) {
+      if (!googleButtonRef.current) return;
       win.google.accounts.id.initialize({
-        client_id: activeClientId,
+        client_id: googleClientId,
         callback: handleCredentialResponse,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-        use_fedcm_for_prompt: false,
+        error_callback: (err: any) => {
+          setError(err?.message || 'Google Sign-In could not start. Please try again or use your email and password above.');
+        },
       });
-      win.google.accounts.id.prompt();
-    } else {
-      setError('Loading Google authentication service... please try again in a moment.');
-    }
-  };
+      win.google.accounts.id.renderButton(googleButtonRef.current, {
+        type: 'icon',
+        shape: 'circle',
+        theme: 'filled_black',
+        size: 'large',
+      });
+      googleButtonRendered.current = true;
+    };
+
+    tryRender();
+    return () => {
+      cancelled = true;
+    };
+  }, [googleClientId, handleCredentialResponse]);
 
   const onLoginSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -307,36 +278,15 @@ export default function AuthCard({ initialMode }: AuthCardProps) {
             <span>or</span>
           </div>
 
-          {/* Centered Circular Google button */}
-          <div className="cms-google-container">
-            <button
-              type="button"
-              className="cms-google-circle-btn"
-              onClick={handleGoogleLogin}
-              disabled={busy}
-              title="Sign in with Google"
-              aria-label="Sign in with Google"
-            >
-              <svg className="cms-google-icon" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </svg>
-            </button>
-          </div>
+          {/* Google renders its own real ID-token Sign-In button into this element —
+              see the renderButton effect above for why this replaced a custom button
+              driving prompt() ("One Tap"). */}
+          <div className="cms-google-container" ref={googleButtonRef} />
+          {!googleClientId && (
+            <p className="cms-error">
+              Google Sign-In requires NEXT_PUBLIC_GOOGLE_CLIENT_ID to be configured. You can sign in with your email and password above.
+            </p>
+          )}
 
           <div className="cms-auth-toggle">
             Don’t have an account?{' '}

@@ -8,6 +8,7 @@ import {
   verifyPassword,
   hashToken,
   requireUser,
+  isValidGoogleIdTokenClaims,
 } from "@/lib/cms/auth";
 import {
   kinds,
@@ -172,18 +173,24 @@ export async function POST(req: NextRequest) {
   }
 }
 
+// Exact origins only — a substring match (e.g. .includes("workers.dev")) would also
+// pass for an attacker's own page on any free *.workers.dev subdomain.
+const PROD_ORIGINS = new Set([
+  "https://www.thinklabdigitalsolutions.com",
+  "https://thinklabdigitalsolutions.com",
+]);
+const DEV_ORIGIN_PATTERN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 async function handlePost(req: NextRequest) {
   try {
     const reqOrigin = req.headers.get("origin") || "";
+    const isProduction = process.env.NODE_ENV === "production";
     const isOriginAllowed =
       !reqOrigin ||
       reqOrigin === process.env.CMS_ORIGIN ||
       reqOrigin === req.nextUrl.origin ||
-      reqOrigin.includes("thinklabdigitalsolutions.com") ||
-      reqOrigin.includes("thinklab.com") ||
-      reqOrigin.includes("workers.dev") ||
-      reqOrigin.includes("localhost") ||
-      reqOrigin.includes("127.0.0.1");
+      PROD_ORIGINS.has(reqOrigin) ||
+      (!isProduction && DEV_ORIGIN_PATTERN.test(reqOrigin));
     if (!isOriginAllowed)
       return json({ error: "Invalid origin" }, 403);
     if (Number(req.headers.get("content-length") || 0) > 8_000_000)
@@ -356,10 +363,9 @@ async function handlePost(req: NextRequest) {
       const userId =
         existingUser?.id ||
         (existingUser?._id ? String(existingUser._id) : randomUUID());
-      // All @thinklabdigitalsolutions.com and @thinklab.com users are full admins
+      // All @thinklabdigitalsolutions.com users are full admins
       const isAdminEmail =
         email.endsWith("@thinklabdigitalsolutions.com") ||
-        email.endsWith("@thinklab.com") ||
         email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim();
       const userRole = isAdminEmail ? "admin" : (existingUser ? String(existingUser.role) : "editor");
 
@@ -412,64 +418,31 @@ async function handlePost(req: NextRequest) {
       const credential = String(b.credential || "");
       if (!credential) throw new Error("Google credential token required.");
 
-      let payload: { email?: string; email_verified?: boolean | string; verified_email?: boolean; sub?: string } = {};
-      let verified = false;
+      const audience = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || "";
+      if (!audience) throw new Error("Google Sign-In is not configured.");
 
-      // 1) Try Google userinfo directly (works for all OAuth2 access tokens)
+      // Only a real Google ID token (a signed JWT) carries aud/email_verified/hd — an
+      // opaque OAuth2 access token has none of those, so it can never pass this check
+      // and there is no safe way to accept one here. tokeninfo verifies the signature
+      // and expiry for us; we still have to check who it was issued to and what it
+      // actually asserts, which is why the three checks below are not optional.
+      let claims: { aud?: string; email?: string; email_verified?: boolean | string; hd?: string; sub?: string } | null = null;
       try {
-        const userinfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-          headers: { Authorization: `Bearer ${credential}` },
-        });
-        if (userinfoRes.ok) {
-          payload = await userinfoRes.json();
-          if (payload.email) verified = true;
-        }
+        const verifyRes = await fetch(
+          `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+        );
+        if (verifyRes.ok) claims = await verifyRes.json();
       } catch {}
 
-      // 2) Try tokeninfo?id_token (works for Google Identity Services ID tokens)
-      if (!verified) {
-        try {
-          const verifyRes = await fetch(
-            `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
-          );
-          if (verifyRes.ok) {
-            payload = await verifyRes.json();
-            if (payload.email) verified = true;
-          }
-        } catch {}
+      if (!isValidGoogleIdTokenClaims(claims, audience, "thinklabdigitalsolutions.com")) {
+        throw new Error("Google Sign-In is not authorized for this account.");
       }
 
-      // 3) Try tokeninfo?access_token fallback
-      if (!verified) {
-        try {
-          const verifyRes = await fetch(
-            `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(credential)}`
-          );
-          if (verifyRes.ok) {
-            payload = await verifyRes.json();
-            if (payload.email) verified = true;
-          }
-        } catch {}
-      }
+      const email = String(claims!.email || "").toLowerCase().trim();
 
-      if (!verified || !payload.email) {
-        throw new Error("Google authentication failed or token expired. Please try again.");
-      }
-
-      const email = String(payload.email || "").toLowerCase().trim();
-      const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim();
-
-      // Authorization check: all @thinklabdigitalsolutions.com or @thinklab.com or default admin
-      const isAllowed =
-        email.endsWith("@thinklabdigitalsolutions.com") ||
-        email.endsWith("@thinklab.com") ||
-        email === adminEmail;
-
-      if (!isAllowed) {
-        throw new Error(`Google Sign-In with ${email} is not authorized. Please use your @thinklabdigitalsolutions.com account.`);
-      }
-
-      // All authorized @thinklabdigitalsolutions.com users are full admins
+      // Every account that passes the check above is on our Workspace domain, so all
+      // of them are full admins (there is no separate default-admin carve-out here —
+      // that account signs in with its password instead).
       const googleUserRole = "admin";
 
       const existingGoogleUser = await db.collection("cms_users").findOne({ email });
@@ -482,7 +455,7 @@ async function handlePost(req: NextRequest) {
           id: googleUserId,
           email,
           role: googleUserRole,
-          googleSub: payload.sub,
+          googleSub: claims!.sub,
           createdAt: new Date(),
         });
       } else {
@@ -492,7 +465,7 @@ async function handlePost(req: NextRequest) {
             $set: {
               id: googleUserId,
               role: "admin",
-              ...(payload.sub ? { googleSub: payload.sub } : {}),
+              ...(claims!.sub ? { googleSub: claims!.sub } : {}),
               updatedAt: new Date(),
             },
           }
@@ -556,19 +529,22 @@ async function handlePost(req: NextRequest) {
         );
 
       let user = await db.collection("cms_users").findOne({ email });
-      if (!user && email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim()) {
-        const defaultPass = (process.env.DEFAULT_ADMIN_PASSWORD || "").trim();
-        if (defaultPass.length >= 14 && b.password === defaultPass) {
-          const id = randomUUID();
-          await db.collection("cms_users").insertOne({
-            id,
-            email,
-            password: hashPassword(defaultPass),
-            role: "admin",
-            createdAt: new Date(),
-          });
-          user = await db.collection("cms_users").findOne({ email });
-        }
+      const defaultPass = (process.env.DEFAULT_ADMIN_PASSWORD || "").trim();
+      if (
+        !user &&
+        defaultPass.length >= 14 &&
+        email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim() &&
+        b.password === defaultPass
+      ) {
+        const id = randomUUID();
+        await db.collection("cms_users").insertOne({
+          id,
+          email,
+          password: hashPassword(defaultPass),
+          role: "admin",
+          createdAt: new Date(),
+        });
+        user = await db.collection("cms_users").findOne({ email });
       }
 
       if (!user) {
@@ -595,7 +571,6 @@ async function handlePost(req: NextRequest) {
       // Promote @thinklabdigitalsolutions.com users to admin automatically
       if (
         email.endsWith("@thinklabdigitalsolutions.com") ||
-        email.endsWith("@thinklab.com") ||
         email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim()
       ) {
         if (user.role !== "admin") {

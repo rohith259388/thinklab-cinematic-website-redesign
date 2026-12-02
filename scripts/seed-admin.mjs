@@ -30,8 +30,13 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--password' && args[i + 1]) password = args[i + 1];
 }
 
-if (!password || password.length < 14) {
-  console.error('\n❌ ERROR: Set DEFAULT_ADMIN_PASSWORD in .env.local or pass --password (min 14 chars).\n');
+if (!password) {
+  console.error('\n❌ ERROR: No password given. Set DEFAULT_ADMIN_PASSWORD or pass --password <value>.\n');
+  process.exit(1);
+}
+
+if (password.length < 14) {
+  console.error('\n❌ ERROR: Password must be at least 14 characters long.\n');
   process.exit(1);
 }
 
