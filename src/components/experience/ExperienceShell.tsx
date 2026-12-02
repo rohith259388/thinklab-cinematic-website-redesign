@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from '@/lib/motion';
-import WebGLGate from './WebGLGate';
+import WebGLGate, { hasWebGL } from './WebGLGate';
 
-const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), {
+const loadExperienceCanvas = () => import('./ExperienceCanvas');
+const ExperienceCanvas = dynamic(loadExperienceCanvas, {
   ssr: false,
 });
 
@@ -14,12 +15,9 @@ const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), {
  * client-side navigation transforms the scene instead of restarting it.
  */
 export default function ExperienceShell() {
-  // Mount the heavy WebGL scene once the main thread is idle, so its renderer/shader
-  // setup never competes with first paint and hydration for LCP.
+  // Preload the WebGL chunk right after hydration and mount right after first paint
+  // (~80-120ms max) instead of blocking on unbounded requestIdleCallback.
   const [canMount, setCanMount] = useState(false);
-  // Small screens and reduced-motion users get the body's own static background
-  // instead of the WebGL organism: it's real GPU/JS work with no way to make it free.
-  const [skip, setSkip] = useState(false);
 
   useEffect(() => {
     const onPointer = (e: PointerEvent) => {
@@ -42,18 +40,36 @@ export default function ExperienceShell() {
   useEffect(() => {
     const small = window.matchMedia('(max-width: 768px)').matches;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setSkip(small || reduced);
+    if (small || reduced || !hasWebGL()) return;
+
+    // Warm the Three.js / R3F chunk immediately so mount happens without network stall.
+    void loadExperienceCanvas();
+
+    let cancelled = false;
+    const ric = window.requestIdleCallback;
+    if (typeof ric === 'function') {
+      const id = ric(
+        () => {
+          if (!cancelled) setCanMount(true);
+        },
+        { timeout: 120 },
+      );
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback?.(id);
+      };
+    }
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (!cancelled) setCanMount(true);
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  useEffect(() => {
-    if (skip) return;
-    const ric = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
-    const cic = window.cancelIdleCallback ?? clearTimeout;
-    const id = ric(() => setCanMount(true));
-    return () => cic(id as number);
-  }, [skip]);
-
-  if (skip || !canMount) return null;
+  if (!canMount) return null;
 
   return (
     <WebGLGate>

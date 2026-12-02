@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useSyncExternalStore } from 'react';
 
 // Computed once per page load and reused by every 3D component: testing with
 // getContext() is the only reliable way to detect WebGL support, but it's also what
@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react';
 let cached: boolean | null = null;
 
 export function hasWebGL(): boolean {
+  if (typeof document === 'undefined') return false;
   if (cached !== null) return cached;
   try {
     const canvas = document.createElement('canvas');
@@ -18,6 +19,8 @@ export function hasWebGL(): boolean {
   }
   return cached;
 }
+
+const subscribeNoop = () => () => {};
 
 /** Swallows a render-time failure from the 3D scene so the rest of the site keeps working. */
 class SceneBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
@@ -35,11 +38,7 @@ class SceneBoundary extends React.Component<{ children: React.ReactNode }, { fai
 
 /** Only mounts the 3D scene when WebGL is actually available, and never lets it take the site down. */
 export default function WebGLGate({ children }: { children: React.ReactNode }) {
-  const [supported, setSupported] = useState(false);
-
-  useEffect(() => {
-    setSupported(hasWebGL());
-  }, []);
+  const supported = useSyncExternalStore(subscribeNoop, hasWebGL, () => false);
 
   if (!supported) return null;
   return <SceneBoundary>{children}</SceneBoundary>;
