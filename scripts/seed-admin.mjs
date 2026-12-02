@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
+import { randomBytes, randomUUID, pbkdf2Sync } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import dotenv from 'dotenv';
 import path from 'node:path';
@@ -30,8 +30,54 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--password' && args[i + 1]) password = args[i + 1];
 }
 
+/** Reads a line from the terminal without echoing it, so the password never appears on screen or in shell history. */
+function promptHidden(question) {
+  return new Promise((resolve) => {
+    const { stdin, stdout } = process;
+    stdout.write(question);
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding('utf8');
+    let value = '';
+    const onData = (chunk) => {
+      for (const ch of chunk) {
+        if (ch === '\r' || ch === '\n') {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.off('data', onData);
+          stdout.write('\n');
+          resolve(value);
+          return;
+        }
+        if (ch === '\u0003') {
+          stdout.write('\n');
+          process.exit(130);
+        }
+        if (ch === '\u007f' || ch === '\b') value = value.slice(0, -1);
+        else value += ch;
+      }
+    };
+    stdin.on('data', onData);
+  });
+}
+
+// --prompt: ask for the new password (twice) without showing it, instead of reading it
+// from --password / DEFAULT_ADMIN_PASSWORD.
+if (args.includes('--prompt')) {
+  if (!process.stdin.isTTY) {
+    console.error('\n❌ ERROR: --prompt needs an interactive terminal.\n');
+    process.exit(1);
+  }
+  password = await promptHidden(`New password for ${email}: `);
+  const again = await promptHidden('Type it again: ');
+  if (password !== again) {
+    console.error('\n❌ ERROR: The two passwords do not match. Nothing was changed.\n');
+    process.exit(1);
+  }
+}
+
 if (!password) {
-  console.error('\n❌ ERROR: No password given. Set DEFAULT_ADMIN_PASSWORD or pass --password <value>.\n');
+  console.error('\n❌ ERROR: No password given. Use --prompt, set DEFAULT_ADMIN_PASSWORD, or pass --password <value>.\n');
   process.exit(1);
 }
 
@@ -60,10 +106,11 @@ async function seed() {
       db.collection('cms_sessions').createIndex({ token: 1 }, { unique: true }),
     ]);
 
-    // 2. Hash password with scrypt (matches src/lib/cms/auth.ts)
+    // 2. Hash password exactly like hashPassword() in src/lib/cms/auth.ts (PBKDF2, the
+    // format that verifies reliably on Cloudflare Workers; the older scrypt format may not).
     const salt = randomBytes(16).toString('hex');
-    const hash = scryptSync(password, salt, 64).toString('hex');
-    const storedHash = `${salt}:${hash}`;
+    const hash = pbkdf2Sync(password, salt, 1000, 32, 'sha256').toString('hex');
+    const storedHash = `pbkdf2:${salt}:${hash}`;
 
     const normalizedEmail = email.toLowerCase().trim();
 
