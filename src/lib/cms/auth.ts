@@ -120,3 +120,33 @@ export async function requireUser(publish = false, tokenOverride?: string) {
   if (publish && u.role === 'editor') throw new Error('Forbidden');
   return u;
 }
+
+/** Claims from Google's tokeninfo endpoint for an ID token (not an opaque access token). */
+export type GoogleIdTokenClaims = {
+  aud?: string;
+  email?: string;
+  email_verified?: boolean | string;
+  hd?: string;
+  sub?: string;
+};
+
+/**
+ * Pure validation, kept separate from the network call so it can be unit-tested with
+ * mock payloads: a Google ID token only proves someone signed in with *some* Google
+ * account unless we also check it was issued to OUR app (aud), the email is actually
+ * verified (email_verified), and it belongs to our Workspace, not just an email string
+ * that happens to look right (hd — Google sets this only for the real Workspace org
+ * that owns the account, so it can't be spoofed via email formatting).
+ */
+export function isValidGoogleIdTokenClaims(
+  claims: GoogleIdTokenClaims | null | undefined,
+  expectedAudience: string,
+  expectedHostedDomain: string,
+): boolean {
+  if (!claims || !expectedAudience || !expectedHostedDomain) return false;
+  if (claims.aud !== expectedAudience) return false;
+  if (claims.email_verified !== true && claims.email_verified !== 'true') return false;
+  if (!claims.email) return false;
+  if (claims.hd !== expectedHostedDomain) return false;
+  return true;
+}
