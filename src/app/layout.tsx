@@ -84,6 +84,7 @@ const ORG_SCHEMA = {
       name: BRAND.name,
       url: 'https://www.thinklabdigitalsolutions.com/',
       image: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
+      logo: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
       email: BRAND.email,
       telephone: '+919347580911',
       address: {
@@ -104,6 +105,7 @@ const ORG_SCHEMA = {
       name: BRAND.name,
       url: 'https://www.thinklabdigitalsolutions.com/',
       image: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
+      logo: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
       email: BRAND.email,
       telephone: '+61493305496',
       address: {

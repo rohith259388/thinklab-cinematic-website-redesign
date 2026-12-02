@@ -45,7 +45,30 @@ export default async function Page({ params }: Props) {
     notFound();
   }
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
-  const jobType = entry.blocks.find((b) => b.text.startsWith("Type:"))?.text.replace("Type:", "").trim();
+  // Job pages state their type as "Job Type: Full Time", "Type: FULL_TIME", "Full-Time" or a
+  // bare "Full Time" line. Google only accepts its enum values, so normalise every spelling.
+  const TYPE_WORDS: [RegExp, string][] = [
+    [/full[\s_-]*time/i, "FULL_TIME"],
+    [/part[\s_-]*time/i, "PART_TIME"],
+    [/contract(or)?|freelance/i, "CONTRACTOR"],
+    [/temporary/i, "TEMPORARY"],
+    [/intern(ship)?/i, "INTERN"],
+  ];
+  const typeLine = entry.blocks
+    .map((b) => b.text.trim())
+    .find((t) => /^(job\s*)?type\s*:/i.test(t) || TYPE_WORDS.some(([re]) => new RegExp(`^${re.source}$`, "i").test(t)));
+  const employmentTypes = new Set(
+    TYPE_WORDS.filter(([re]) => typeLine && re.test(typeLine.replace(/^(job\s*)?type\s*:/i, ""))).map(([, v]) => v),
+  );
+  // The role's own title saying "Intern" is as explicit as a type line.
+  if (/\bintern\b/i.test(entry.title)) employmentTypes.add("INTERN");
+  const employmentType = employmentTypes.size > 1 ? [...employmentTypes] : [...employmentTypes][0];
+  // Google expects the full job description (HTML allowed), not a one-line summary.
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const descriptionHtml = entry.blocks
+    .map((b) => (["h2", "h3", "li"].includes(b.type) ? `<${b.type}>${esc(b.text)}</${b.type}>` : `<p>${esc(b.text)}</p>`))
+    .join("")
+    .replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
   // "Location: Hyderabad, HITEC City Office" -> city "Hyderabad", office detail "HITEC City Office".
   // The text after the comma is a sub-location/office, not a state, so look up the real
   // state by city instead of trusting it to be one.
@@ -66,10 +89,16 @@ export default async function Page({ params }: Props) {
               "@context": "https://schema.org",
               "@type": "JobPosting",
               title: entry.title,
-              description: entry.summary,
+              description: descriptionHtml || entry.summary,
               datePosted: isoDate(entry.date),
-              employmentType: jobType || undefined,
-              hiringOrganization: { "@type": "Organization", name: BRAND.name, sameAs: "https://www.thinklabdigitalsolutions.com/" },
+              employmentType,
+              hiringOrganization: {
+                "@type": "Organization",
+                name: BRAND.name,
+                sameAs: "https://www.thinklabdigitalsolutions.com/",
+                url: "https://www.thinklabdigitalsolutions.com/",
+                logo: "https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png",
+              },
               jobLocation: city
                 ? {
                     "@type": "Place",
@@ -87,7 +116,8 @@ export default async function Page({ params }: Props) {
               { name: "Careers", path: "/careers" },
               { name: entry.title, path: `/careers/${slug}` },
             ]),
-          ]),
+            // The description holds HTML tags; escaping "<" keeps a stray "</script>" from ending the tag early.
+          ]).replace(/</g, "\\u003c"),
         }}
       />
       <DetailPage entry={entry} page="about" back="/careers" label="Careers" />
