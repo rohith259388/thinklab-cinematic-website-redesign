@@ -356,10 +356,9 @@ async function handlePost(req: NextRequest) {
       const userId =
         existingUser?.id ||
         (existingUser?._id ? String(existingUser._id) : randomUUID());
-      // All @thinklabdigitalsolutions.com and @thinklab.com users are full admins
+      // All @thinklabdigitalsolutions.com users are full admins
       const isAdminEmail =
         email.endsWith("@thinklabdigitalsolutions.com") ||
-        email.endsWith("@thinklab.com") ||
         email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim();
       const userRole = isAdminEmail ? "admin" : (existingUser ? String(existingUser.role) : "editor");
 
@@ -459,10 +458,9 @@ async function handlePost(req: NextRequest) {
       const email = String(payload.email || "").toLowerCase().trim();
       const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim();
 
-      // Authorization check: all @thinklabdigitalsolutions.com or @thinklab.com or default admin
+      // Authorization check: all @thinklabdigitalsolutions.com or default admin
       const isAllowed =
         email.endsWith("@thinklabdigitalsolutions.com") ||
-        email.endsWith("@thinklab.com") ||
         email === adminEmail;
 
       if (!isAllowed) {
@@ -556,19 +554,21 @@ async function handlePost(req: NextRequest) {
         );
 
       let user = await db.collection("cms_users").findOne({ email });
-      if (!user && email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim()) {
-        const defaultPass = process.env.DEFAULT_ADMIN_PASSWORD || "AdminThinkLab2026!";
-        if (b.password === defaultPass) {
-          const id = randomUUID();
-          await db.collection("cms_users").insertOne({
-            id,
-            email,
-            password: hashPassword(defaultPass),
-            role: "admin",
-            createdAt: new Date(),
-          });
-          user = await db.collection("cms_users").findOne({ email });
-        }
+      if (
+        !user &&
+        process.env.DEFAULT_ADMIN_PASSWORD &&
+        email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim() &&
+        b.password === process.env.DEFAULT_ADMIN_PASSWORD
+      ) {
+        const id = randomUUID();
+        await db.collection("cms_users").insertOne({
+          id,
+          email,
+          password: hashPassword(process.env.DEFAULT_ADMIN_PASSWORD),
+          role: "admin",
+          createdAt: new Date(),
+        });
+        user = await db.collection("cms_users").findOne({ email });
       }
 
       if (!user) {
@@ -595,7 +595,6 @@ async function handlePost(req: NextRequest) {
       // Promote @thinklabdigitalsolutions.com users to admin automatically
       if (
         email.endsWith("@thinklabdigitalsolutions.com") ||
-        email.endsWith("@thinklab.com") ||
         email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim()
       ) {
         if (user.role !== "admin") {

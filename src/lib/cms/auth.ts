@@ -95,11 +95,10 @@ export async function session(tokenOverride?: string) {
     const u = userQuery.length > 0 ? await db.collection('cms_users').findOne({ $or: userQuery }) : null;
     if (!u) return null;
     const userEmail = String(u.email || '').toLowerCase().trim();
-    // All @thinklabdigitalsolutions.com and @thinklab.com users have full admin editing rights
+    // All @thinklabdigitalsolutions.com users have full admin editing rights
     const isAdmin =
       u.role === 'admin' ||
       userEmail.endsWith('@thinklabdigitalsolutions.com') ||
-      userEmail.endsWith('@thinklab.com') ||
       userEmail === (process.env.DEFAULT_ADMIN_EMAIL || 'admin@thinklab.com').toLowerCase().trim();
     const finalRole: Role = isAdmin ? 'admin' : ((u.role as Role) || 'editor');
     return { id: u.id || String(u._id), email: u.email, role: finalRole };

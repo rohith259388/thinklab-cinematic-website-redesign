@@ -23,11 +23,16 @@ if (!uri) {
 // Password MUST be at least 14 characters to satisfy ThinkLab CMS rules
 const args = process.argv.slice(2);
 let email = process.env.DEFAULT_ADMIN_EMAIL || 'admin@thinklab.com';
-let password = process.env.DEFAULT_ADMIN_PASSWORD || 'AdminThinkLab2026!';
+let password = process.env.DEFAULT_ADMIN_PASSWORD || '';
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--email' && args[i + 1]) email = args[i + 1];
   if (args[i] === '--password' && args[i + 1]) password = args[i + 1];
+}
+
+if (!password) {
+  console.error('\n❌ ERROR: No password given. Set DEFAULT_ADMIN_PASSWORD or pass --password <value>.\n');
+  process.exit(1);
 }
 
 if (password.length < 14) {
