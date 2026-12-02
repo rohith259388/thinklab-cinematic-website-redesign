@@ -267,36 +267,69 @@ export const siteContent = cache(async (slugOverride?: string) => {
   return { page, global, previewId: preview?.id || null, menu };
 });
 
-/** Active URL redirect rules configured in Admin Studio, cached for 15s. */
+async function fetchPublishedRedirects(): Promise<RedirectRule[]> {
+  const rows = await withQuickTimeout(
+    getDb().then((db) =>
+      db
+        .collection('cms_redirects')
+        .find({ enabled: { $ne: false } }, { projection: { _id: 0 } })
+        .sort({ updatedAt: -1 })
+        .toArray(),
+    ),
+    3000,
+  );
+  return rows.map((r) => ({
+    id: String(r.id || ''),
+    from: String(r.from || ''),
+    to: String(r.to || ''),
+    code: Number(r.code) === 302 ? 302 : 301,
+    enabled: r.enabled !== false,
+    note: typeof r.note === 'string' ? r.note : '',
+    updatedAt: r.updatedAt instanceof Date ? r.updatedAt.toISOString() : String(r.updatedAt || ''),
+  }));
+}
+
+// Same single-flight-per-isolate background refresh as refreshInBackground() above.
+let refreshingRedirects: Promise<void> | null = null;
+function refreshRedirectsInBackground() {
+  if (refreshingRedirects) return;
+  refreshingRedirects = fetchPublishedRedirects()
+    .then((rules) => {
+      snap.__cmsRedirects = { at: Date.now(), rules };
+    })
+    .catch(() => {
+      // Keep serving the existing snapshot; it'll retry on the next expiry.
+    })
+    .finally(() => {
+      refreshingRedirects = null;
+    });
+  try {
+    requestContext()?.waitUntil(refreshingRedirects);
+  } catch {
+    // no-op
+  }
+}
+
+/**
+ * Active URL redirect rules configured in Admin Studio. proxy.ts calls this on every
+ * non-admin request, so — like publishedDocuments() — an expired snapshot is still
+ * served immediately while a background fetch refreshes it; this must never block the
+ * request on a database round-trip the way the previous version did.
+ */
 const publishedRedirects = cache(async (): Promise<RedirectRule[]> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return [];
   const current = snap.__cmsRedirects;
-  if (current && Date.now() - current.at < PUBLISHED_TTL_MS) return current.rules;
+  if (current) {
+    if (Date.now() - current.at >= PUBLISHED_TTL_MS) refreshRedirectsInBackground();
+    return current.rules;
+  }
   try {
-    const rows = await withQuickTimeout(
-      getDb().then((db) =>
-        db
-          .collection('cms_redirects')
-          .find({ enabled: { $ne: false } }, { projection: { _id: 0 } })
-          .sort({ updatedAt: -1 })
-          .toArray(),
-      ),
-      3000,
-    );
-    const rules: RedirectRule[] = rows.map((r) => ({
-      id: String(r.id || ''),
-      from: String(r.from || ''),
-      to: String(r.to || ''),
-      code: Number(r.code) === 302 ? 302 : 301,
-      enabled: r.enabled !== false,
-      note: typeof r.note === 'string' ? r.note : '',
-      updatedAt: r.updatedAt instanceof Date ? r.updatedAt.toISOString() : String(r.updatedAt || ''),
-    }));
+    const rules = await fetchPublishedRedirects();
     snap.__cmsRedirects = { at: Date.now(), rules };
     return rules;
   } catch {
-    return current ? current.rules : [];
+    return [];
   }
 });
 

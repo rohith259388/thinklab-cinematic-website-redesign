@@ -130,7 +130,6 @@ export default function Nav() {
               alt="Thinklab Digital Solutions"
               width={913}
               height={292}
-              priority
               sizes="120px"
               className="h-8 sm:h-9 w-auto object-contain block [.header-light_&]:hidden"
             />
