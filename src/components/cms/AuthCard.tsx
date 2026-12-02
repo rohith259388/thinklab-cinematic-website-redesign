@@ -43,7 +43,7 @@ export default function AuthCard({ initialMode }: AuthCardProps) {
 
   const handleCredentialResponse = useCallback(
     async (response: any) => {
-      const token = response?.credential || response?.access_token;
+      const token = response?.credential;
       if (token) {
         setBusy(true);
         setError('');
@@ -124,40 +124,11 @@ export default function AuthCard({ initialMode }: AuthCardProps) {
       }
     }
 
-    // 1. Try Google OAuth2 popup client (opens clean popup, no iframe replacement, matches circular UI permanently)
-    if (win.google?.accounts?.oauth2) {
-      try {
-        const client = win.google.accounts.oauth2.initTokenClient({
-          client_id: activeClientId,
-          scope: 'email profile openid',
-          callback: async (tokenResponse: any) => {
-            if (tokenResponse?.access_token) {
-              setBusy(true);
-              setError('');
-              try {
-                const res = await api('google-login', { credential: tokenResponse.access_token });
-                if (res?.user) {
-                  try { localStorage.setItem('thinklab_studio_user', JSON.stringify(res.user)); } catch {}
-                }
-                window.location.href = '/admin';
-              } catch (err: any) {
-                setError(err.message || 'Google authentication failed.');
-              } finally {
-                setBusy(false);
-              }
-            } else if (tokenResponse?.error) {
-              setError(tokenResponse.error_description || 'Google sign-in was canceled.');
-            }
-          },
-        });
-        client.requestAccessToken();
-        return;
-      } catch (err) {
-        console.warn('OAuth2 client init failed, trying ID prompt fallback', err);
-      }
-    }
-
-    // 2. Fallback to ID prompt if oauth2 is not available
+    // Google Identity Services' ID-token flow (not the OAuth2 access-token "Token
+    // model" this used to call via oauth2.initTokenClient): the server only verifies
+    // real Google ID tokens, since an access token's tokeninfo response doesn't
+    // document the email_verified/hd fields auth relies on — see isValidGoogleIdTokenClaims
+    // in src/lib/cms/auth.ts.
     if (win.google?.accounts?.id) {
       win.google.accounts.id.initialize({
         client_id: activeClientId,
