@@ -557,8 +557,8 @@ async function handlePost(req: NextRequest) {
 
       let user = await db.collection("cms_users").findOne({ email });
       if (!user && email === (process.env.DEFAULT_ADMIN_EMAIL || "admin@thinklab.com").toLowerCase().trim()) {
-        const defaultPass = process.env.DEFAULT_ADMIN_PASSWORD || "AdminThinkLab2026!";
-        if (b.password === defaultPass) {
+        const defaultPass = (process.env.DEFAULT_ADMIN_PASSWORD || "").trim();
+        if (defaultPass.length >= 14 && b.password === defaultPass) {
           const id = randomUUID();
           await db.collection("cms_users").insertOne({
             id,

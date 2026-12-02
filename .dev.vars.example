@@ -1,0 +1,6 @@
+# Local Cloudflare Workers secrets for `npm run preview` (copy to .dev.vars; never commit .dev.vars)
+MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.example.mongodb.net/thinklab?retryWrites=true&w=majority
+CMS_ORIGIN=https://www.thinklabdigitalsolutions.com
+CMS_SETUP_SECRET=replace_with_64_char_random_hex_secret
+DEFAULT_ADMIN_EMAIL=admin@thinklab.com
+DEFAULT_ADMIN_PASSWORD=replace_with_strong_16_plus_char_password

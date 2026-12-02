@@ -23,15 +23,15 @@ if (!uri) {
 // Password MUST be at least 14 characters to satisfy ThinkLab CMS rules
 const args = process.argv.slice(2);
 let email = process.env.DEFAULT_ADMIN_EMAIL || 'admin@thinklab.com';
-let password = process.env.DEFAULT_ADMIN_PASSWORD || 'AdminThinkLab2026!';
+let password = process.env.DEFAULT_ADMIN_PASSWORD || '';
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--email' && args[i + 1]) email = args[i + 1];
   if (args[i] === '--password' && args[i + 1]) password = args[i + 1];
 }
 
-if (password.length < 14) {
-  console.error('\n❌ ERROR: Password must be at least 14 characters long.\n');
+if (!password || password.length < 14) {
+  console.error('\n❌ ERROR: Set DEFAULT_ADMIN_PASSWORD in .env.local or pass --password (min 14 chars).\n');
   process.exit(1);
 }
 
@@ -62,7 +62,7 @@ async function seed() {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // 3. Upsert admin user
+    // 3. Upsert admin user and invalidate existing sessions for that email
     await db.collection('cms_users').updateOne(
       { email: normalizedEmail },
       {
@@ -77,6 +77,7 @@ async function seed() {
       },
       { upsert: true }
     );
+    await db.collection('cms_sessions').deleteMany({ email: normalizedEmail });
 
     const origin = process.env.CMS_ORIGIN || 'http://localhost:3000';
 
@@ -85,7 +86,7 @@ async function seed() {
     console.log('==================================================');
     console.log(` Admin URL:  ${origin}/admin`);
     console.log(` Email:      ${normalizedEmail}`);
-    console.log(` Password:   ${password}`);
+    console.log(' Password:   [updated from DEFAULT_ADMIN_PASSWORD / --password]');
     console.log('==================================================\n');
   } catch (err) {
     console.error('\n❌ Failed to seed admin user:', err.message);
