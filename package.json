@@ -11,7 +11,8 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "seed:admin": "node scripts/seed-admin.mjs"
+    "seed:admin": "node scripts/seed-admin.mjs",
+    "test:google-claims": "tsx scripts/test-google-id-token-claims.mjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.14",
@@ -53,6 +54,7 @@
     "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.32",
     "tailwindcss": "4.1.17",
+    "tsx": "^4.23.15",
     "typescript": "5.9.3",
     "wrangler": "^4.156.0"
   }
