@@ -4,7 +4,7 @@ import CmsPage from '@/components/cms/Page';
 import { siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { MapPin, Phone, Star } from 'lucide-react';
+import { MapPin, Phone } from 'lucide-react';
 import { BRAND, CONTACT_META } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
 import PageHero from '@/components/ui/PageHero';
@@ -93,19 +93,6 @@ export default function ContactPage() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.26}>
-              <div className="glass sheen flex items-center gap-4 p-7 md:p-8">
-                <span className="flex -space-x-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-[#e4c390] text-[#e4c390]" />
-                  ))}
-                </span>
-                <span className="font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase">
-                  <CmsText field="contact.reviews.label">200+ 5 Star Reviews</CmsText>
-                </span>
               </div>
             </Reveal>
           </div>
