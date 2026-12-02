@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-
 /**
  * The Living Idea — global motion state.
  * A single mutable store read by the WebGL organism every frame.
@@ -56,24 +54,6 @@ export const motion = {
   /** 0..1 through the preloader reveal */
   intro: 0,
   reduced: false,
-};
-
-/** Shared shader uniforms — imported directly by materials. */
-export const U = {
-  uTime: { value: 0 },
-  uStage: { value: 0 },
-  uMelt: { value: 0 },
-  uBulb: { value: 1 },
-  uLattice: { value: 0 },
-  uFlow: { value: 0 },
-  uWarm: { value: 0 },
-  uDim: { value: 0 },
-  uIntro: { value: 0 },
-  uEnergy: { value: 0 },
-  uPointer: { value: new THREE.Vector2(0, 0) },
-  uBulbOffset: { value: new THREE.Vector3(0, 0, 0) },
-  uBulbScale: { value: 1 },
-  uPixelRatio: { value: 1 },
 };
 
 /* ------------------------------------------------------------------ */

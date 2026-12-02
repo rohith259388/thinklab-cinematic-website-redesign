@@ -13,11 +13,11 @@ const ArticleLibrary = dynamic(() => import('@/components/content/ArticleLibrary
   loading: () => <Loader minHeight={400} />,
 });
 const defaultMetadata: Metadata = pageMetadata({ title: 'Digital Marketing Insights & Guides', description: 'Ideas from Thinklab on marketing, websites, brand strategy, CRM, automation and business growth.', path: '/blog' });
-export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
+export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/blog");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 export default async function BlogPage() {
   const articles = await entries('blog');
   return (
-    <CmsPage>
+    <CmsPage path="/blog">
       <StageSetter page="blog" />
       <div className="ink-surface">
         <PageHero

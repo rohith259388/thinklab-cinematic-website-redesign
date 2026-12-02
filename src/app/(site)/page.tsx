@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/" },
     openGraph: { url: "https://www.thinklabdigitalsolutions.com/", images: ["/opengraph-image"] },
   };
-  const { page } = await siteContent();
+  const { page } = await siteContent("/");
   return {
     ...fallback,
     ...(page?.seoTitle ? { title: page.seoTitle } : {}),
@@ -82,7 +82,7 @@ export default async function HomePage() {
     : BLOGS.slice(0, 5);
 
   return (
-    <CmsPage>
+    <CmsPage path="/">
       {
         <>
           <StageSetter page="home" />

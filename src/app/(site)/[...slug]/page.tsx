@@ -23,7 +23,7 @@ export default async function CustomOrUnknownPage({ params }: Props) {
       return (
         <div className="cms-custom-page">
           <StageSetter page="about" />
-          <CmsPage>{null}</CmsPage>
+          <CmsPage path={fullPath}>{null}</CmsPage>
         </div>
       );
     }

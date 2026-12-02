@@ -19,10 +19,10 @@ const defaultMetadata: Metadata = pageMetadata({
     'Digital marketing, website development, brand strategy, workflow & AI automation, CRM services and strategic planning — every Thinklab service powers a different chamber of one growth engine.',
   path: '/services',
 });
-export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
+export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/services");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 
 export default function ServicesPage() {
-  return <CmsPage>{(
+  return <CmsPage path="/services">{(
     <>
       <StageSetter page="services" />
       <div className="ink-surface">

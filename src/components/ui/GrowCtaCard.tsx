@@ -44,7 +44,6 @@ export default function GrowCtaCard({
           alt="Thinklab Team Spokesperson"
           width={579}
           height={1000}
-          priority
           className="h-full w-auto object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-105 group-hover:translate-x-1 filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]"
         />
       </div>

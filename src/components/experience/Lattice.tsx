@@ -3,7 +3,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { U } from '@/lib/motion';
+import { U } from './uniforms';
 import { NODE_VERT, NODE_FRAG } from './glsl';
 import { buildLattice } from './structure';
 

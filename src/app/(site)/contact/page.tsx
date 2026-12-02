@@ -23,10 +23,10 @@ const defaultMetadata: Metadata = pageMetadata({
     'Start the next spark. Speak with Thinklab Digital Solutions — Vijayawada, AP, India and Mascot, Sydney, Australia. +61 493 305 496 · +91 93475 80911.',
   path: '/contact',
 });
-export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
+export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/contact");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 
 export default function ContactPage() {
-  return <CmsPage>{(
+  return <CmsPage path="/contact">{(
     <>
       <StageSetter page="contact" />
       <div className="ink-surface">

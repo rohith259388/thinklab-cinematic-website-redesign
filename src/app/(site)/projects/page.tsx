@@ -20,7 +20,7 @@ const defaultMetadata: Metadata = pageMetadata({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { page } = await siteContent();
+  const { page } = await siteContent("/projects");
   return {
     ...defaultMetadata,
     ...(page?.seoTitle ? { title: page.seoTitle } : {}),
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProjectsPage() {
   const projectCards = (await entries('projects')).map(toProjectCard);
   return (
-    <CmsPage>
+    <CmsPage path="/projects">
       <StageSetter page="projects" />
       <div className="studio-content project-index-surface">
         <PageHero

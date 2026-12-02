@@ -1,4 +1,8 @@
-import data from './live-content.json';
+import raw from './live-content.json';
+import { preferWebp } from './webp';
+
+// Image paths point at the smaller .webp copies where one exists (see webp.ts).
+const data = preferWebp(raw);
 
 export interface ContentBlock { type: string; text: string }
 export interface LiveEntry {

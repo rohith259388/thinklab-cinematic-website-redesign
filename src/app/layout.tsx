@@ -128,7 +128,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${leagueSpartan.variable} ${grotesk.variable} ${plex.variable}`}>
+    // suppressHydrationWarning: the inline script below adds the `js` class to <html>
+    // before hydration on purpose, so its className never matches the server HTML.
+    // This only silences that one attribute check on <html>, not its children.
+    <html lang="en" className={`${leagueSpartan.variable} ${grotesk.variable} ${plex.variable}`} suppressHydrationWarning>
       <body className="grain overflow-x-clip bg-[#050505] text-[#fcfcf7]">
         {/*
           Runs synchronously before paint. Without it the intro overlay stays

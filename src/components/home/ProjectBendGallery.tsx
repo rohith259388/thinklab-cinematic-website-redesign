@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import type { ProjectCard } from './ProjectGallery';
 import { useProjectTransition } from '@/components/transition/ProjectTransition';
 import { hasWebGL } from '@/components/experience/WebGLGate';
@@ -51,6 +51,13 @@ export default function ProjectBendGallery({
       canvas.dataset.galleryReady = '1'; // flat DOM cards are ready immediately
       return; // WebGL fallback
     }
+
+    // three.js is loaded only now, after the gallery has mounted, so it isn't part of the
+    // homepage's initial JS. Until it arrives the plain <img> cards are shown.
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    import('three').then((THREE) => {
+    if (cancelled) return;
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
@@ -219,11 +226,13 @@ export default function ProjectBendGallery({
       lastScroll = window.scrollY;
       dirty--;
 
+      let anyVisible = false;
       items.forEach((it, i) => {
         const r = it.el.getBoundingClientRect();
         const off = r.bottom < -300 || r.top > H + 300;
         it.mesh.visible = !off;
         if (off) return;
+        anyVisible = true;
 
         // Position 3D white card plane exactly over DOM placeholder
         it.mesh.scale.set(r.width, r.height, 1);
@@ -266,11 +275,16 @@ export default function ProjectBendGallery({
         }
       });
 
+      // Gallery scrolled out of view: draw one empty frame to clear the canvas, then
+      // stop drawing so the GPU is free for the rest of the page's scrolling.
+      if (!anyVisible && cleared) return;
+      cleared = !anyVisible;
       renderer.render(scene, camera);
     };
+    let cleared = false;
     tick();
 
-    return () => {
+    cleanup = () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pt:restored', onRestored);
@@ -282,6 +296,12 @@ export default function ProjectBendGallery({
       renderer.dispose();
       delete canvas.dataset.galleryReady;
       setGl(false);
+    };
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
     };
   }, [projects, pageBg, cardBg]);
 

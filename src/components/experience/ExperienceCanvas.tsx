@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
-import { motion, U } from '@/lib/motion';
+import { motion } from '@/lib/motion';
+import { U } from './uniforms';
 import Bulb from './Bulb';
 import Particles from './Particles';
 import Lattice from './Lattice';
@@ -156,6 +157,30 @@ const subscribeVisibility = (cb: () => void) => {
 };
 const isHidden = () => document.hidden;
 
+/**
+ * If the scene can't hold ~45fps (sampled over ~2s), drop to 1x pixel ratio once.
+ * The organism is a soft, blurred background, so the lost sharpness is barely visible,
+ * but on a struggling GPU it's the difference between smooth and choppy page scrolling.
+ */
+function AdaptiveDpr() {
+  const setDpr = useThree((s) => s.setDpr);
+  const acc = useRef({ time: 0, frames: 0, done: false });
+  useFrame((_, dt) => {
+    const a = acc.current;
+    if (a.done) return;
+    a.time += Math.min(dt, 0.25);
+    a.frames++;
+    if (a.time < 2) return;
+    if (a.frames / a.time < 45) {
+      setDpr(1);
+      a.done = true;
+    }
+    a.time = 0;
+    a.frames = 0;
+  });
+  return null;
+}
+
 export default function ExperienceCanvas() {
   const quality = useMemo<Quality>(() => detectQuality(), []);
   // Freeze the organism (and its bloom pass) during transitions so the main thread and GPU
@@ -172,14 +197,19 @@ export default function ExperienceCanvas() {
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
         frameloop={paused ? 'never' : 'always'}
-        dpr={quality === 'high' ? [1, 1.8] : quality === 'mid' ? [1, 1.5] : 1}
+        // Capped lower than before (1.8 / 1.5): this full-screen canvas redraws every frame
+        // behind the page, and pixel count is what decides whether scrolling stays smooth.
+        dpr={quality === 'high' ? [1, 1.5] : quality === 'mid' ? [1, 1.25] : 1}
         camera={{ fov: 40, near: 0.1, far: 60, position: [0, 0.05, 6.4] }}
-        gl={{ antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }}
+        // With the EffectComposer active the scene renders into the composer's own target,
+        // so canvas-level antialiasing would be wasted work; only 'low' (no composer) uses it.
+        gl={{ antialias: quality === 'low', alpha: false, stencil: false, powerPreference: 'high-performance' }}
         style={{ pointerEvents: 'none' }}
       >
+        <AdaptiveDpr />
         <Rig fx={quality !== 'low'} />
         {quality !== 'low' && (
-          <EffectComposer multisampling={quality === 'high' ? 4 : 2}>
+          <EffectComposer multisampling={quality === 'high' ? 2 : 0}>
             <Bloom mipmapBlur intensity={0.52} luminanceThreshold={0.55} luminanceSmoothing={0.28} radius={0.5} />
             <Vignette offset={0.24} darkness={0.72} />
           </EffectComposer>

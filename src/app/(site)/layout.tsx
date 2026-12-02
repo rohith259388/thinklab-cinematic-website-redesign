@@ -8,13 +8,18 @@ import ProjectTransitionProvider from "@/components/transition/ProjectTransition
 
 import { CanvasProvider, CmsSections } from "@/components/cms/Canvas";
 import "@/components/cms/sections.css";
-import { siteContent } from "@/lib/cms/public";
+import { siteChrome } from "@/lib/cms/public";
+// Public pages are prerendered and served from cache, then rebuilt in the background at
+// most once a minute, so CMS edits appear within about a minute (Admin Studio preview is
+// unaffected: it uses draft mode, which always renders fresh). See open-next.config.ts.
+export const revalidate = 60;
+
 export default async function SiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const content = await siteContent();
+  const content = await siteChrome();
   return (
     <CanvasProvider {...content} registerCanvas={false}>
       <ProjectTransitionProvider>

@@ -22,7 +22,8 @@ export default function PageTransition({ children }: { children: React.ReactNode
     const tween = gsap.fromTo(
       el,
       { opacity: 0 },
-      { opacity: 1, duration: 0.6, ease: 'power2.out', clearProps: 'opacity' },
+      // Kept short: a long fade on every navigation makes the site feel slower than it is.
+      { opacity: 1, duration: 0.3, ease: 'power2.out', clearProps: 'opacity' },
     );
     return () => { tween.kill(); };
   }, []);

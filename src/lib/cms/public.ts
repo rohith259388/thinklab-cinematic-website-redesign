@@ -1,4 +1,4 @@
-import { headers } from 'next/headers';
+import { draftMode, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { getDb, document, requestContext } from './store';
@@ -6,8 +6,20 @@ import { session } from './auth';
 import { emptyContent, type Content, type Kind, type Document } from './schema';
 import { type RedirectRule } from './redirects';
 import { projects, articles, careers } from '../live';
+import { preferWebp } from '../webp';
 
+/**
+ * The draft being previewed in Admin Studio, or null.
+ *
+ * Draft mode is checked first, and request headers are only read inside it: reading
+ * headers() unconditionally made every public page render per request, so nothing
+ * could be prerendered or cached. Outside draft mode (every normal visitor, and the
+ * build) this returns null without touching the request, so pages stay static.
+ * Preview links (?__cms_preview=<id>) pass through /api/cms-preview, which checks the
+ * admin session and turns draft mode on; see proxy.ts.
+ */
 export const previewDocument = cache(async () => {
+  if (!(await draftMode()).isEnabled) return null;
   const id = (await headers()).get('x-cms-preview');
   if (!id) return null;
   try {
@@ -81,7 +93,8 @@ async function fetchPublishedDocuments(): Promise<Document[]> {
     ),
     4000,
   );
-  return rows.map(toDocument);
+  // Swap bundled /images/live paths to their .webp copies once per snapshot (see webp.ts).
+  return rows.map(toDocument).map(preferWebp);
 }
 
 // At most one background refresh in flight per isolate, so an expired TTL under
@@ -204,9 +217,14 @@ function parseItemTimestamp(item: { updated?: string | Date; date?: string }): n
   return 0;
 }
 
-export async function entries(kind: 'projects' | 'blog' | 'careers') {
+/**
+ * Published entries of a kind, newest CMS items first. `preview: false` skips the
+ * draft-mode check, for generateStaticParams, which runs at build time where request
+ * APIs like draftMode() aren't allowed.
+ */
+export async function entries(kind: 'projects' | 'blog' | 'careers', { preview: withPreview = true } = {}) {
   const rows = await publicDocuments(kind);
-  const preview = await previewDocument();
+  const preview = withPreview ? await previewDocument() : null;
   const fallback = { projects, blog: articles, careers }[kind].map((e) => ({
     ...emptyContent(),
     ...e,
@@ -245,15 +263,19 @@ export async function entries(kind: 'projects' | 'blog' | 'careers') {
   return result;
 }
 
-/** Page slug for the current request, derived from the path the proxy forwards. */
-async function currentSlug() {
-  const path = (await headers()).get('x-cms-path') || '/';
-  const clean = path.replace(/\/+$/, '') || '/';
-  return clean === '/' ? '/' : clean.slice(1);
+/** '/about/' → 'about', '/blog/x' → 'blog/x', '/' or '' → '/' (the slug format CMS page documents use). */
+function toSlug(path: string) {
+  const clean = path.replace(/^\/+|\/+$/g, '');
+  return clean || '/';
 }
 
-export const siteContent = cache(async (slugOverride?: string) => {
-  const slug = slugOverride ?? (await currentSlug());
+/**
+ * CMS content for one page. `path` is the page's own URL path (e.g. '/about', or
+ * `/blog/${slug}`); each page passes it explicitly instead of it being read from a
+ * request header, so pages can be prerendered.
+ */
+export const siteContent = cache(async (path: string) => {
+  const slug = toSlug(path);
   const [docs, preview] = await Promise.all([publishedDocuments(), previewDocument()]);
   let page = (docs?.find((d) => d.kind === 'page' && d.slug === slug)?.published ?? null) as Content | null;
   let global = (docs?.find((d) => d.kind === 'global' && d.slug === 'site')?.published ?? null) as Content | null;
@@ -267,12 +289,44 @@ export const siteContent = cache(async (slugOverride?: string) => {
   return { page, global, previewId: preview?.id || null, menu };
 });
 
+/**
+ * Site-wide content for the shared (site) layout: global sections, the menu and the
+ * preview id. No page content: a layout isn't re-rendered on navigation, so it can't
+ * know the current page; each page provides its own through <CmsPage path=...>.
+ */
+export async function siteChrome() {
+  const { global, previewId, menu } = await siteContent('/');
+  return { page: null, global, previewId, menu };
+}
+
 /** Active URL redirect rules configured in Admin Studio, cached for 15s. */
 const publishedRedirects = cache(async (): Promise<RedirectRule[]> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return [];
   const current = snap.__cmsRedirects;
-  if (current && Date.now() - current.at < PUBLISHED_TTL_MS) return current.rules;
+  // proxy.ts calls this on every request, so an expired snapshot is served at once while
+  // a background fetch refreshes it, instead of every 15s making a visitor wait on MongoDB.
+  if (current) {
+    if (Date.now() - current.at >= PUBLISHED_TTL_MS) refreshRedirectsInBackground();
+    return current.rules;
+  }
+  return fetchRedirects(null);
+});
+
+let refreshingRedirects: Promise<unknown> | null = null;
+function refreshRedirectsInBackground() {
+  if (refreshingRedirects) return;
+  refreshingRedirects = fetchRedirects(snap.__cmsRedirects ?? null).finally(() => {
+    refreshingRedirects = null;
+  });
+  try {
+    requestContext()?.waitUntil(refreshingRedirects);
+  } catch {
+    // no-op
+  }
+}
+
+async function fetchRedirects(current: RedirectSnapshot | null): Promise<RedirectRule[]> {
   try {
     const rows = await withQuickTimeout(
       getDb().then((db) =>
@@ -298,7 +352,7 @@ const publishedRedirects = cache(async (): Promise<RedirectRule[]> => {
   } catch {
     return current ? current.rules : [];
   }
-});
+}
 
 /** Resolves an active redirect rule matching `rawPath` (trailing-slash and case-insensitive safe). */
 export async function resolveRedirect(rawPath: string): Promise<RedirectRule | null> {

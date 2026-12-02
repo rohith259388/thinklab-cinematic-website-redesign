@@ -6,6 +6,11 @@ import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
 import { isoDate, absoluteUrl, stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
+// Prebuild every published, non-archived entry (archived ones only redirect away).
+// Entries published later are rendered on their first visit and cached from then on.
+export async function generateStaticParams() {
+  return (await entries("blog", { preview: false })).filter((e) => !e.archive).map((e) => ({ slug: e.slug }));
+}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("blog")).find((e) => e.slug === slug);
@@ -35,7 +40,7 @@ export default async function Page({ params }: Props) {
   }
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
   return (
-    <CmsPage>
+    <CmsPage path={`/blog/${slug}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

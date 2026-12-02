@@ -6,6 +6,11 @@ import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
 import { isoDate, stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
+// Prebuild every published, non-archived entry (archived ones only redirect away).
+// Entries published later are rendered on their first visit and cached from then on.
+export async function generateStaticParams() {
+  return (await entries("careers", { preview: false })).filter((e) => !e.archive).map((e) => ({ slug: e.slug }));
+}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("careers")).find((e) => e.slug === slug);
@@ -52,7 +57,7 @@ export default async function Page({ params }: Props) {
   // office/sub-location (wrongly used as the state before) — only the latter is a street address.
   const officeDetail = trailing && trailing.toLowerCase() !== (city && CITY_REGION[city] || '').toLowerCase() ? trailing : undefined;
   return (
-    <CmsPage>
+    <CmsPage path={`/careers/${slug}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

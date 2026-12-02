@@ -26,10 +26,10 @@ const defaultMetadata: Metadata = pageMetadata({
     'Who we are — the history, mission and vision of Thinklab Digital Solutions, the founders and the squad turning molten ideas into measurable digital growth.',
   path: '/about',
 });
-export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
+export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/about");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 
 export default function AboutPage() {
-  return <CmsPage>{(
+  return <CmsPage path="/about">{(
     <>
       <StageSetter page="about" />
       <PageHero

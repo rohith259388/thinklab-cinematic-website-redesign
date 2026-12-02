@@ -36,7 +36,7 @@ export default async function Page({ params }: Props) {
   if (!entry) notFound();
   if (entry.archive) redirect(entry.source);
   return (
-    <CmsPage>
+    <CmsPage path={`/services/${slug}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

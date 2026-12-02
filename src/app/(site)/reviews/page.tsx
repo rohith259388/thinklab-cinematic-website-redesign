@@ -15,11 +15,11 @@ const defaultMetadata: Metadata = pageMetadata({
   description: 'Hear from the clients and collaborators who work with Thinklab Digital Solutions.',
   path: '/reviews',
 });
-export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent();return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
+export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/reviews");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
 
 export default function ReviewsPage() {
   return (
-    <CmsPage>
+    <CmsPage path="/reviews">
       <StageSetter page="about" />
       <PageHero
         page="about"

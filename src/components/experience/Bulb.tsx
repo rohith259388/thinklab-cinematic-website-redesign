@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { U } from '@/lib/motion';
+import { U } from './uniforms';
 import { NOISE } from './glsl';
 import { createGlowTexture } from './StudioEnvironment';
 

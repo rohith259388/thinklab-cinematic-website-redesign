@@ -148,11 +148,25 @@ export async function proxy(req: NextRequest) {
     return res;
   }
 
+  const preview = req.nextUrl.searchParams.get('__cms_preview');
+  // Preview links go through /api/cms-preview once per load: it checks the admin
+  // session and turns on draft mode, without which the prerendered page would be
+  // served. It sends the browser back with __cms_draft=1, which ends the loop. Going
+  // through it every time (not just when the draft cookie is missing) also covers a
+  // stale draft cookie left over from a previous deployment.
+  if (preview && !req.nextUrl.searchParams.has('__cms_draft')) {
+    const url = req.nextUrl.clone();
+    url.pathname = '/api/cms-preview';
+    url.search = '';
+    url.searchParams.set('to', pathname + req.nextUrl.search);
+    const res = NextResponse.redirect(url);
+    res.headers.set('Cache-Control', 'private, no-store');
+    return res;
+  }
+
   const headers = new Headers(req.headers);
   headers.delete('x-cms-preview');
   headers.delete('x-cms-path');
-  headers.set('x-cms-path', pathname);
-  const preview = req.nextUrl.searchParams.get('__cms_preview');
   if (preview) headers.set('x-cms-preview', preview);
   const res = NextResponse.next({ request: { headers } });
   if (preview || pathname.startsWith('/admin')) {
