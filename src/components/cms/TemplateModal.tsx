@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import type { Kind, Content } from '@/lib/cms/schema';
+import { countWords, MAX_BLOG_WORDS, type Kind, type Content } from '@/lib/cms/schema';
 import ImageField from './ImageField';
 import {
   buildProjectContent,
@@ -116,6 +116,11 @@ export default function TemplateModal({
           source,
         });
       } else if (kind === 'blog') {
+        const words = countWords(body);
+        if (words > MAX_BLOG_WORDS) {
+          setError(`Blog content is ${words.toLocaleString()} words. Maximum allowed is ${MAX_BLOG_WORDS.toLocaleString()} words.`);
+          return;
+        }
         content = buildBlogContent({
           title,
           slug,
@@ -123,7 +128,7 @@ export default function TemplateModal({
           date,
           image,
           alt: title,
-          summary: '',
+          summary: summary.trim(),
           body,
         });
       } else if (kind === 'careers') {
@@ -328,6 +333,18 @@ export default function TemplateModal({
             {/* INSIGHT / BLOG TEMPLATE FIELDS */}
             {kind === 'blog' && (
               <>
+                <div className="cms-form-group full">
+                  <label>Blog Intro / Overview *</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Write a clear intro explaining what this blog is about (displayed under the title on the live blog page and insight cards)..."
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    required
+                  />
+                  <small>Shown right below the article title on the live page and blog previews.</small>
+                </div>
+
                 <div className="cms-form-grid">
                   <div className="cms-form-group">
                     <label>Category</label>
@@ -359,14 +376,29 @@ export default function TemplateModal({
                 />
 
                 <div className="cms-form-group full">
-                  <label>Content</label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                    <label style={{ margin: 0 }}>Content</label>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                        color:
+                          countWords(body) > MAX_BLOG_WORDS
+                            ? '#ff8a8a'
+                            : countWords(body) > MAX_BLOG_WORDS - 150
+                              ? '#fcd34d'
+                              : '#c5b0ff',
+                      }}
+                    >
+                      {countWords(body).toLocaleString()} / {MAX_BLOG_WORDS.toLocaleString()} words
+                    </span>
+                  </div>
                   <textarea
                     rows={14}
                     style={{ minHeight: 280 }}
                     placeholder={[
-                      'Write the full article here.',
+                      'Write or paste your full article here (up to 2,000 words).',
                       '',
-                      'The first paragraph is used as the summary on article cards.',
                       'Leave a blank line between paragraphs. Start a line with ## for a subheading, or - for a bullet point.',
                     ].join('\n')}
                     value={body}

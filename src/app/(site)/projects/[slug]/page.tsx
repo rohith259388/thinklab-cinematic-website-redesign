@@ -1,7 +1,7 @@
 import CmsPage from '@/components/cms/Page';
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { entries, previewDocument, databaseDown } from "@/lib/cms/public";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/cms/public";
 import DetailPage from "@/components/content/DetailPage";
 import { stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
@@ -28,6 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;
+  const redir = await resolveRedirect(`/projects/${slug}`);
+  if (redir) {
+    if (redir.code === 301) permanentRedirect(redir.to);
+    redirect(redir.to);
+  }
   const entry = (await entries("projects")).find((e) => e.slug === slug);
   if (!entry) {
     if (await databaseDown()) throw new Error('Content temporarily unavailable');

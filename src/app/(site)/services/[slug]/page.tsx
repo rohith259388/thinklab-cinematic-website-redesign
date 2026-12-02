@@ -1,7 +1,8 @@
 import CmsPage from '@/components/cms/Page';
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { serviceDetails } from '@/lib/live';
+import { resolveRedirect } from '@/lib/cms/public';
 import DetailPage from '@/components/content/DetailPage';
 import { BRAND } from '@/lib/content';
 import { normalizeTitle } from '@/lib/seo';
@@ -26,6 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;
+  const redir = await resolveRedirect(`/services/${slug}`);
+  if (redir) {
+    if (redir.code === 301) permanentRedirect(redir.to);
+    redirect(redir.to);
+  }
   const entry = serviceDetails.find(e => e.slug === slug);
   if (!entry) notFound();
   if (entry.archive) redirect(entry.source);

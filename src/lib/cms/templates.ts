@@ -219,13 +219,14 @@ export function buildBlogContent(input: BlogTemplateInput): Content {
   return content;
 }
 
-/** Builds an article from one content box; the summary is taken from its first paragraph. */
+/** Builds an article from one content box + optional dedicated intro summary. */
 function buildBlogFromBody(input: BlogTemplateInput): Content {
   const content = emptyContent(input.title);
   const blocks = parseTextToBlocks(input.body || '');
+  const trimmedSummary = input.summary?.trim() || '';
   const firstPara = blocks.find((b) => b.type === 'p')?.text || '';
   const summary =
-    input.summary ||
+    trimmedSummary ||
     (firstPara.length > 220 ? `${firstPara.slice(0, 217).trimEnd()}…` : firstPara) ||
     'Insights and perspective from Thinklab Digital Solutions.';
   content.summary = summary;

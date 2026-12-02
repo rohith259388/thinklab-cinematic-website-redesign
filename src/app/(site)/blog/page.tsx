@@ -28,7 +28,7 @@ export default async function BlogPage() {
           body="50 ideas, guides and perspectives from the intersection of strategy, design and technology. Find the next move for your business."
           aside={<GrowCtaCard />}
         />
-        <ArticleLibrary articles={articles.map(({ slug, title, image, category, date }) => ({ slug, title, image, category, date }))} />
+        <ArticleLibrary articles={articles.map(({ slug, title, summary, image, category, date }) => ({ slug, title, summary, image, category, date }))} />
       </div>
     </CmsPage>
   );

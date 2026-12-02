@@ -3069,7 +3069,14 @@ button {
   font-size: clamp(21px, calc(2 * var(--vw)), 29px);
   line-height: 1.2;
   letter-spacing: -.035em;
-  margin: 12px 0 18px;
+  margin: 12px 0 12px;
+}
+
+.article-card .article-summary {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #b4b0c0;
+  margin: 0 0 18px;
 }
 
 .article-card>.micro-label {

@@ -71,6 +71,7 @@ export default async function HomePage() {
         const mins = Math.max(2, Math.round(words / 160));
         return {
           title: a.title,
+          summary: a.summary || '',
           date: a.date || '',
           tag: a.category || 'Insights',
           slug: a.slug,

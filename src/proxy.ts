@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isKnownPageSlug, isKnownEntrySlug } from './lib/cms/public';
+import { isKnownPageSlug, isKnownEntrySlug, resolveRedirect } from './lib/cms/public';
 import { serviceDetails } from './lib/live';
 import { SECURITY_HEADERS } from './lib/security-headers';
 
@@ -31,7 +31,8 @@ const NOT_FOUND_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-
  * slug is real: single-segment (the catch-all custom page, src/app/(site)/[slug]),
  * /projects|blog|careers/[slug] (checked against CMS documents), and /services/[slug]
  * (checked against the static service list, no DB needed). Other unmatched paths (e.g.
- * /foo/bar/baz) aren't covered.
+ * /foo/bar/baz) aren't covered by this, but do get the branded React 404 for real
+ * browser navigations via the [...slug] catch-all route.
  */
 const ENTRY_LISTING_KINDS = { projects: 'projects', blog: 'blog', careers: 'careers' } as const;
 
@@ -44,8 +45,14 @@ function notFoundResponse(): NextResponse {
   return res;
 }
 
-async function staticNotFound(pathname: string): Promise<NextResponse | null> {
-  const segments = pathname.slice(1).split('/').filter(Boolean);
+async function staticNotFound(req: NextRequest): Promise<NextResponse | null> {
+  // Interactive browser navigations and Next.js RSC transitions should render our
+  // branded React NotFoundView (not-found.tsx) instead of bare HTML — and, for a
+  // custom page, correctly fall through to the preview-aware React path too.
+  if (req.headers.get('sec-fetch-dest') === 'document' || req.headers.get('rsc') === '1') {
+    return null;
+  }
+  const segments = req.nextUrl.pathname.slice(1).split('/').filter(Boolean);
 
   if (segments.length === 2 && segments[0] === 'services') {
     // Statically known at build time — no DB round-trip needed. Archived services are
@@ -107,18 +114,23 @@ export async function proxy(req: NextRequest) {
   const canonical = canonicalRedirect(req);
   if (canonical) return canonical;
 
+  if (!pathname.startsWith('/admin') && pathname !== '/') {
+    const rule = await resolveRedirect(pathname);
+    if (rule) {
+      const target = /^https?:\/\//i.test(rule.to) ? rule.to : new URL(rule.to, req.nextUrl.origin);
+      return NextResponse.redirect(target, rule.code);
+    }
+  }
+
   if (KNOWN_NON_ROUTES.has(pathname)) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
-  // A draft custom page being previewed (?__cms_preview=...) is, by definition, not yet
-  // a published slug — isKnownPageSlug() would always say "unknown" for it and hard-404
-  // the preview. Previews must always reach the real React/notFound()-aware path.
-  const isPreview = Boolean(req.nextUrl.searchParams.get('__cms_preview'));
-  if (!isPreview) {
-    const notFound = await staticNotFound(pathname);
-    if (notFound) return notFound;
-  }
+  // A draft custom page being previewed (?__cms_preview=...) is always opened from a
+  // real browser, so the sec-fetch-dest/rsc gate inside staticNotFound() already sends
+  // it down the real React/notFound()-aware path instead of ever being hard-404'd here.
+  const notFound = await staticNotFound(req);
+  if (notFound) return notFound;
 
   // Fast path: no session cookie at all means the workspace can't be opened, so
   // redirect before rendering anything. Expired/revoked sessions are caught by

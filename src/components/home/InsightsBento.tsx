@@ -8,11 +8,21 @@ import { CmsText } from '@/components/cms/Canvas';
 
 export interface HomeInsightItem {
   title: string;
+  summary?: string;
   date: string;
   tag: string;
   slug: string;
   image?: string;
   readTime?: string;
+}
+
+const LEGACY_BOILERPLATE_PREFIX = 'We help businesses increase online visibility, attract qualified customers';
+
+function getVisibleIntro(summary?: string): string | null {
+  if (!summary) return null;
+  const clean = summary.trim();
+  if (!clean || clean.startsWith(LEGACY_BOILERPLATE_PREFIX)) return null;
+  return clean;
 }
 
 function CardImage({
@@ -57,6 +67,8 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
   const lead = insights[0];
   const secondary = insights[1];
   const rowTwo = insights.slice(2, 5);
+  const leadIntro = getVisibleIntro(lead?.summary);
+  const secondaryIntro = getVisibleIntro(secondary?.summary);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 mt-12">
@@ -99,9 +111,16 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
             </div>
 
             <div className="relative z-10 mt-16 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-              <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-medium text-white leading-[1.14] tracking-[-0.025em] max-w-2xl group-hover:text-[#d0baff] transition-colors duration-300">
-                <CmsText field="home.blog.0.title">{lead.title}</CmsText>
-              </h3>
+              <div className="max-w-2xl">
+                <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-medium text-white leading-[1.14] tracking-[-0.025em] group-hover:text-[#d0baff] transition-colors duration-300">
+                  <CmsText field="home.blog.0.title">{lead.title}</CmsText>
+                </h3>
+                {leadIntro && (
+                  <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed line-clamp-2">
+                    {leadIntro}
+                  </p>
+                )}
+              </div>
               <span className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-full bg-white text-[#100e18] group-hover:bg-[#7e6ff0] group-hover:text-white group-hover:rotate-45 transition-all duration-500 shadow-lg">
                 <ArrowUpRight size={20} />
               </span>
@@ -137,6 +156,11 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
               <h3 className="text-xl lg:text-[23px] font-medium text-[#181720] leading-[1.22] tracking-[-0.02em] group-hover:text-[#573ed9] transition-colors">
                 <CmsText field="home.blog.1.title">{secondary.title}</CmsText>
               </h3>
+              {secondaryIntro && (
+                <p className="mt-2.5 text-sm text-[#555362] leading-relaxed line-clamp-2">
+                  {secondaryIntro}
+                </p>
+              )}
             </div>
 
             <div className="pt-5 mt-5 border-t border-[#27291d]/12 flex items-center justify-between">
@@ -160,6 +184,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
       {rowTwo.map((blog, idx) => {
         const i = idx + 2;
         const numLabel = `0${i + 1}`;
+        const intro = getVisibleIntro(blog.summary);
         return (
           <Reveal key={blog.slug || blog.title} delay={0.12 + idx * 0.06} className="md:col-span-1 lg:col-span-4">
             <Link
@@ -199,6 +224,11 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                   <h3 className="text-[18px] font-medium text-[#181720] leading-[1.3] tracking-[-0.015em] group-hover:text-[#573ed9] transition-colors">
                     <CmsText field={`home.blog.${i}.title`}>{blog.title}</CmsText>
                   </h3>
+                  {intro && (
+                    <p className="mt-2 text-xs sm:text-sm text-[#5b5968] leading-relaxed line-clamp-2">
+                      {intro}
+                    </p>
+                  )}
                 </div>
               </div>
 

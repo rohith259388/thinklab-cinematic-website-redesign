@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { sanitizeArticleHtml } from '@/lib/cms/sanitize';
+import { countWords, MAX_BLOG_WORDS } from '@/lib/cms/schema';
 
 interface Asset {
   id: string;
@@ -305,6 +306,7 @@ export default function InsightRichEditor({
 
   const currentHeading = getCurrentHeading();
   const hasH1 = editor.isActive('heading', { level: 1 }) || editor.getHTML().includes('<h1');
+  const wordCount = countWords(editor.getText());
 
   const handleHeadingChange = (val: string) => {
     if (val === 'p') {
@@ -606,6 +608,18 @@ export default function InsightRichEditor({
         >
           <Redo2 size={15} />
         </button>
+
+        <span
+          className={`ml-auto font-mono text-[11px] px-2 py-0.5 rounded border ${
+            wordCount > MAX_BLOG_WORDS
+              ? 'border-rose-500/50 bg-rose-950/50 text-rose-300'
+              : wordCount > MAX_BLOG_WORDS - 150
+                ? 'border-amber-500/40 bg-amber-950/40 text-amber-300'
+                : 'border-white/10 bg-white/5 text-[#c5b0ff]'
+          }`}
+        >
+          {wordCount.toLocaleString()} / {MAX_BLOG_WORDS.toLocaleString()} words
+        </span>
       </div>
 
       {/* SEO H1 WARNING (Non-intrusive) */}

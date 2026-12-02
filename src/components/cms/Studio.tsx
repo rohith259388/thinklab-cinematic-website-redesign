@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Document, type Content, type Kind, documentPath } from "@/lib/cms/schema";
+import type { RedirectRule } from "@/lib/cms/redirects";
 import TemplateModal from "./TemplateModal";
 import ImageField from "./ImageField";
 import PageModal from "./builder/PageModal";
@@ -9,7 +10,7 @@ import PageSections from "./builder/PageSections";
 import BlockEditor from "./builder/BlockEditor";
 import FaqEditor from "./builder/FaqEditor";
 import { emptyItem } from "@/lib/cms/blocks";
-import { MessageCircleQuestionMark, Plus, Trash } from "lucide-react";
+import { ArrowRightLeft, ExternalLink, MessageCircleQuestionMark, Pencil, Plus, Trash } from "lucide-react";
 import SeoFields from "./builder/SeoFields";
 import InsightRichEditor from "./InsightRichEditor";
 import { blocksToHtml } from "@/lib/cms/html-migration";
@@ -245,7 +246,16 @@ export default function Studio({
     // What was last clicked in the preview, so the panel can reveal it. `tick`
     // changes on every click so clicking the same thing twice still re-focuses.
     [focus, setFocus] = useState<{ path: string; tick: number }>({ path: "", tick: 0 }),
-    [showPageText, setShowPageText] = useState(false);
+    [showPageText, setShowPageText] = useState(false),
+    [redirects, setRedirects] = useState<RedirectRule[]>([]),
+    [redirEditId, setRedirEditId] = useState<string | null>(null),
+    [redirFrom, setRedirFrom] = useState(""),
+    [redirTo, setRedirTo] = useState(""),
+    [redirCode, setRedirCode] = useState<301 | 302>(301),
+    [redirNote, setRedirNote] = useState(""),
+    [redirEnabled, setRedirEnabled] = useState(true),
+    [slugDraft, setSlugDraft] = useState(""),
+    [slugAutoRedirect, setSlugAutoRedirect] = useState(true);
   const canvasArea = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null),
     past = useRef<Content[]>([]),
@@ -313,13 +323,19 @@ export default function Studio({
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh]);
-  // Image pickers everywhere offer the media library, so load it once up front.
+  // Image pickers & redirect rules load up front once signed in.
   useEffect(() => {
     if (!user) return;
     api("media")
       .then((list) => setAssets(list))
       .catch(() => {});
+    api("redirects")
+      .then((list) => setRedirects(list))
+      .catch(() => {});
   }, [user]);
+  useEffect(() => {
+    setSlugDraft(doc?.slug || "");
+  }, [doc?.id, doc?.slug]);
   const changeRef = useRef<(next: Content) => void>(() => {});
   const change = (next: Content) => {
     if (draft) {
@@ -815,6 +831,7 @@ export default function Studio({
           ["careers", "Careers"],
           ["global", "Header & Footer"],
           ["media", "Media Assets"],
+          ["redirects", "Redirection URLs"],
           ["users", "Admin Access"],
         ].map(([key, label]) => (
           <button
@@ -825,14 +842,20 @@ export default function Studio({
               if (docs.length === 0) void refresh();
               if (key === "media")
                 void run(async () => setAssets(await api("media")));
+              if (key === "redirects")
+                void run(async () => setRedirects(await api("redirects")));
             }}
           >
             {label}
-            <span>{docs.filter((d) => d.kind === key).length || ""}</span>
+            <span>
+              {key === "redirects"
+                ? redirects.length || ""
+                : docs.filter((d) => d.kind === key).length || ""}
+            </span>
           </button>
         ))}
         <div className="cms-sidebar-divider" />
-        {!["media", "users"].includes(tab) && (
+        {!["media", "users", "redirects"].includes(tab) && (
           <>
             <div className="cms-section-label">
               {tab === "page"
@@ -932,7 +955,7 @@ export default function Studio({
             </div>
           </>
         )}
-        {doc && draft && !["media", "users"].includes(tab) && (
+        {doc && draft && !["media", "users", "redirects"].includes(tab) && (
           <>
             <div className="cms-section-label">LAYERS</div>
             <div className="cms-layers">
@@ -1105,6 +1128,292 @@ export default function Studio({
               ))}
             </div>
           </div>
+        ) : tab === "redirects" ? (
+          <div className="cms-library" style={{ maxWidth: 920 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+              <ArrowRightLeft size={18} className="text-[#c5b0ff]" />
+              <h1 style={{ margin: 0 }}>Redirection URLs</h1>
+            </div>
+            <p>
+              When a page or blog URL is changed, map the old URL to its new destination here so visitors
+              never hit a broken 404 page.
+            </p>
+
+            <form
+              style={{
+                background: "#16151d",
+                border: "1px solid rgba(255,255,255,0.1)",
+                borderRadius: 10,
+                padding: 16,
+                marginBottom: 24,
+                display: "grid",
+                gap: 12,
+              }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(async () => {
+                  const res = await api("redirect-save", {
+                    id: redirEditId || undefined,
+                    from: redirFrom,
+                    to: redirTo,
+                    code: redirCode,
+                    enabled: redirEnabled,
+                    note: redirNote,
+                  });
+                  setRedirects(res.rules || (await api("redirects")));
+                  setStatus(redirEditId ? "Redirect updated" : "Redirect added");
+                  setRedirEditId(null);
+                  setRedirFrom("");
+                  setRedirTo("");
+                  setRedirCode(301);
+                  setRedirNote("");
+                  setRedirEnabled(true);
+                });
+              }}
+            >
+              <strong style={{ fontSize: 12, color: "#cdbaff" }}>
+                {redirEditId ? "Update Redirect Rule" : "Add New Redirect Rule"}
+              </strong>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <label className="cms-field" style={{ margin: 0 }}>
+                  Old / Broken URL Path *
+                  <input
+                    type="text"
+                    required
+                    placeholder="/blog/old-post-slug or /old-page"
+                    value={redirFrom}
+                    onChange={(e) => setRedirFrom(e.target.value)}
+                  />
+                </label>
+                <label className="cms-field" style={{ margin: 0 }}>
+                  New / Destination URL *
+                  <input
+                    type="text"
+                    required
+                    placeholder="/blog/new-post-slug or https://..."
+                    value={redirTo}
+                    onChange={(e) => setRedirTo(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 180px 1fr", gap: 12, alignItems: "end" }}>
+                <label className="cms-field" style={{ margin: 0 }}>
+                  Quick-fill Target from Live Pages
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value) setRedirTo(e.target.value);
+                    }}
+                  >
+                    <option value="">Select a page, blog, or project…</option>
+                    {links.map((l) => (
+                      <option key={l.href} value={l.href}>
+                        {l.label} ({l.href})
+                      </option>
+                    ))}
+                    {docs
+                      .filter((d) => ["projects", "blog", "careers"].includes(d.kind))
+                      .map((d) => {
+                        const p = documentPath(d);
+                        return (
+                          <option key={d.id} value={p}>
+                            [{d.kind}] {d.draft?.title || d.slug} ({p})
+                          </option>
+                        );
+                      })}
+                  </select>
+                </label>
+                <label className="cms-field" style={{ margin: 0 }}>
+                  Redirect Type
+                  <select
+                    value={redirCode}
+                    onChange={(e) => setRedirCode(Number(e.target.value) === 302 ? 302 : 301)}
+                  >
+                    <option value={301}>301 · Permanent</option>
+                    <option value={302}>302 · Temporary</option>
+                  </select>
+                </label>
+                <label className="cms-field" style={{ margin: 0 }}>
+                  Note (Optional)
+                  <input
+                    type="text"
+                    placeholder="e.g. Updated blog URL"
+                    value={redirNote}
+                    onChange={(e) => setRedirNote(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 4 }}>
+                <label className="cms-check" style={{ margin: 0 }}>
+                  <input
+                    type="checkbox"
+                    checked={redirEnabled}
+                    onChange={(e) => setRedirEnabled(e.target.checked)}
+                  />
+                  Rule Active
+                </label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {redirEditId && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setRedirEditId(null);
+                        setRedirFrom("");
+                        setRedirTo("");
+                        setRedirCode(301);
+                        setRedirNote("");
+                        setRedirEnabled(true);
+                      }}
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                  <button type="submit" disabled={busy || (!isUserAdmin && user.role === "editor")} className="cms-primary">
+                    {redirEditId ? "Save Redirect Update" : "Add Redirect"}
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div style={{ display: "grid", gap: 10 }}>
+              {redirects.length === 0 ? (
+                <div
+                  style={{
+                    padding: 28,
+                    border: "1px dashed rgba(255,255,255,0.14)",
+                    borderRadius: 10,
+                    textAlign: "center",
+                    color: "#9a97a8",
+                  }}
+                >
+                  No URL redirects configured yet. Add an old path above whenever a URL changes.
+                </div>
+              ) : (
+                redirects.map((rule) => (
+                  <div
+                    key={rule.id}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr auto",
+                      gap: 12,
+                      alignItems: "center",
+                      padding: "12px 14px",
+                      borderRadius: 8,
+                      background: rule.enabled ? "#1a1922" : "#15151a",
+                      border: `1px solid ${rule.enabled ? "rgba(197,176,255,0.22)" : "rgba(255,255,255,0.08)"}`,
+                      opacity: rule.enabled ? 1 : 0.65,
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                        <code style={{ color: "#ffb4b4", fontSize: 12 }}>{rule.from}</code>
+                        <span style={{ color: "#8e8b98" }}>→</span>
+                        <code style={{ color: "#a5f3fc", fontSize: 12 }}>{rule.to}</code>
+                        <span
+                          style={{
+                            fontSize: 10,
+                            padding: "2px 7px",
+                            borderRadius: 99,
+                            background: rule.code === 301 ? "rgba(126,111,240,0.22)" : "rgba(251,191,36,0.18)",
+                            color: rule.code === 301 ? "#cdbaff" : "#fde68a",
+                          }}
+                        >
+                          {rule.code}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 10,
+                            padding: "2px 7px",
+                            borderRadius: 99,
+                            background: rule.enabled ? "rgba(16,185,129,0.18)" : "rgba(255,255,255,0.08)",
+                            color: rule.enabled ? "#6ee7b7" : "#a1a1aa",
+                          }}
+                        >
+                          {rule.enabled ? "Active" : "Paused"}
+                        </span>
+                      </div>
+                      {rule.note && (
+                        <small style={{ display: "block", marginTop: 4, color: "#9a97a8" }}>
+                          {rule.note}
+                        </small>
+                      )}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <a
+                        href={rule.from}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Test redirect in new tab"
+                        style={{
+                          padding: "6px 8px",
+                          borderRadius: 6,
+                          border: "1px solid var(--cms-line)",
+                          background: "#24252b",
+                          color: "#d4d4d8",
+                          display: "inline-flex",
+                          alignItems: "center",
+                        }}
+                      >
+                        <ExternalLink size={13} />
+                      </a>
+                      <button
+                        type="button"
+                        disabled={busy || (!isUserAdmin && user.role === "editor")}
+                        onClick={() => {
+                          setRedirEditId(rule.id);
+                          setRedirFrom(rule.from);
+                          setRedirTo(rule.to);
+                          setRedirCode(rule.code);
+                          setRedirNote(rule.note || "");
+                          setRedirEnabled(rule.enabled);
+                        }}
+                        title="Edit redirect"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy || (!isUserAdmin && user.role === "editor")}
+                        onClick={() =>
+                          void run(async () => {
+                            const res = await api("redirect-save", {
+                              id: rule.id,
+                              from: rule.from,
+                              to: rule.to,
+                              code: rule.code,
+                              enabled: !rule.enabled,
+                              note: rule.note || "",
+                            });
+                            setRedirects(res.rules || (await api("redirects")));
+                            setStatus(!rule.enabled ? "Redirect enabled" : "Redirect paused");
+                          })
+                        }
+                      >
+                        {rule.enabled ? "Pause" : "Enable"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy || (!isUserAdmin && user.role === "editor")}
+                        onClick={() => {
+                          if (!confirm(`Delete redirect from "${rule.from}"?`)) return;
+                          void run(async () => {
+                            await api("redirect-delete", { id: rule.id });
+                            setRedirects((prev) => prev.filter((r) => r.id !== rule.id));
+                            if (redirEditId === rule.id) setRedirEditId(null);
+                            setStatus("Redirect deleted");
+                          });
+                        }}
+                        title="Delete redirect"
+                      >
+                        <Trash size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         ) : tab === "users" ? (
           <form
             className="cms-library"
@@ -1225,7 +1534,7 @@ export default function Studio({
           </div>
         )}
       </section>
-      {doc && draft && !["media", "users"].includes(tab) && (
+      {doc && draft && !["media", "users", "redirects"].includes(tab) && (
         <aside className="cms-inspector">
           <fieldset disabled={busy}>
             <div className="cms-inspector-tabs">
@@ -1509,6 +1818,9 @@ export default function Studio({
                   </>
                 ) : doc.kind === "blog" ? (
                   <>
+                    <h2>Title &amp; Blog Intro</h2>
+                    {field("title", "Title")}
+                    {field("summary", "Blog Intro / Overview (shown under blog title & on insight cards)", true)}
                     <InsightRichEditor
                       initialHtml={draft.html || ""}
                       onChange={(newHtml) => change({ ...draft, html: newHtml })}
@@ -1596,12 +1908,10 @@ export default function Studio({
                     {/* Additional Article Metadata */}
                     <details className="cms-article-meta-drawer mt-4 border-t border-white/10 pt-3 text-xs text-white/70">
                       <summary className="cursor-pointer font-mono tracking-wider uppercase text-[#c5b0ff] hover:text-white py-2 flex items-center justify-between">
-                        <span>Additional Metadata (Title, Summary, Category, Date)</span>
+                        <span>Additional Metadata (Category, Tags, Date, Source)</span>
                         <span className="text-[10px] text-white/40">▼</span>
                       </summary>
                       <div className="space-y-4 pt-3">
-                        {field("title", "Article Title")}
-                        {field("summary", "Short summary / deck", true)}
                         {field("category", "Category")}
                         {field("tags", "Tags, separated by commas")}
                         {field("date", "Display date")}
@@ -1687,12 +1997,89 @@ export default function Studio({
               <>
                 <h2>Google search (SEO)</h2>
                 <p className="cms-hint">Address: {documentPath(doc)}</p>
+                {doc.kind !== "global" &&
+                  !(doc.kind === "page" && builtInPages.includes(doc.slug)) && (
+                    <div
+                      style={{
+                        background: "#141319",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: 8,
+                        padding: 12,
+                        marginBottom: 16,
+                        display: "grid",
+                        gap: 8,
+                      }}
+                    >
+                      <strong style={{ fontSize: 11, color: "#cdbaff" }}>
+                        URL Slug &amp; Redirection
+                      </strong>
+                      <label className="cms-field" style={{ margin: 0 }}>
+                        URL Slug
+                        <input
+                          value={slugDraft}
+                          onChange={(e) => setSlugDraft(e.target.value)}
+                          placeholder={doc.slug}
+                        />
+                      </label>
+                      <label className="cms-check" style={{ margin: 0 }}>
+                        <input
+                          type="checkbox"
+                          checked={slugAutoRedirect}
+                          onChange={(e) => setSlugAutoRedirect(e.target.checked)}
+                        />
+                        Auto-save old URL as 301 redirect
+                      </label>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                        <button
+                          type="button"
+                          className="cms-primary"
+                          disabled={
+                            busy ||
+                            (!isUserAdmin && user.role === "editor") ||
+                            !slugDraft.trim() ||
+                            slugDraft.trim() === doc.slug
+                          }
+                          onClick={() =>
+                            void run(async () => {
+                              const res = await api("rename-slug", {
+                                id: doc.id,
+                                revision: doc.revision,
+                                newSlug: slugDraft.trim(),
+                                createRedirect: slugAutoRedirect,
+                              });
+                              if (res.doc) {
+                                setDoc(res.doc);
+                                setDraft(res.doc.draft);
+                                setDocs((prev) =>
+                                  prev.map((item) => (item.id === res.doc.id ? res.doc : item)),
+                                );
+                                setFrameVersion((v) => v + 1);
+                              }
+                              setRedirects(await api("redirects"));
+                              setStatus(
+                                res.redirectCreated
+                                  ? "URL updated & 301 redirect saved"
+                                  : "URL slug updated",
+                              );
+                            })
+                          }
+                        >
+                          Update URL Slug
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTab("redirects");
+                            void run(async () => setRedirects(await api("redirects")));
+                          }}
+                        >
+                          Open Redirects
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 {seoBox()}
                 {field("canonical", "Canonical URL (optional, advanced)")}
-                <p>
-                  New slugs are chosen at creation. Existing routes are
-                  preserved.
-                </p>
               </>
             )}
             {panel === "history" && (
