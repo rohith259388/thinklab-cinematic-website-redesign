@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight, Quote, Star } from 'lucide-react';
 import { Glass } from 'glisse';
+import 'glisse/styles.css';
 import CmsPage from '@/components/cms/Page';
 import { CmsText } from '@/components/cms/Canvas';
 import StageSetter from '@/components/experience/StageSetter';
