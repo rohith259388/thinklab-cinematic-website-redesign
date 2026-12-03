@@ -92,7 +92,10 @@ async function fetchPublishedDocuments(): Promise<Document[]> {
         .sort({ updated: -1 })
         .toArray(),
     ),
-    4000,
+    // `next build` prerenders ~100 pages in 15 parallel workers, each reading the whole
+    // snapshot (~430 KB) at once; from a developer machine that can take longer than the
+    // 4s a visitor-facing request is allowed to wait, and a timeout there fails the build.
+    process.env.NEXT_PHASE === 'phase-production-build' ? 20000 : 4000,
   );
   // Swap bundled /images/live paths to their .webp copies once per snapshot (see webp.ts),
   // then attach each image's pixel size (see image-size.ts).
