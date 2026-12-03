@@ -124,13 +124,15 @@ export default function Nav() {
               className="h-8 sm:h-9 w-auto object-contain hidden [.header-light_&]:block"
             />
             {/* White logo on dark backgrounds — the server-rendered default (light
-                state starts false), so this is what's actually visible at first paint. */}
+                state starts false), so this is what's visible at first paint on dark pages.
+                Loaded eagerly but not preloaded: on light pages (reviews, services, contact)
+                it's hidden at once, and a preload there is wasted (Chrome warns about it). */}
             <Image
               src="/images/thinklab-logo-white.png"
               alt="Thinklab Digital Solutions"
               width={913}
               height={292}
-              priority
+              loading="eager"
               sizes="120px"
               className="h-8 sm:h-9 w-auto object-contain block [.header-light_&]:hidden"
             />
