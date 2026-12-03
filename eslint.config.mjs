@@ -6,5 +6,5 @@ export default defineConfig([
   ...nextCoreWebVitals,
   // React Three Fiber owns these mutable Three.js objects outside React's render model.
   { files: ["src/components/experience/ExperienceCanvas.tsx"], rules: { "react-hooks/immutability": "off" } },
-  globalIgnores([".design-backup/**",".next/**", ".open-next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".design-backup/**",".next/**", ".open-next/**", ".wrangler/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
