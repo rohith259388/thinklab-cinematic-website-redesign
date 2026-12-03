@@ -40,6 +40,11 @@ const BULB_WHITE_PATH =
 const BULB_GRADIENT_PATH =
   'M 570 657 L 570 659 L 569 660 L 568 663 L 565 666 L 565 667 L 563 669 L 563 671 L 560 673 L 561 673 L 562 674 L 561 675 L 562 676 L 562 678 L 561 679 L 562 680 L 562 682 L 561 683 L 562 684 L 562 686 L 561 687 L 562 688 L 562 690 L 561 691 L 562 692 L 562 694 L 561 695 L 562 696 L 562 698 L 561 699 L 562 700 L 562 702 L 561 703 L 562 704 L 562 706 L 561 707 L 562 708 L 562 710 L 561 711 L 562 712 L 562 714 L 561 715 L 562 716 L 562 718 L 561 719 L 562 720 L 562 722 L 561 723 L 562 724 L 562 726 L 561 727 L 562 728 L 562 730 L 561 731 L 562 732 L 562 734 L 561 735 L 562 736 L 562 738 L 561 739 L 562 740 L 562 742 L 561 743 L 564 746 L 565 746 L 569 750 L 570 750 L 572 752 L 573 752 L 576 754 L 578 754 L 581 756 L 583 756 L 584 757 L 587 757 L 588 758 L 608 758 L 609 757 L 612 757 L 613 756 L 615 756 L 616 755 L 617 755 L 618 754 L 619 754 L 620 753 L 621 753 L 622 752 L 625 751 L 627 749 L 628 749 L 635 742 L 636 742 L 636 741 L 640 737 L 641 734 L 643 732 L 643 731 L 644 730 L 644 728 L 645 727 L 645 726 L 646 725 L 646 723 L 647 722 L 647 719 L 648 718 L 648 712 L 649 711 L 649 703 L 648 702 L 648 696 L 647 695 L 647 693 L 646 692 L 646 690 L 645 689 L 645 687 L 644 686 L 643 683 L 641 681 L 641 680 L 639 678 L 639 677 L 636 674 L 636 673 L 633 670 L 633 669 L 631 667 L 631 666 L 628 663 L 628 662 L 626 659 L 626 657 Z';
 
+/** The whole intro, reveal included, clears this long after first paint (target: 1.5s). */
+const INTRO_BUDGET_S = 1.4;
+/** The circular reveal at the end. */
+const PORTAL_S = 0.4;
+
 export default function IntroLoader() {
   const [gone, setGone] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -57,7 +62,14 @@ export default function IntroLoader() {
     // reduced motion, and once per browser session — everyone else skips the intro
     // outright: no scroll lock, no animation, just the signals the rest of the scene
     // depends on.
-    if (!document.documentElement.classList.contains('js')) {
+    // How long the overlay has been on screen: it's painted with the HTML, but this only
+    // runs once JS has loaded and hydrated. Past the budget, the CSS fallback in
+    // globals.css has already faded it out, so finish without locking scroll again.
+    const paint =
+      performance.getEntriesByName('first-contentful-paint')[0] ??
+      performance.getEntriesByName('first-paint')[0];
+    const elapsed = (performance.now() - (paint?.startTime ?? 0)) / 1000;
+    if (!document.documentElement.classList.contains('js') || elapsed >= INTRO_BUDGET_S - 0.05) {
       motion.ready = true;
       window.dispatchEvent(new CustomEvent('thinklab:ready'));
       setGone(true);
@@ -115,7 +127,7 @@ export default function IntroLoader() {
 
       gsap.to(portalState, {
         radius: maxPortalRadius,
-        duration: 0.43,
+        duration: PORTAL_S,
         ease: 'power2.inOut',
         onUpdate: () => {
           const rr = portalState.radius;
@@ -203,6 +215,21 @@ export default function IntroLoader() {
 
     // Hold briefly before circular bubble reveal
     tl.to({}, { duration: 0.1 });
+
+    // Part of the intro's time on screen passed before this ran (see `elapsed` above).
+    // Fit the rest into the budget measured from first paint, speeding the timeline up
+    // (or skipping straight to the reveal) when hydration was slow, so the intro is
+    // always gone by ~1.4s after first paint.
+    const remaining = INTRO_BUDGET_S - PORTAL_S - elapsed;
+    if (remaining < 0.15) {
+      tl.progress(1);
+      triggerCircularBubbleReveal();
+      return () => {
+        tl.kill();
+        document.documentElement.style.overflow = '';
+      };
+    }
+    if (remaining < tl.duration()) tl.timeScale(tl.duration() / remaining);
 
     tl.play();
 

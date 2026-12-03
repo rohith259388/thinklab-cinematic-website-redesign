@@ -5190,6 +5190,16 @@ html.js .intro-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
+  /* Fallback that needs no JavaScript: the overlay is gone 1.4s after first paint even
+     when hydration is slow (IntroLoader.tsx normally finishes it sooner). */
+  animation: intro-fallback-out 0.3s ease-in 1.1s forwards;
+}
+
+@keyframes intro-fallback-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* Phones: no text under 12px and no tap target under 24px (WCAG 2.5.8). Small type
