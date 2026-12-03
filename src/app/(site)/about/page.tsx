@@ -5,6 +5,7 @@ import { siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import { coverProps } from '@/lib/dims';
 import { team } from '@/lib/live';
 import { ArrowUpRight } from 'lucide-react';
 import { ABOUT, ABOUT_FAQS, CTA } from '@/lib/content';
@@ -87,7 +88,7 @@ export default function AboutPage() {
             </div>
           </div>
           <Reveal delay={0.15}>
-            <div className="team-photo"><Image src={team[0].image} alt="Ajay Kumar Kattamuri, founder of Thinklab" fill sizes="(max-width: 900px) 90vw, 40vw" loading="lazy" /></div>
+            <div className="team-photo"><Image src={team[0].image} alt="Ajay Kumar Kattamuri, founder of Thinklab" {...coverProps(team[0].imageSize)} sizes="(max-width: 900px) 90vw, 40vw" loading="lazy" /></div>
           </Reveal>
         </div>
       </section>
@@ -136,7 +137,7 @@ export default function AboutPage() {
       <section className="border-t border-[rgba(197,176,255,0.08)] bg-[rgba(13,13,13,0.55)] py-24 md:py-32">
         <div className="mx-auto max-w-[1500px] px-5 md:px-10">
           <SectionIntro kicker={ABOUT.team.kicker} title="Say Hello to" accent="Our Squad" body={ABOUT.team.body} align="center" />
-          <div className="team-portraits">{team.map(person => <Reveal key={person.name}><a href={person.linkedin} target="_blank" rel="noreferrer"><div className="team-photo"><Image src={person.image} alt={person.name} fill sizes="(max-width: 700px) 90vw, 30vw" loading="lazy" /></div><h3>{person.name}</h3><p>{person.role}<ArrowUpRight size={17} /></p></a></Reveal>)}</div>
+          <div className="team-portraits">{team.map(person => <Reveal key={person.name}><a href={person.linkedin} target="_blank" rel="noreferrer"><div className="team-photo"><Image src={person.image} alt={person.name} {...coverProps(person.imageSize)} sizes="(max-width: 700px) 90vw, 30vw" loading="lazy" /></div><h3>{person.name}</h3><p>{person.role}<ArrowUpRight size={17} /></p></a></Reveal>)}</div>
         </div>
       </section>
 

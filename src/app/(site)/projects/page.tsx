@@ -42,7 +42,7 @@ export default async function ProjectsPage() {
           accent="with purpose."
           body="A closer look at the brands, businesses and digital experiences we help move forward."
         />
-        <ProjectBendGallery projects={projectCards} pageBg="#f0f0e9" cardBg="#ffffff" />
+        <ProjectBendGallery projects={projectCards} pageBg="#f0f0e9" cardBg="#ffffff" aboveFold />
       </div>
     </CmsPage>
   );

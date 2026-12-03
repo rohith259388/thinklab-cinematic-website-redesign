@@ -24,6 +24,8 @@ export default function NotFoundView({ standalone = false }: { standalone?: bool
             <img
               src="/images/thinklab-logo-white.png"
               alt="Thinklab Digital Solutions"
+              width={913}
+              height={292}
               className="h-8 sm:h-9 w-auto object-contain"
             />
           </Link>

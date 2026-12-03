@@ -3,7 +3,8 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-type Article = { slug: string; title: string; summary?: string; image: string; category: string; date: string };
+import { coverProps } from '@/lib/dims';
+type Article = { slug: string; title: string; summary?: string; image: string; imageSize?: [number, number]; alt?: string; category: string; date: string };
 export default function ArticleLibrary({ articles }: { articles: Article[] }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
@@ -26,8 +27,8 @@ export default function ArticleLibrary({ articles }: { articles: Article[] }) {
                 <Image
                   unoptimized={a.image.startsWith('/api/cms-media/') || a.image.startsWith('http')}
                   src={a.image}
-                  alt=""
-                  fill
+                  alt={a.alt || a.title}
+                  {...coverProps(a.imageSize)}
                   sizes="(max-width: 700px) 90vw, (max-width: 900px) 45vw, 30vw"
                   loading="lazy"
                 />

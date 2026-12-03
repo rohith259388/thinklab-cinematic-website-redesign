@@ -76,6 +76,7 @@ export default async function HomePage() {
           tag: a.category || 'Insights',
           slug: a.slug,
           image: a.image,
+          imageSize: a.imageSize,
           readTime: `${mins} min read`,
         };
       })

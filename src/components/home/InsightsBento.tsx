@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { coverProps } from '@/lib/dims';
 import Link from 'next/link';
 import { ArrowUpRight, Clock } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
@@ -13,6 +14,7 @@ export interface HomeInsightItem {
   tag: string;
   slug: string;
   image?: string;
+  imageSize?: [number, number];
   readTime?: string;
 }
 
@@ -27,11 +29,13 @@ function getVisibleIntro(summary?: string): string | null {
 
 function CardImage({
   src,
+  size,
   alt,
   className = '',
   sizes,
 }: {
   src?: string;
+  size?: [number, number];
   alt: string;
   className?: string;
   sizes: string;
@@ -48,7 +52,7 @@ function CardImage({
     <Image
       src={src}
       alt={alt}
-      fill
+      {...coverProps(size)}
       unoptimized={src.startsWith('/api/cms-media/') || src.startsWith('http')}
       sizes={sizes}
       loading="lazy"
@@ -82,6 +86,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
             <div className="absolute inset-0 overflow-hidden">
               <CardImage
                 src={lead.image}
+                size={lead.imageSize}
                 alt={lead.title}
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 className="transition-transform duration-700 ease-out group-hover:scale-105 opacity-75"
@@ -140,6 +145,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
               <div className="relative aspect-[16/10] w-full rounded-[20px] overflow-hidden bg-[#1a1628] mb-5">
                 <CardImage
                   src={secondary.image}
+                  size={secondary.imageSize}
                   alt={secondary.title}
                   sizes="(max-width: 1024px) 50vw, 38vw"
                   className="transition-transform duration-700 ease-out group-hover:scale-105"
@@ -195,6 +201,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#181524]">
                   <CardImage
                     src={blog.image}
+                    size={blog.imageSize}
                     alt={blog.title}
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 32vw"
                     className="transition-transform duration-700 ease-out group-hover:scale-105"

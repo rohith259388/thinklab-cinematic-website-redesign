@@ -14,6 +14,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import CareerApplyForm from '@/components/ui/CareerApplyForm';
 import GrowCtaCard from '@/components/ui/GrowCtaCard';
 import ProjectHero from './ProjectHero';
+import { dims } from '@/lib/dims';
 import ArticleFaqSection from './ArticleFaqSection';
 import type { ArticleFaqData } from '@/lib/cms/schema';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
@@ -64,7 +65,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label }: 
     }, root);
     return () => ctx.revert();
   }, [projectHero, editing, entry.slug, doc]);
-  return <><StageSetter page={page} />{projectHero && <ProjectHero slug={entry.slug} title={entry.title} summary={entry.summary} category={entry.category} date={entry.date} image={entry.image} alt={altText} back={back} label={label} />}<div ref={body} className={projectHero ? 'project-detail-body' : 'ink-surface'} {...(projectHero ? { 'data-light-surface': '' } : {})}>{!projectHero && <header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{page === 'blog' ? (
+  return <><StageSetter page={page} />{projectHero && <ProjectHero slug={entry.slug} title={entry.title} summary={entry.summary} category={entry.category} date={entry.date} image={entry.image} imageSize={entry.imageSize} alt={altText} back={back} label={label} />}<div ref={body} className={projectHero ? 'project-detail-body' : 'ink-surface'} {...(projectHero ? { 'data-light-surface': '' } : {})}>{!projectHero && <header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{page === 'blog' ? (
     <div className="detail-header-grid mt-6">
       <div className="detail-header-main">
         <Reveal>
@@ -89,6 +90,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label }: 
           <img
             src={entry.image}
             alt={altText}
+            {...dims(entry.imageSize)}
             loading="eager"
             decoding="async"
             className="detail-adaptive-img"

@@ -15,6 +15,10 @@ export interface ProjectCard {
   slug: string;
   title: string;
   image: string;
+  /** Pixel size of `image` when known (see image-size.ts). */
+  imageSize?: [number, number];
+  /** Descriptive alt text from the CMS; falls back to the title. */
+  alt?: string;
   href: string;
   tags: string;
   archive: boolean;

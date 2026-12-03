@@ -5,6 +5,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Check, ChevronDown, Lightbulb, Quote } from 'lucide-react';
 import type { ContentBlock } from '@/lib/live';
+import { dims } from '@/lib/dims';
 import type { SectionItem } from '@/lib/cms/schema';
 import { ArticleFaq } from '@/components/cms/Sections';
 import { sanitizeArticleHtml } from '@/lib/cms/sanitize';
@@ -250,7 +251,7 @@ function renderBlock(b: RichBlock, n: number, editable: boolean): ReactNode {
       if (!b.text) return editable ? <div className="cms-s-placeholder">Choose an image in the editor →</div> : null;
       return (
         <figure className="rich-figure">
-          <img src={b.text} alt={b.extra || ''} loading="lazy" {...(editable && b.i !== undefined ? { 'data-cms-pick': `b:${b.i}` } : {})} />
+          <img src={b.text} alt={b.extra || ''} {...dims(b.size)} loading="lazy" {...(editable && b.i !== undefined ? { 'data-cms-pick': `b:${b.i}` } : {})} />
           {b.extra && <figcaption {...edit(true)}>{b.extra}</figcaption>}
         </figure>
       );

@@ -25,13 +25,13 @@
 .cms-s-figure figcaption strong { display: block; color: #f1f0eb; font-size: 18px; font-weight: 500; margin-bottom: 6px; }
 .cms-s-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 96px); align-items: center; }
 .cms-s-split.is-reversed .cms-s-split-media { order: 2; }
-.cms-s-split-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; display: block; }
+.cms-s-split-media img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; display: block; }
 .cms-s-grid { display: grid; grid-template-columns: repeat(var(--cms-cols, 3), minmax(0, 1fr)); gap: 20px; margin-top: 40px; text-align: left; }
 .cms-s-card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 30px 26px; border: 1px solid #ffffff17; border-radius: 18px; background: #ffffff07; transition: border-color .35s, background .35s, transform .5s cubic-bezier(.16, 1, .3, 1); }
 a.cms-s-card:hover { border-color: #c5b0ff66; background: #c5b0ff0d; transform: translateY(-4px); }
 .cms-s-card h3 { font-size: 22px; letter-spacing: -.03em; font-weight: 500; line-height: 1.2; }
 .cms-s-card p { color: #b4b0c0; font-size: 14.5px; line-height: 1.7; }
-.cms-s-card-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; margin-bottom: 6px; }
+.cms-s-card-img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; margin-bottom: 6px; }
 .cms-s-index { font-family: var(--font-plex), monospace; font-size: 10px; letter-spacing: .18em; color: #8f86b0; }
 .cms-s-card-arrow { position: absolute; top: 26px; right: 24px; color: #c5b0ff; }
 .cms-s-stats > div { padding: 26px 0; border-top: 1px solid #ffffff1f; }
@@ -63,7 +63,7 @@ a.cms-s-card:hover { border-color: #c5b0ff66; background: #c5b0ff0d; transform: 
 .cms-s-testimonial p { color: #e4e0ec; font-size: 16.5px; line-height: 1.65; }
 .cms-s-testimonial footer { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 14px; color: #a49cc0; font-size: 13px; }
 .cms-s-testimonial footer img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-.cms-s-gallery figure img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+.cms-s-gallery figure img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
 .cms-s-gallery figcaption { margin-top: 10px; color: #b4b0c0; font-size: 13px; }
 .cms-s-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px 56px; margin-top: 26px; }
 .cms-s-logos img { max-height: 46px; max-width: 150px; width: auto; object-fit: contain; filter: grayscale(1) brightness(1.6); opacity: .8; }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type * as THREE from 'three';
 import type { ProjectCard } from './ProjectGallery';
+import { dims } from '@/lib/dims';
 import { useProjectTransition } from '@/components/transition/ProjectTransition';
 import { hasWebGL } from '@/components/experience/WebGLGate';
 import {
@@ -30,8 +31,11 @@ export default function ProjectBendGallery({
   projects,
   pageBg = '#f0f0e9',
   cardBg = '#ffffff',
+  aboveFold = false,
 }: {
   projects: ProjectCard[];
+  /** The gallery starts on the first screen (the /projects page): load the first row at once. */
+  aboveFold?: boolean;
   pageBg?: string;
   cardBg?: string;
 }) {
@@ -376,8 +380,11 @@ export default function ProjectBendGallery({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={p.image}
-                alt=""
-                loading="lazy"
+                alt={p.alt || p.title}
+                {...dims(p.imageSize)}
+                // On /projects the first row is on the first screen (often the LCP): load it at once.
+                loading={aboveFold && i < 2 ? 'eager' : 'lazy'}
+                fetchPriority={aboveFold && i === 0 ? 'high' : undefined}
                 className={
                   isCover
                     ? 'absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105'

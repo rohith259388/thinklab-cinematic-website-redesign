@@ -7,6 +7,7 @@ import { emptyContent, type Content, type Kind, type Document } from './schema';
 import { type RedirectRule } from './redirects';
 import { projects, articles, careers } from '../live';
 import { preferWebp } from '../webp';
+import { withImageSizes } from '../image-size';
 
 /**
  * The draft being previewed in Admin Studio, or null.
@@ -93,8 +94,9 @@ async function fetchPublishedDocuments(): Promise<Document[]> {
     ),
     4000,
   );
-  // Swap bundled /images/live paths to their .webp copies once per snapshot (see webp.ts).
-  return rows.map(toDocument).map(preferWebp);
+  // Swap bundled /images/live paths to their .webp copies once per snapshot (see webp.ts),
+  // then attach each image's pixel size (see image-size.ts).
+  return rows.map(toDocument).map((d) => withImageSizes(preferWebp(d)));
 }
 
 // At most one background refresh in flight per isolate, so an expired TTL under

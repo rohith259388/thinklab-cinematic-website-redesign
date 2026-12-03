@@ -67,12 +67,14 @@ export const blockTypes = [
  * Article block. `extra` holds the caption (img), answer (faq) or link (button).
  * A `faqs` block is a whole category FAQ: `text` is its heading, `items` its questions.
  */
-export type Block = { type: string; text: string; extra?: string; items?: SectionItem[] };
+export type Block = { type: string; text: string; extra?: string; items?: SectionItem[]; size?: [number, number] };
 export type ArticleFaqData = { heading: string; items: SectionItem[] };
 export type Content = {
   title: string;
   summary: string;
   image: string;
+  /** Pixel size of `image`, added on the server when known (see image-size.ts). */
+  imageSize?: [number, number];
   alt: string;
   category: string;
   tags: string;

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowLeft } from 'lucide-react';
 import { ensureGsap } from '@/lib/gsap';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import { isProjectCover } from '@/components/transition/cardShader';
+import { dims } from '@/lib/dims';
 
 /**
  * Full-viewport project hero. Its resting state matches the end frame of the card → hero
@@ -19,6 +20,7 @@ export default function ProjectHero({
   category,
   date,
   image,
+  imageSize,
   alt,
   back,
   label,
@@ -29,6 +31,7 @@ export default function ProjectHero({
   category?: string;
   date?: string;
   image: string;
+  imageSize?: [number, number];
   alt: string;
   back: string;
   label: string;
@@ -83,7 +86,7 @@ export default function ProjectHero({
         <div className="ph-frame">
           <div className="ph-logo" data-cms-entry="image">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image} alt={alt} decoding="async" loading="eager" />
+            <img src={image} alt={alt} {...dims(imageSize)} decoding="async" loading="eager" fetchPriority="high" />
           </div>
           {isCover && <div className="ph-scrim" aria-hidden="true" />}
           <div className="ph-copy" data-pt-copy>

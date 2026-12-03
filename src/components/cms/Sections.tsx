@@ -6,6 +6,11 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import LeadForm from '@/components/ui/LeadForm';
 import type { Section } from '@/lib/cms/schema';
 import { faqGroups, videoEmbed, type FaqGroup } from '@/lib/cms/blocks';
+import { dims } from '@/lib/dims';
+
+// The server adds `imageSize` beside each known image (see image-size.ts); it isn't an
+// editable field, so it's not part of the Section types the editor works with.
+const sizeOf = (x: object) => (x as { imageSize?: unknown }).imageSize;
 
 export type EditProps = { 'data-cms-edit'?: string; 'data-cms-global'?: string };
 
@@ -91,7 +96,7 @@ export function SectionView({
       body = (
         <figure className="cms-s-wrap cms-s-figure">
           {s.image ? (
-            <img src={s.image} alt={s.alt} loading="lazy" {...pick('image')} />
+            <img src={s.image} alt={s.alt} {...dims(sizeOf(s))} loading="lazy" {...pick('image')} />
           ) : (
             preview && <div className="cms-s-placeholder">Choose an image in the editor →</div>
           )}
@@ -109,7 +114,7 @@ export function SectionView({
         <div className={`cms-s-wrap cms-s-split ${s.layout === 'right' ? 'is-reversed' : ''}`}>
           <div className="cms-s-split-media">
             {s.image ? (
-              <img src={s.image} alt={s.alt} loading="lazy" {...pick('image')} />
+              <img src={s.image} alt={s.alt} {...dims(sizeOf(s))} loading="lazy" {...pick('image')} />
             ) : (
               preview && <div className="cms-s-placeholder">Choose an image →</div>
             )}
@@ -131,7 +136,7 @@ export function SectionView({
             {s.items.map((it, i) => {
               const card = (
                 <>
-                  {it.image && <img src={it.image} alt={it.title} loading="lazy" className="cms-s-card-img" {...pick(`items:${i}:image`)} />}
+                  {it.image && <img src={it.image} alt={it.title} {...dims(sizeOf(it))} loading="lazy" className="cms-s-card-img" {...pick(`items:${i}:image`)} />}
                   <span className="cms-s-index">{String(i + 1).padStart(2, '0')}</span>
                   <h3 {...e(`items:${i}:title`)}>{it.title}</h3>
                   <Paragraphs text={it.body} edit={e(`items:${i}:body`)} />
@@ -179,7 +184,7 @@ export function SectionView({
               <blockquote key={i} className="cms-s-card cms-s-testimonial">
                 <Paragraphs text={it.body} edit={e(`items:${i}:body`)} />
                 <footer>
-                  {it.image && <img src={it.image} alt={it.title} loading="lazy" {...pick(`items:${i}:image`)} />}
+                  {it.image && <img src={it.image} alt={it.title} {...dims(sizeOf(it))} loading="lazy" {...pick(`items:${i}:image`)} />}
                   <span {...e(`items:${i}:title`)}>{it.title}</span>
                 </footer>
               </blockquote>
@@ -196,7 +201,7 @@ export function SectionView({
             {s.items.map((it, i) => (
               <figure key={i}>
                 {it.image ? (
-                  <img src={it.image} alt={it.title} loading="lazy" {...pick(`items:${i}:image`)} />
+                  <img src={it.image} alt={it.title} {...dims(sizeOf(it))} loading="lazy" {...pick(`items:${i}:image`)} />
                 ) : (
                   preview && <div className="cms-s-placeholder">Image {i + 1}</div>
                 )}
@@ -214,7 +219,7 @@ export function SectionView({
           <div className="cms-s-logos">
             {s.items.map((it, i) =>
               it.image ? (
-                <img key={i} src={it.image} alt={it.title} loading="lazy" {...pick(`items:${i}:image`)} />
+                <img key={i} src={it.image} alt={it.title} {...dims(sizeOf(it))} loading="lazy" {...pick(`items:${i}:image`)} />
               ) : (
                 <span key={i} {...e(`items:${i}:title`)}>
                   {it.title}
