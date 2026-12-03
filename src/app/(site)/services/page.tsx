@@ -16,7 +16,7 @@ import { pageMetadata } from '@/lib/seo';
 const defaultMetadata: Metadata = pageMetadata({
   title: 'SEO, Web & Digital Marketing Services',
   description:
-    'Digital marketing, website development, brand strategy, workflow & AI automation, CRM services and strategic planning — every Thinklab service powers a different chamber of one growth engine.',
+    'Digital marketing, website development, brand strategy, workflow and AI automation, CRM services and strategic planning from one Thinklab team.',
   path: '/services',
 });
 export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/services");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}

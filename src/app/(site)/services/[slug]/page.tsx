@@ -8,11 +8,13 @@ import DetailPage from '@/components/content/DetailPage';
 import { BRAND } from '@/lib/content';
 import { normalizeTitle } from '@/lib/seo';
 
-// Explicit, keyword-bearing titles for the two services an SEO review called out by name;
-// every other service falls back to its normalized (non-shouty) title.
+// Explicit, keyword-bearing titles where the normalized title doesn't work on its own (the
+// two services an SEO review called out by name, and "CRM Services", too short at 23
+// characters with the brand suffix); every other service uses its normalized title.
 const SEO_TITLE_OVERRIDES: Record<string, string> = {
   'digital-marketing': 'Digital Marketing Services in Vijayawada',
   'website-development': 'Website Development in Vijayawada',
+  'crm-services': 'CRM Setup & Sales Pipeline Services',
 };
 
 type Props = { params: Promise<{ slug: string }> };

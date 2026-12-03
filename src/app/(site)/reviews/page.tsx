@@ -15,7 +15,7 @@ import { pageMetadata } from '@/lib/seo';
 
 const defaultMetadata: Metadata = pageMetadata({
   title: 'Client Reviews of Our Marketing Agency',
-  description: 'Hear from the clients and collaborators who work with Thinklab Digital Solutions.',
+  description: 'What clients and collaborators say about working with Thinklab Digital Solutions on websites, branding, social media and digital marketing.',
   path: '/reviews',
 });
 
