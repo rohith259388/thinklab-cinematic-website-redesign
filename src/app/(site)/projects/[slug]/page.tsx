@@ -2,6 +2,7 @@ import CmsPage from '@/components/cms/Page';
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/cms/public";
+import { withSafeHtml } from '@/lib/cms/safe-html';
 import DetailPage from "@/components/content/DetailPage";
 import { stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
@@ -58,7 +59,7 @@ export default async function Page({ params }: Props) {
         }}
       />
       <DetailPage
-        entry={entry}
+        entry={withSafeHtml(entry)}
         page="projects"
         back="/projects"
         label="Projects"

@@ -7,8 +7,10 @@ import { ArrowUpRight, Check, ChevronDown, Lightbulb, Quote } from 'lucide-react
 import type { ContentBlock } from '@/lib/live';
 import { dims } from '@/lib/dims';
 import type { SectionItem } from '@/lib/cms/schema';
-import { ArticleFaq } from '@/components/cms/Sections';
-import { sanitizeArticleHtml } from '@/lib/cms/sanitize';
+import dynamic from 'next/dynamic';
+
+// Only articles with an FAQ block need this; loaded on demand (still server-rendered).
+const ArticleFaq = dynamic(() => import('@/components/cms/Sections').then((m) => m.ArticleFaq));
 import { structureContent, type Inline, type Section, type StructuredDoc } from '@/lib/cms/structure';
 
 export type RichBlock = ContentBlock & { extra?: string; items?: SectionItem[]; i?: number };
@@ -24,9 +26,13 @@ function linkedText(text: string) {
   });
 }
 
-/** Build the auto-laid-out document for an entry (HTML from the rich editor wins over legacy blocks). */
-export function structureEntry(blocks: RichBlock[], html?: string): StructuredDoc<RichBlock> {
-  return structureContent(blocks, html, sanitizeArticleHtml);
+/**
+ * Build the auto-laid-out document for an entry (HTML from the rich editor wins over
+ * legacy blocks). Published HTML is sanitized on the server before it gets here (see
+ * lib/cms/safe-html.ts); pass `sanitize` for HTML that didn't come through the server.
+ */
+export function structureEntry(blocks: RichBlock[], html?: string, sanitize?: (html: string) => string): StructuredDoc<RichBlock> {
+  return structureContent(blocks, html, sanitize);
 }
 
 type TextTag = 'span' | 'p' | 'h2' | 'h3' | 'strong' | 'blockquote';

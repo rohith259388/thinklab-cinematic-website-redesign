@@ -56,11 +56,39 @@ export default function ProjectBendGallery({
       return; // WebGL fallback
     }
 
-    // three.js is loaded only now, after the gallery has mounted, so it isn't part of the
-    // homepage's initial JS. Until it arrives the plain <img> cards are shown.
+    // three.js (~180 KB gzipped) is loaded only once the gallery is about to be seen, so
+    // it isn't part of any page's first load. On phones it also waits for the visitor's
+    // first scroll or touch, since the bend effect only shows while scrolling. Until it
+    // arrives the plain <img> cards are shown.
     let cancelled = false;
     let cleanup: (() => void) | undefined;
-    import('three').then((THREE) => {
+    let stopWaiting = () => {};
+    const whenNeeded = new Promise<void>((resolve) => {
+      const first = visualRefs.current.find(Boolean);
+      const phone = matchMedia('(max-width: 768px)').matches;
+      let near = !first;
+      let interacted = !phone;
+      const io = first
+        ? new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) { near = true; check(); }
+          }, { rootMargin: '300px 0px' })
+        : null;
+      const events = ['scroll', 'touchstart', 'pointerdown', 'keydown'] as const;
+      const onInteract = () => { interacted = true; check(); };
+      stopWaiting = () => {
+        io?.disconnect();
+        events.forEach((t) => window.removeEventListener(t, onInteract));
+      };
+      function check() {
+        if (!near || !interacted) return;
+        stopWaiting();
+        resolve();
+      }
+      if (first) io!.observe(first);
+      if (phone) events.forEach((t) => window.addEventListener(t, onInteract, { passive: true }));
+      check();
+    });
+    whenNeeded.then(() => import('three')).then((THREE) => {
     if (cancelled) return;
 
     const renderer = new THREE.WebGLRenderer({
@@ -305,6 +333,7 @@ export default function ProjectBendGallery({
 
     return () => {
       cancelled = true;
+      stopWaiting();
       cleanup?.();
     };
   }, [projects, pageBg, cardBg]);

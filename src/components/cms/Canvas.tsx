@@ -12,8 +12,12 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { SplitWords } from "@/components/ui/Reveal";
 import type { Content, Section } from "@/lib/cms/schema";
-import { validateContent } from "@/lib/cms/schema";
-import { SectionView } from "./Sections";
+import dynamic from "next/dynamic";
+
+// Most pages have no CMS sections, so the section renderer (and the icons and FAQ code
+// it brings) is a separate chunk, downloaded only where sections are rendered. It is
+// still server-rendered, so the HTML is unchanged.
+const SectionView = dynamic(() => import("./Sections").then((m) => m.SectionView));
 
 export type MenuLink = { title: string; href: string };
 const Context = createContext<{
@@ -204,12 +208,16 @@ export function CanvasProvider({
         return;
       }
       if (e.data.type !== "cms:update") return;
-      try {
-        const content = validateContent(e.data.content);
-        const global = e.data.global === true;
-        current.current = { content, global };
-        setOverride({ content, global });
-      } catch {}
+      // Only Admin Studio's live preview gets here, so the validator (which pulls in
+      // sanitize-html, ~68 KB gzipped) is loaded on demand instead of on every page.
+      const global = e.data.global === true;
+      import("@/lib/cms/schema")
+        .then(({ validateContent }) => {
+          const content = validateContent(e.data.content);
+          current.current = { content, global };
+          setOverride({ content, global });
+        })
+        .catch(() => {});
     };
     const click = (e: MouseEvent) => {
       const target = e.target as Element;

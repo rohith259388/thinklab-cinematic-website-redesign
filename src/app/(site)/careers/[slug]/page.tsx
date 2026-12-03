@@ -2,6 +2,7 @@ import CmsPage from '@/components/cms/Page';
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/cms/public";
+import { withSafeHtml } from '@/lib/cms/safe-html';
 import DetailPage from "@/components/content/DetailPage";
 import { BRAND } from "@/lib/content";
 import { isoDate, stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
@@ -120,7 +121,7 @@ export default async function Page({ params }: Props) {
           ]).replace(/</g, "\\u003c"),
         }}
       />
-      <DetailPage entry={entry} page="about" back="/careers" label="Careers" />
+      <DetailPage entry={withSafeHtml(entry)} page="about" back="/careers" label="Careers" />
     </CmsPage>
   );
 }

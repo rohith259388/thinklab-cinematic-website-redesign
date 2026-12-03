@@ -2,7 +2,7 @@
 import { useCanvasContent } from '@/components/cms/Canvas';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ensureGsap } from '@/lib/gsap';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
@@ -41,8 +41,22 @@ export default function DetailPage({ entry: originalEntry, page, back, label }: 
   const body = useRef<HTMLDivElement>(null);
   const editing = Boolean(canvas.previewId);
   const html = 'html' in entry ? (entry.html as string | undefined) : undefined;
+  // Published HTML arrives sanitized from the server (lib/cms/safe-html.ts). Admin Studio's
+  // live preview sends draft HTML straight to the browser, so only there is the sanitizer
+  // loaded, on demand, keeping it out of every visitor's JavaScript.
+  const [sanitize, setSanitize] = useState<((h: string) => string) | null>(null);
+  useEffect(() => {
+    if (!editing) return;
+    let live = true;
+    import('@/lib/cms/sanitize').then((m) => live && setSanitize(() => m.sanitizeArticleHtml));
+    return () => { live = false; };
+  }, [editing]);
   // Auto-layout: the editor's copy is read for lists, facts, steps, quotes… (lib/cms/structure).
-  const doc = useMemo(() => structureEntry(blocks, html), [blocks, html]);
+  // While editing, draft HTML is held back until the sanitizer has loaded.
+  const doc = useMemo(
+    () => (editing ? structureEntry(blocks, sanitize ? html : undefined, sanitize ?? undefined) : structureEntry(blocks, html)),
+    [blocks, html, editing, sanitize],
+  );
   const toc = doc.toc.length >= 3 ? doc.toc : [];
 
   // Case-study content rises into the expanded page block by block as it scrolls in.
