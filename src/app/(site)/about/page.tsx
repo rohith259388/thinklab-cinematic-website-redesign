@@ -63,7 +63,7 @@ export default function AboutPage() {
 
       {/* ——— BRANDS ——— */}
       <section className="border-y border-[rgba(197,176,255,0.08)] bg-[rgba(13,13,13,0.55)] py-16 md:py-20">
-        <p className="mb-10 text-center font-mono text-[10px] tracking-[0.4em] text-[#545454] uppercase">
+        <p className="mb-10 text-center font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.4em] text-[#545454] uppercase">
           <CmsText field="about.brands.label">{ABOUT.brandsLabel}</CmsText>
         </p>
         <Marquee items={ABOUT.brands} />
@@ -80,7 +80,7 @@ export default function AboutPage() {
             <div className="mt-8 flex flex-wrap gap-2.5">
               {ABOUT.founder.traits.map((t, i) => (
                 <Reveal key={t} delay={0.25 + i * 0.06} y={14}>
-                  <span className="chapter-chip rounded-full px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-[#c5b0ff] uppercase">
+                  <span className="chapter-chip rounded-full px-4 py-2 font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.2em] text-[#c5b0ff] uppercase">
                     <CmsText field={`about.founder.trait.${i}`}>{t}</CmsText>
                   </span>
                 </Reveal>
@@ -95,7 +95,7 @@ export default function AboutPage() {
 
       {/* ——— FEATURED IN ——— */}
       <section className="border-y border-[rgba(197,176,255,0.08)] bg-[rgba(13,13,13,0.55)] py-14 md:py-16">
-        <p className="mb-8 text-center font-mono text-[10px] tracking-[0.4em] text-[#545454] uppercase">
+        <p className="mb-8 text-center font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.4em] text-[#545454] uppercase">
           <CmsText field="about.cities.label">Working across cities</CmsText>
         </p>
         <Marquee items={ABOUT.featuredIn} glow />
@@ -112,7 +112,7 @@ export default function AboutPage() {
               <Reveal key={s.title} delay={i * 0.08}>
                 <div className={`relative mb-12 flex gap-6 md:w-1/2 md:gap-0 ${even ? 'md:flex-row-reverse md:pr-16 md:text-right' : 'md:ml-auto md:pl-16'}`}>
                   <span
-                    className={`relative z-10 mt-1 flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full border border-[rgba(162,128,255,0.4)] bg-[#0a0a0a] font-mono text-[10px] text-[#c5b0ff] shadow-[0_0_18px_rgba(126,111,240,0.35)] md:absolute md:top-0 ${
+                    className={`relative z-10 mt-1 flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full border border-[rgba(162,128,255,0.4)] bg-[#0a0a0a] font-mono text-[length:max(var(--fs-floor),10px)] text-[#c5b0ff] shadow-[0_0_18px_rgba(126,111,240,0.35)] md:absolute md:top-0 ${
                       even ? 'md:right-0 md:translate-x-1/2' : 'md:left-0 md:-translate-x-1/2'
                     }`}
                   >

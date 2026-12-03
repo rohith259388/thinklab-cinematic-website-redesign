@@ -62,7 +62,7 @@ export default function GrowCtaCard({
           {/* Micro Kicker */}
           <div className="flex items-center gap-2 mb-3">
             <span className="h-1.5 w-1.5 rounded-full bg-[#7e6ff0] shadow-[0_0_8px_#7e6ff0] animate-pulse" />
-            <span className="font-mono text-[10px] tracking-[0.25em] text-[#c5b0ff] uppercase flex items-center gap-1.5">
+            <span className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.25em] text-[#c5b0ff] uppercase flex items-center gap-1.5">
               GROWTH SESSION <Sparkles size={11} className="text-[#e4c390]" />
             </span>
           </div>
@@ -127,7 +127,7 @@ export default function GrowCtaCard({
         </div>
 
         {/* Bottom subtle detail badge */}
-        <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-[#8f8a9a]">
+        <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between text-[length:max(var(--fs-floor),11px)] font-mono text-[#8f8a9a]">
           <span>Strategy & Scale</span>
           <span className="text-[#c5b0ff]">Direct with Founders</span>
         </div>

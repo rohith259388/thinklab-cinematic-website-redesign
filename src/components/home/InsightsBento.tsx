@@ -97,14 +97,14 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
 
             <div className="relative z-10 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="font-mono text-[11px] tracking-[0.18em] px-3 py-1 rounded-full bg-[#7e6ff0] text-white font-medium">
+                <span className="font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.18em] px-3 py-1 rounded-full bg-[#7e6ff0] text-white font-medium">
                   01 · FEATURED
                 </span>
-                <span className="font-mono text-[11px] px-3 py-1 rounded-full bg-white/12 text-white/90 backdrop-blur-md border border-white/15">
+                <span className="font-mono text-[length:max(var(--fs-floor),11px)] px-3 py-1 rounded-full bg-white/12 text-white/90 backdrop-blur-md border border-white/15">
                   {lead.tag}
                 </span>
               </div>
-              <div className="flex items-center gap-3 font-mono text-[11px] text-white/75">
+              <div className="flex items-center gap-3 font-mono text-[length:max(var(--fs-floor),11px)] text-white/75">
                 {lead.date && <span>{lead.date}</span>}
                 {lead.readTime && (
                   <span className="inline-flex items-center gap-1">
@@ -151,10 +151,10 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                   className="transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                <span className="absolute top-3 left-3 font-mono text-[11px] tracking-[0.14em] px-2.5 py-1 rounded-full bg-[#100e18]/80 text-white backdrop-blur-md border border-white/15">
+                <span className="absolute top-3 left-3 font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.14em] px-2.5 py-1 rounded-full bg-[#100e18]/80 text-white backdrop-blur-md border border-white/15">
                   02
                 </span>
-                <span className="absolute bottom-3 left-3 font-mono text-[10px] tracking-[0.08em] uppercase px-2.5 py-1 rounded-full bg-white/90 text-[#181524] font-medium">
+                <span className="absolute bottom-3 left-3 font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.08em] uppercase px-2.5 py-1 rounded-full bg-white/90 text-[#181524] font-medium">
                   {secondary.tag}
                 </span>
               </div>
@@ -170,7 +170,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
             </div>
 
             <div className="pt-5 mt-5 border-t border-[#27291d]/12 flex items-center justify-between">
-              <div className="flex items-center gap-2.5 font-mono text-[11px] text-[#5e5c6b]">
+              <div className="flex items-center gap-2.5 font-mono text-[length:max(var(--fs-floor),11px)] text-[#5e5c6b]">
                 {secondary.date && <span>{secondary.date}</span>}
                 {secondary.date && secondary.readTime && <span>·</span>}
                 {secondary.readTime && <span>{secondary.readTime}</span>}
@@ -208,16 +208,16 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0d0c14]/70 via-[#0d0c14]/15 to-transparent" />
                   <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                    <span className="font-mono text-[11px] tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-[#0d0c14]/75 text-white backdrop-blur-md border border-white/15">
+                    <span className="font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-[#0d0c14]/75 text-white backdrop-blur-md border border-white/15">
                       {numLabel}
                     </span>
                     {blog.readTime && (
-                      <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-md">
+                      <span className="font-mono text-[length:max(var(--fs-floor),10px)] px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-md">
                         {blog.readTime}
                       </span>
                     )}
                   </div>
-                  <span className="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full bg-[#c5b0ff] text-[#180a40] font-medium">
+                  <span className="absolute bottom-3 left-3 font-mono text-[length:max(var(--fs-floor),10px)] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full bg-[#c5b0ff] text-[#180a40] font-medium">
                     {blog.tag}
                   </span>
                 </div>

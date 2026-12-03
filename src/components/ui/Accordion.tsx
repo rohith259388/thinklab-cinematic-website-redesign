@@ -29,7 +29,7 @@ export default function Accordion({ items }: { items: QA[] }) {
                 aria-controls={`${id}-${i}`}
                 className="group flex w-full items-center gap-5 py-5 text-left md:py-6"
               >
-                <span className="font-mono text-[10.5px] tracking-[0.2em] text-[#545454]">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-mono text-[length:max(var(--fs-floor),10.5px)] tracking-[0.2em] text-[#545454]">{String(i + 1).padStart(2, '0')}</span>
                 <span
                   className={`flex-1 text-[15.5px] font-medium tracking-tight transition-colors duration-500 md:text-lg ${
                     isOpen ? 'text-[#c5b0ff]' : 'text-[#e9e3dc] group-hover:text-[#fcfcf7]'

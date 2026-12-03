@@ -84,20 +84,20 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
 
   return (
     <form onSubmit={submit} className="glass sheen p-6 md:p-9" aria-label="Project enquiry form">
-      <p className="font-mono text-[10px] tracking-[0.34em] text-[#7e6ff0] uppercase">LET’S START SOMETHING</p>
+      <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.34em] text-[#7e6ff0] uppercase">LET’S START SOMETHING</p>
       <h3 className="mt-3 font-display text-2xl tracking-tight text-[#fcfcf7] md:text-[28px]">Tell us what you have in mind.</h3>
 
       <div className="mt-7 grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase">Your name *</span>
+          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">Your name *</span>
           <input required minLength={2} maxLength={160} name="name" className="field" placeholder="Enter your full name" autoComplete="name" />
         </label>
         <label className="block">
-          <span className="mb-2 block font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase">Email *</span>
+          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">Email *</span>
           <input required type="email" name="email" className="field" placeholder="Enter your email address" autoComplete="email" />
         </label>
         <label className="block">
-          <span className="mb-2 block font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase">
+          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">
             Phone number <span className="text-[#a280ff] font-bold">*</span>
           </span>
           <input
@@ -114,11 +114,11 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
           />
         </label>
         <label className="block">
-          <span className="mb-2 block font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase">Company</span>
+          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">Company</span>
           <input name="company" className="field" placeholder="Enter your company or brand name" autoComplete="organization" />
         </label>
         <label className="block sm:col-span-2">
-          <span className="mb-2 block font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase">What can we help with?</span>
+          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">What can we help with?</span>
           <select name="service" className="field" defaultValue={preselect} key={preselect}>
             <option value="">Not sure yet — guide me</option>
             {SERVICES.map((s) => (
@@ -130,7 +130,7 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
         </label>
       </div>
       <label className="mt-4 block">
-        <span className="mb-2 block font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase">The idea *</span>
+        <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">The idea *</span>
         <textarea
           required
           name="message"
@@ -162,7 +162,7 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
             </>
           )}
         </button>
-        <p className="font-mono text-[10px] tracking-[0.2em] text-[#545454] uppercase">Response within one business day</p>
+        <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.2em] text-[#545454] uppercase">Response within one business day</p>
       </div>
     </form>
   );

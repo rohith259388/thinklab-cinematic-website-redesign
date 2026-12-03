@@ -117,7 +117,7 @@ export default function VerticalTestimonials() {
                   <div className="font-semibold text-[#1a1b18] text-[15px] tracking-wide">
                     <CmsText field={`home.review.${originalIndex}.name`}>{t.name}</CmsText>
                   </div>
-                  <div className="text-[11px] font-mono font-medium tracking-wider text-[#686b61] uppercase mt-1">
+                  <div className="text-[length:max(var(--fs-floor),11px)] font-mono font-medium tracking-wider text-[#686b61] uppercase mt-1">
                     <CmsText field={`home.review.${originalIndex}.role`}>{t.role}</CmsText>{' '}
                     <span className="text-[#686b61]/40">•</span>{' '}
                     <CmsText field={`home.review.${originalIndex}.company`}>{t.company}</CmsText>

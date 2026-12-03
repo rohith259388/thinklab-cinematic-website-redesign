@@ -49,7 +49,7 @@ export default function ContactPage() {
           <div className="flex flex-col gap-6">
             <Reveal delay={0.1}>
               <div className="glass sheen p-7 md:p-8">
-                <p className="font-mono text-[10px] tracking-[0.3em] text-[#7e6ff0] uppercase">
+                <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.3em] text-[#7e6ff0] uppercase">
                   <CmsText field="contact.direct.label">Direct lines</CmsText>
                 </p>
                 <a className="mt-5 block break-all text-sm text-[#c5b0ff]" href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
@@ -64,7 +64,7 @@ export default function ContactPage() {
                           <span className="block text-[15px] text-[#fcfcf7] transition-colors group-hover:text-[#c5b0ff]">
                             <CmsText field={`contact.phone.${i}.label`}>{p.label}</CmsText>
                           </span>
-                          <span className="block font-mono text-[9.5px] tracking-[0.24em] text-[#545454] uppercase">{p.region}</span>
+                          <span className="block font-mono text-[length:max(var(--fs-floor),9.5px)] tracking-[0.24em] text-[#545454] uppercase">{p.region}</span>
                         </span>
                       </a>
                     </li>
@@ -75,7 +75,7 @@ export default function ContactPage() {
 
             <Reveal delay={0.18}>
               <div className="glass sheen p-7 md:p-8">
-                <p className="font-mono text-[10px] tracking-[0.3em] text-[#7e6ff0] uppercase">
+                <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.3em] text-[#7e6ff0] uppercase">
                   <CmsText field="contact.coordinates.label">Coordinates</CmsText>
                 </p>
                 <p className="mt-5 text-sm leading-7 text-[#aaa6b2]">
@@ -103,7 +103,7 @@ export default function ContactPage() {
       <section className="relative overflow-hidden px-5 pb-28 pt-10 text-center md:pb-40">
         <EnergyLine className="absolute left-1/2 top-0 w-[min(720px,80vw)] -translate-x-1/2" />
         <Reveal>
-          <p className="font-mono text-[10.5px] tracking-[0.44em] text-[#e4c390] uppercase">
+          <p className="font-mono text-[length:max(var(--fs-floor),10.5px)] tracking-[0.44em] text-[#e4c390] uppercase">
             <CmsText field="contact.final.kicker">YOUR NEXT CHAPTER STARTS HERE</CmsText>
           </p>
         </Reveal>

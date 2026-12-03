@@ -124,11 +124,11 @@ function StackedProjectCard({
             >
               {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-[#73766d]">
+            <span className="text-[length:max(var(--fs-floor),11px)] sm:text-xs font-mono uppercase tracking-[0.2em] text-[#73766d]">
               {project.category || 'Selected Work'}
             </span>
           </div>
-          <span className="hidden sm:inline-block text-[10px] font-mono tracking-[0.25em] text-[#8e9086] uppercase">
+          <span className="hidden sm:inline-block text-[length:max(var(--fs-floor),10px)] font-mono tracking-[0.25em] text-[#8e9086] uppercase">
             THINKLAB® COLLABORATION
           </span>
         </div>
@@ -158,7 +158,7 @@ function StackedProjectCard({
                 {tagsList.map((tag, t) => (
                   <span
                     key={t}
-                    className="text-[10px] sm:text-[11px] font-mono tracking-wider uppercase px-3.5 py-1.5 rounded-full bg-[#f4f5ee] border border-[#20211f]/15 text-[#20211f]"
+                    className="text-[length:max(var(--fs-floor),10px)] sm:text-[length:max(var(--fs-floor),11px)] font-mono tracking-wider uppercase px-3.5 py-1.5 rounded-full bg-[#f4f5ee] border border-[#20211f]/15 text-[#20211f]"
                   >
                     {tag}
                   </span>
@@ -220,7 +220,7 @@ function StackedProjectCard({
             </span>
           </Link>
 
-          <span className="text-[11px] font-mono tracking-widest text-[#8e9086]">
+          <span className="text-[length:max(var(--fs-floor),11px)] font-mono tracking-widest text-[#8e9086]">
             [ 0{index + 1} ]
           </span>
         </div>

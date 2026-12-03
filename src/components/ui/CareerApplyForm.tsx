@@ -5,7 +5,7 @@ import { ArrowUpRight, Loader2 } from 'lucide-react';
 
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
-const label = 'mb-2 block font-mono text-[10px] tracking-[0.24em] text-[#9a97a8] uppercase';
+const label = 'mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase';
 
 /** Job application form shown on each careers detail page. Posts to /api/careers. */
 export default function CareerApplyForm({ role, roleSlug }: { role: string; roleSlug: string }) {
@@ -58,7 +58,7 @@ export default function CareerApplyForm({ role, roleSlug }: { role: string; role
 
   return (
     <form id="apply" onSubmit={submit} className="glass sheen mt-12 scroll-mt-28 p-6 md:p-9" aria-label="Job application form">
-      <p className="font-mono text-[10px] tracking-[0.34em] text-[#7e6ff0] uppercase">APPLY FOR THIS ROLE</p>
+      <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.34em] text-[#7e6ff0] uppercase">APPLY FOR THIS ROLE</p>
       <h3 className="mt-3 font-display text-2xl tracking-tight text-[#fcfcf7] md:text-[28px]">{role}</h3>
 
       {/* Honeypot for bots — hidden from people and screen readers. */}

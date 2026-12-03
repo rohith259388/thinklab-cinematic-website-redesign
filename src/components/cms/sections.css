@@ -6,7 +6,7 @@
 .cms-s { position: relative; z-index: 1; background: #0a0910; color: #f1f0eb; padding-left: 4.5vw; padding-right: 4.5vw; background-size: cover; background-position: center; }
 .cms-s-hero { background: linear-gradient(180deg, rgba(9, 8, 14, 0.35), rgba(10, 9, 16, 0.92)); min-height: 62vh; display: flex; align-items: center; }
 .cms-s.is-hidden { opacity: .4; }
-.cms-s-hidden-badge { position: absolute; top: 10px; right: 12px; z-index: 2; padding: 3px 9px; border-radius: 99px; background: #8c64ff; color: #fff; font: 600 11px/18px Arial, sans-serif; }
+.cms-s-hidden-badge { position: absolute; top: 10px; right: 12px; z-index: 2; padding: 3px 9px; border-radius: 99px; background: #8c64ff; color: #fff; font: 600 max(var(--fs-floor), 11px)/18px Arial, sans-serif; }
 .cms-s-wrap { width: 100%; max-width: 1400px; margin: 0 auto; }
 .cms-s[style*="text-align: center"] .cms-s-wrap > *,
 .cms-s[style*="text-align: center"] .cms-s-lead,
@@ -32,7 +32,7 @@ a.cms-s-card:hover { border-color: #c5b0ff66; background: #c5b0ff0d; transform: 
 .cms-s-card h3 { font-size: 22px; letter-spacing: -.03em; font-weight: 500; line-height: 1.2; }
 .cms-s-card p { color: #b4b0c0; font-size: 14.5px; line-height: 1.7; }
 .cms-s-card-img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; margin-bottom: 6px; }
-.cms-s-index { font-family: var(--font-plex), monospace; font-size: 10px; letter-spacing: .18em; color: #8f86b0; }
+.cms-s-index { font-family: var(--font-plex), monospace; font-size: max(var(--fs-floor), 10px); letter-spacing: .18em; color: #8f86b0; }
 .cms-s-card-arrow { position: absolute; top: 26px; right: 24px; color: #c5b0ff; }
 .cms-s-stats > div { padding: 26px 0; border-top: 1px solid #ffffff1f; }
 .cms-s-stats strong { display: block; font-size: clamp(40px, calc(5 * var(--vw)), 76px); font-weight: 400; letter-spacing: -.06em; line-height: 1; color: #f1f0eb; }
@@ -43,7 +43,7 @@ a.cms-s-card:hover { border-color: #c5b0ff66; background: #c5b0ff0d; transform: 
 .cms-s-faq-tabs { display: flex; flex-direction: column; gap: 8px; margin-top: 34px; }
 .cms-s-faq-tabs button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 15px 18px; border: 1px solid #ffffff17; border-radius: 14px; background: transparent; color: #c8c4d4; font-size: 15.5px; text-align: left; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
 .cms-s-faq-tabs button:hover { border-color: #c5b0ff55; color: #f1f0eb; }
-.cms-s-faq-tabs button small { flex: none; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: #ffffff12; font-family: var(--font-plex), monospace; font-size: 11px; text-align: center; }
+.cms-s-faq-tabs button small { flex: none; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: #ffffff12; font-family: var(--font-plex), monospace; font-size: max(var(--fs-floor), 11px); text-align: center; }
 .cms-s-faq-tabs button.active { background: #c5b0ff; border-color: #c5b0ff; color: #1c132b; font-weight: 500; }
 .cms-s-faq-tabs button.active small { background: #1c132b22; color: #1c132b; }
 /* All questions sit together in one card, separated by thin dividers. */

@@ -47,7 +47,7 @@ export default function NotFoundView({ standalone = false }: { standalone?: bool
           </span>
         </div>
 
-        <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#c5b0ff] mb-4">
+        <p className="font-mono text-[length:max(var(--fs-floor),11px)] uppercase tracking-[0.28em] text-[#c5b0ff] mb-4">
           404 · Page Not Found
         </p>
 

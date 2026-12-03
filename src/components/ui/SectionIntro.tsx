@@ -27,7 +27,7 @@ export default function SectionIntro({
       <Reveal y={18}>
         <span className="chapter-chip inline-flex items-center gap-2.5 rounded-full px-4 py-2">
           <span className="h-1.5 w-1.5 rounded-full bg-[#a280ff] shadow-[0_0_12px_rgba(162,128,255,0.9)]" />
-          <span className="font-mono text-[10.5px] tracking-[0.34em] text-[#c5b0ff] uppercase"><CmsText field={field+'.kicker'}>{kicker}</CmsText></span>
+          <span className="font-mono text-[length:max(var(--fs-floor),10.5px)] tracking-[0.34em] text-[#c5b0ff] uppercase"><CmsText field={field+'.kicker'}>{kicker}</CmsText></span>
         </span>
       </Reveal>
       <h2
