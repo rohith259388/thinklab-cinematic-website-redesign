@@ -5229,3 +5229,45 @@ html.js .intro-overlay {
     min-height: 24px;
   }
 }
+
+/* Related service + reading links at the end of articles, projects and service pages. */
+.related-links {
+  margin-top: 55px;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding-top: 28px;
+  display: grid;
+  gap: 18px;
+}
+
+.related-links .micro-label {
+  display: block;
+  margin: 0 0 10px;
+  opacity: 0.7;
+}
+
+.related-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  text-decoration: underline;
+  text-decoration-color: #c5b0ff;
+  text-underline-offset: 4px;
+}
+
+.related-service a {
+  font-size: 20px;
+}
+
+.related-links ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.related-links li a {
+  font-size: 16px;
+  line-height: 1.4;
+}

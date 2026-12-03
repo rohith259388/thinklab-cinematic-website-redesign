@@ -18,8 +18,9 @@ import { dims } from '@/lib/dims';
 import ArticleFaqSection from './ArticleFaqSection';
 import type { ArticleFaqData } from '@/lib/cms/schema';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
+import type { RelatedLinks } from '@/lib/related';
 
-export default function DetailPage({ entry: originalEntry, page, back, label }: { entry: LiveEntry; page: PageKey; back: string; label: string }) {
+export default function DetailPage({ entry: originalEntry, page, back, label, related }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks }) {
   const canvas=useCanvasContent();
   const entry=canvas.previewId && canvas.page ? {...originalEntry,...canvas.page} : originalEntry;
   const isJob = back === '/careers';
@@ -125,6 +126,26 @@ export default function DetailPage({ entry: originalEntry, page, back, label }: 
         </p>
       )}
       {isJob && <CareerApplyForm role={entry.title} roleSlug={entry.slug} />}
+      {related && (related.service || related.posts.length > 0) && (
+        <nav className="related-links" aria-label="Related pages">
+          {related.service && (
+            <p className="related-service">
+              <span className="micro-label">Related service</span>
+              <Link href={related.service.href}>{related.service.title}<ArrowUpRight size={16} /></Link>
+            </p>
+          )}
+          {related.posts.length > 0 && (
+            <>
+              <h2 className="micro-label">Related reading</h2>
+              <ul>
+                {related.posts.map((p) => (
+                  <li key={p.href}><Link href={p.href}>{p.title}<ArrowUpRight size={15} /></Link></li>
+                ))}
+              </ul>
+            </>
+          )}
+        </nav>
+      )}
       <div className="detail-end">{!isJob && <><Link href={destination} className="btn-drop px-7 py-4">{cta}<ArrowUpRight size={18} /></Link><p className="mt-6 text-xs text-[#aaa6b2]">Have a different challenge in mind? We’d love to hear it.</p></>}<GalleryBackLink href={back} className="text-link mt-7"><ArrowLeft size={15} /> Back to {label.toLowerCase()}</GalleryBackLink></div>
     </article></div></div></>;
 }

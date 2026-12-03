@@ -31,6 +31,9 @@ const projectTags: Record<string, string> = {
   impactgrad: 'Website development · Digital strategy',
   clarins: 'Brand strategy · Customer engagement',
 };
+/** The hand-written description of the work done on a project, if there is one. */
+export const projectWork = (slug: string): string | undefined => projectTags[slug];
+
 export const projectCards = projects.map(p => ({
   slug: p.slug, title: p.title.replace(/ [—–] .*/, '').replace(/\s*\(.*\)/, ''), image: p.image, imageSize: p.imageSize,
   href: p.archive ? p.source : `/projects/${p.slug}`,

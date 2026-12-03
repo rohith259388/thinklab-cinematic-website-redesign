@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/cms/public";
 import { withSafeHtml } from '@/lib/cms/safe-html';
+import { relatedLinks } from '@/lib/related';
 import DetailPage from "@/components/content/DetailPage";
 import { stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
@@ -60,6 +61,7 @@ export default async function Page({ params }: Props) {
       />
       <DetailPage
         entry={withSafeHtml(entry)}
+        related={await relatedLinks('projects', entry)}
         page="projects"
         back="/projects"
         label="Projects"

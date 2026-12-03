@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { serviceDetails } from '@/lib/live';
 import { resolveRedirect } from '@/lib/cms/public';
+import { relatedLinks } from '@/lib/related';
 import DetailPage from '@/components/content/DetailPage';
 import { BRAND } from '@/lib/content';
 import { normalizeTitle } from '@/lib/seo';
@@ -60,7 +61,7 @@ export default async function Page({ params }: Props) {
           ]),
         }}
       />
-      <DetailPage entry={entry} page="services" back="/services" label="Services" />
+      <DetailPage entry={entry} page="services" back="/services" label="Services" related={await relatedLinks('services', entry)} />
     </CmsPage>
   );
 }
