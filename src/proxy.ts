@@ -16,6 +16,7 @@ const KNOWN_NON_ROUTES = new Set(['/sitemap_index.xml', '/llms.txt']);
 // check below 404s robots.txt, sitemap.xml, opengraph-image and twitter-image too.
 const STATIC_TOP_LEVEL_ROUTES = new Set([
   'about', 'admin', 'blog', 'careers', 'contact', 'hammer-time', 'projects', 'reviews', 'services',
+  'digital-marketing-agency', 'social-media-marketing', 'content-marketing', 'social-media-agency', 'reels-shorts', 'video-editing',
   'robots.txt', 'sitemap.xml', 'opengraph-image', 'twitter-image',
 ]);
 

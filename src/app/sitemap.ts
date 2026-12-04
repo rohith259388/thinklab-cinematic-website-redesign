@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { projects,articles,careers,serviceDetails } from '@/lib/live';
+import { LANDING_PAGES } from '@/lib/landing-pages';
 import { publicDocuments } from '@/lib/cms/public';
 import { documentPath } from '@/lib/cms/schema';
 export const dynamic='force-dynamic';
@@ -7,6 +8,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const origin='https://www.thinklabdigitalsolutions.com';
  // Static fallback has no reliable "last modified" source, so lastmod stays unset for it.
  let routes:{path:string;lastmod?:string}[]=[{path:'/'},{path:'/about'},{path:'/services'},{path:'/projects'},{path:'/reviews'},{path:'/blog'},{path:'/careers'},{path:'/contact'},
+  ...LANDING_PAGES.map(p=>({path:p.href})),
   ...projects.filter(p=>!p.archive).map(p=>({path:`/projects/${p.slug}`})),
   ...articles.map(p=>({path:`/blog/${p.slug}`})),
   ...careers.map(p=>({path:`/careers/${p.slug}`})),
