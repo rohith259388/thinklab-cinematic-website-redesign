@@ -636,14 +636,20 @@ export default function Studio({
     return () => window.removeEventListener("beforeunload", leave);
   }, [status]);
   // Keyboard shortcuts are scoped to the studio; native text undo remains available in inputs.
+  const shortcutsRef = useRef({ save: () => {}, undo: () => {}, redo: () => {}, busy: false });
+  useEffect(() => {
+    shortcutsRef.current = {
+      save: () => void run(async () => { await save(); }),
+      undo,
+      redo,
+      busy,
+    };
+  });
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "s") {
         e.preventDefault();
-        if (!busy)
-          void run(async () => {
-            await save();
-          });
+        if (!shortcutsRef.current.busy) shortcutsRef.current.save();
       }
       if (
         (e.metaKey || e.ctrlKey) &&
@@ -652,23 +658,35 @@ export default function Studio({
         !(e.target instanceof HTMLTextAreaElement)
       ) {
         e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
+        if (e.shiftKey) shortcutsRef.current.redo();
+        else shortcutsRef.current.undo();
       }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  });
+  }, []);
+  const docId = doc?.id ?? "";
   useEffect(() => {
+    if (!mounted || loading) return;
     const el = canvasArea.current;
     if (!el) return;
-    const observer = new ResizeObserver(() =>
-      setCanvasWidth(Math.max(200, el.clientWidth - 48)),
-    );
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const next = Math.max(200, Math.floor(el.clientWidth - 48));
+      setCanvasWidth((prev) => (Math.abs(next - prev) > 2 ? next : prev));
+    };
+    measure();
+    const observer = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    });
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [doc, tab]);
-  const zoom = Math.min(1, canvasWidth / size);
+    return () => {
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [mounted, loading, docId, tab]);
+  const zoom = Math.round(Math.min(1, canvasWidth / size) * 1000) / 1000;
   // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const availableFields = useMemo(() => {
     if (!doc) return [];
@@ -1582,11 +1600,10 @@ export default function Studio({
             </div>
             <div ref={canvasArea} className="cms-canvas-scroll">
               <div
+                className="cms-canvas-frame-wrap"
                 style={{
-                  width: size * zoom,
-                  height: 900 * zoom,
-                  flexShrink: 0,
-                  margin: "0 auto",
+                  width: Math.round(size * zoom),
+                  height: Math.round(900 * zoom),
                 }}
               >
                 <iframe
@@ -1909,6 +1926,7 @@ export default function Studio({
                     {slugBox()}
                     {field("summary", "Blog Intro / Overview (shown under blog title & on insight cards)", true)}
                     <InsightRichEditor
+                      key={doc.id}
                       initialHtml={draft.html || ""}
                       onChange={(newHtml) => change({ ...draft, html: newHtml })}
                       assets={assets}

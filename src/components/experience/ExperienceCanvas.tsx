@@ -183,6 +183,10 @@ function AdaptiveDpr() {
 }
 
 export default function ExperienceCanvas() {
+  const isCmsPreview =
+    typeof window !== 'undefined' &&
+    window.self !== window.top &&
+    window.location.search.includes('__cms_preview=');
   const quality = useMemo<Quality>(() => detectQuality(), []);
   // Freeze the organism (and its bloom pass) during transitions so the main thread and GPU
   // are free for the panel morph — matters most on low-power Windows/Android devices.
@@ -194,23 +198,26 @@ export default function ExperienceCanvas() {
     motion.reduced = quality === 'low';
   }, [quality]);
 
+  const effectiveMultisampling = isCmsPreview ? 0 : quality === 'high' ? 2 : 0;
+
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
         frameloop={paused ? 'never' : 'always'}
         // Capped lower than before (1.8 / 1.5): this full-screen canvas redraws every frame
         // behind the page, and pixel count is what decides whether scrolling stays smooth.
-        dpr={quality === 'high' ? [1, 1.5] : quality === 'mid' ? [1, 1.25] : 1}
+        // Inside the scaled CMS preview iframe, lock DPR to 1 to avoid WebGL resize flashes.
+        dpr={isCmsPreview ? 1 : quality === 'high' ? [1, 1.5] : quality === 'mid' ? [1, 1.25] : 1}
         camera={{ fov: 40, near: 0.1, far: 60, position: [0, 0.05, 6.4] }}
         // With the EffectComposer active the scene renders into the composer's own target,
         // so canvas-level antialiasing would be wasted work; only 'low' (no composer) uses it.
         gl={{ antialias: quality === 'low', alpha: false, stencil: false, powerPreference: 'high-performance' }}
         style={{ pointerEvents: 'none' }}
       >
-        <AdaptiveDpr />
+        {!isCmsPreview && <AdaptiveDpr />}
         <Rig fx={quality !== 'low'} />
         {quality !== 'low' && (
-          <EffectComposer multisampling={quality === 'high' ? 2 : 0}>
+          <EffectComposer multisampling={effectiveMultisampling}>
             <Bloom mipmapBlur intensity={0.52} luminanceThreshold={0.55} luminanceSmoothing={0.28} radius={0.5} />
             <Vignette offset={0.24} darkness={0.72} />
           </EffectComposer>

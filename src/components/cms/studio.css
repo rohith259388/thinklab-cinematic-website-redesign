@@ -20,6 +20,10 @@
   grid-template-columns: 220px minmax(300px, 1fr) clamp(380px, 35vw, 620px);
   grid-template-rows: 60px 1fr;
 }
+body:has(.cms-app)::after {
+  animation: none !important;
+  display: none !important;
+}
 .cms-app *,
 .cms-login *, .cms-auth * {
   box-sizing: border-box;
@@ -192,17 +196,24 @@
 .cms-canvas-scroll {
   flex: 1;
   overflow: auto;
-  padding: 35px;
+  scrollbar-gutter: stable;
+  padding: 24px;
   display: flex;
   align-items: flex-start;
 }
-.cms-canvas-scroll iframe {
+.cms-canvas-frame-wrap {
   flex-shrink: 0;
+  margin: 0 auto;
+  overflow: hidden;
   background: #050505;
   border: 1px solid #49444f;
   box-shadow: 0 25px 60px #0005;
-  border-radius: 5px;
-  margin: 0 auto;
+  border-radius: 6px;
+}
+.cms-canvas-scroll iframe {
+  display: block;
+  border: 0;
+  background: #050505;
 }
 .cms-canvas-note {
   text-align: center;

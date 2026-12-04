@@ -147,6 +147,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
+              if (location.pathname.indexOf('/admin') === 0 || location.search.indexOf('__cms_preview=') !== -1) return;
               if (sessionStorage.getItem('thinklab-intro-seen')) return;
               if (window.matchMedia('(max-width: 768px)').matches) return;
               if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
