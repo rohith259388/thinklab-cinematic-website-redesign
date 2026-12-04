@@ -18,7 +18,10 @@ export const SECURITY_HEADERS: [string, string][] = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: https: http:",
+      // blob: — GLTFLoader decodes embedded textures through blob URLs (services road).
+      "img-src 'self' data: blob: https: http:",
+      // DRACOLoader decodes the character mesh in a blob-URL worker.
+      "worker-src 'self' blob:",
       "font-src 'self' data:",
       "connect-src 'self' https:",
       "frame-src 'self' https://accounts.google.com",

@@ -6,7 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { WHY_CHOOSE, CTA } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
 import PageHero from '@/components/ui/PageHero';
-import ServiceExplorer from '@/components/ui/ServiceExplorer';
+import ServiceRoad from '@/components/services-road/ServiceRoad';
 import SectionIntro from '@/components/ui/SectionIntro';
 import Magnetic from '@/components/ui/Magnetic';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
@@ -31,12 +31,12 @@ export default function ServicesPage() {
           kicker="Services"
           title="Built around"
           accent="your ambition."
-          body="Seven connected disciplines. Pick one to see how it works."
+          body="Seven connected disciplines, one team. Here's how each one works."
         />
 
-        <Reveal>
-          <ServiceExplorer />
-        </Reveal>
+        {/* Pinned walk on every device; falls back to the ServiceExplorer itself
+            for reduced motion or no WebGL. Not wrapped in <Reveal>: the stage is sticky. */}
+        <ServiceRoad />
 
         {/* ——— WHY CHOOSE US ——— */}
         <section className="border-t border-[rgba(197,176,255,0.08)] py-24 md:py-28">
