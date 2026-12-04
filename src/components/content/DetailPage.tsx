@@ -13,6 +13,7 @@ import type { PageKey } from '@/lib/motion';
 import { Reveal } from '@/components/ui/Reveal';
 import CareerApplyForm from '@/components/ui/CareerApplyForm';
 import GrowCtaCard from '@/components/ui/GrowCtaCard';
+import DetailVisualCharts from './DetailVisualCharts';
 import ProjectHero from './ProjectHero';
 import { dims } from '@/lib/dims';
 import ArticleFaqSection from './ArticleFaqSection';
@@ -24,6 +25,8 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
   const canvas=useCanvasContent();
   const entry=canvas.previewId && canvas.page ? {...originalEntry,...canvas.page} : originalEntry;
   const isJob = back === '/careers';
+  const unifiedLayout = page === 'services' || page === 'blog' || isJob;
+  const chartKind = isJob ? 'careers' : page === 'services' ? 'services' : 'blog';
   const destination = isJob ? '#apply' : '/contact';
   const cta = isJob ? 'Apply for this role' : 'Let’s talk about your project';
   const { metrics, blocks } = useMemo(() => {
@@ -69,7 +72,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
       const items = root.querySelectorAll<HTMLElement>(
         projectHero
           ? '.detail-aside, .project-metrics > div, .rich-copy > *, .detail-end > *'
-          : '.rx-cards > *, .rx-stats > *, .rx-steps > li, .rx-quotes > *, .rx-checklist, .rx-facts, .rx-note, .rx-callout, .rx-heading--num',
+          : '.rx-cards > *, .rx-prose-card, .rx-visual-card, .rx-stats > *, .rx-steps > li, .rx-quotes > *, .rx-checklist, .rx-facts, .rx-note, .rx-callout, .rx-heading--num',
       );
       gsap.set(items, { y: 56, autoAlpha: 0 });
       ScrollTrigger.batch(items, {
@@ -80,13 +83,20 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
     }, root);
     return () => ctx.revert();
   }, [projectHero, editing, entry.slug, doc]);
-  return <><StageSetter page={page} />{projectHero && <ProjectHero slug={entry.slug} title={entry.title} summary={entry.summary} category={entry.category} date={entry.date} image={entry.image} imageSize={entry.imageSize} alt={altText} back={back} label={label} />}<div ref={body} className={projectHero ? 'project-detail-body' : 'ink-surface'} {...(projectHero ? { 'data-light-surface': '' } : {})}>{!projectHero && <header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{page === 'blog' ? (
+  return <><StageSetter page={page} />{projectHero && <ProjectHero slug={entry.slug} title={entry.title} summary={entry.summary} category={entry.category} date={entry.date} image={entry.image} imageSize={entry.imageSize} alt={altText} back={back} label={label} />}<div ref={body} className={projectHero ? 'project-detail-body' : 'ink-surface'} {...(projectHero ? { 'data-light-surface': '' } : {})}>{!projectHero && <header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{unifiedLayout ? (
     <div className="detail-header-grid mt-6">
       <div className="detail-header-main">
         <Reveal>
           <h1 data-cms-entry="title">{entry.title}</h1>
           <p className="micro-label">{entry.category}{entry.date && ` / ${entry.date}`}</p>
           <p data-cms-entry="summary" className="detail-deck mt-7">{entry.summary}</p>
+          {isJob && (
+            <div className="mt-7">
+              <a href="#apply" className="btn-drop px-6 py-3 text-[13px] font-medium tracking-wide uppercase inline-flex items-center gap-2">
+                {cta} <ArrowUpRight size={15} />
+              </a>
+            </div>
+          )}
         </Reveal>
       </div>
       <div className="detail-header-aside">
@@ -98,7 +108,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
   ) : (
     <Reveal><h1 data-cms-entry="title">{entry.title}</h1><p className="micro-label">{entry.category}{entry.date && ` / ${entry.date}`}</p><p data-cms-entry="summary" className="detail-deck mt-7">{entry.summary}</p></Reveal>
   )}</header>}
-    <div className={`detail-layout${projectHero ? ' detail-layout--after-hero' : ''}`}><aside className="detail-aside">{toc.length > 0 ? <ContentToc toc={toc} /> : <><span className="micro-label">{label}</span><p>Ideas, expertise and a shared ambition.<br />Thinklab Digital Solutions.</p></>}<Link href={destination}>{cta}<ArrowUpRight size={16} /></Link><GalleryBackLink href={back}>Explore more<ArrowUpRight size={16} /></GalleryBackLink></aside><article>
+    <div className={`detail-layout${projectHero ? ' detail-layout--after-hero' : ''}${unifiedLayout ? ' detail-layout--centered' : ''}`}>{!unifiedLayout && <aside className="detail-aside">{toc.length > 0 ? <ContentToc toc={toc} /> : <><span className="micro-label">{label}</span><p>Ideas, expertise and a shared ambition.<br />Thinklab Digital Solutions.</p></>}<Link href={destination}>{cta}<ArrowUpRight size={16} /></Link><GalleryBackLink href={back}>Explore more<ArrowUpRight size={16} /></GalleryBackLink></aside>}<article>
       {entry.image && !projectHero && (
         <div data-cms-entry="image" className="detail-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -114,16 +124,19 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
       )}
       {metrics.length > 0 && <div className="project-metrics">{metrics.map(m => <div key={m.label}><strong>{m.value}</strong><span>{m.label}</span></div>)}</div>}
       {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData }} />}
-      {toc.length > 0 && <ContentToc toc={toc} mobile />}
-      <RichContent doc={doc} editable={editing} html={html} />
+      {!unifiedLayout && toc.length > 0 && <ContentToc toc={toc} mobile />}
+      {unifiedLayout && <DetailVisualCharts doc={doc} kind={chartKind} title={entry.title} category={entry.category} />}
+      <RichContent doc={doc} editable={editing} html={html} cardProse={unifiedLayout} />
       {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}
       {page === 'blog' && /vijayawada/i.test(`${entry.slug} ${entry.title} ${entry.category}`) && (
-        <p className="mt-6 text-sm text-[#aaa6b2]">
-          Looking for digital marketing in Vijayawada? See our{' '}
-          <Link href="/services/digital-marketing" className="underline underline-offset-4">
-            Digital Marketing services
-          </Link>.
-        </p>
+        <div className={unifiedLayout ? 'rx-prose-card mt-6' : 'mt-6'}>
+          <p className="m-0 text-sm text-[#c6c2d2]">
+            Looking for digital marketing in Vijayawada? See our{' '}
+            <Link href="/services/digital-marketing" className="text-[#c5b0ff] underline underline-offset-4">
+              Digital Marketing services
+            </Link>.
+          </p>
+        </div>
       )}
       {isJob && <CareerApplyForm role={entry.title} roleSlug={entry.slug} />}
       {related && (related.service || related.posts.length > 0) && (

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { LANDING_IMG } from "@/lib/landing-pages";
-import { Btn, Eyebrow, FAQ, NextService, PlaceholderTag, Reveal, TESTIMONIAL, type QA } from "./ui";
+import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+
+const testimonial = landingTestimonial(4);
 
 function Timecode() {
   const [f, setF] = useState(0);
@@ -242,11 +244,11 @@ export default function ReelsLanding() {
           <Reveal>
             <Eyebrow className="justify-center text-lp-lav">06 — Client Feedback</Eyebrow>
             <h2 className="mt-6 text-4xl font-black tracking-[-0.04em] md:text-6xl">Every second should make an impression.</h2>
-            <blockquote className="mt-14 text-2xl font-medium leading-[1.35] text-lp-cream/85 md:text-4xl">“{TESTIMONIAL.quote}”</blockquote>
+            <blockquote className="mt-14 text-2xl font-medium leading-[1.35] text-lp-cream/85 md:text-4xl">“{testimonial.quote}”</blockquote>
             <div className="mt-12 flex flex-col items-center gap-2">
-              <p className="font-bold">{TESTIMONIAL.name}</p>
-              <p className="text-sm text-lp-cream/50">{TESTIMONIAL.role}</p>
-              <PlaceholderTag className="mt-3 border border-lp-cream/15 text-lp-cream/40">{TESTIMONIAL.note}</PlaceholderTag>
+              <p className="font-bold">{testimonial.name}</p>
+              <p className="text-sm text-lp-cream/50">{testimonial.role}</p>
+              <PlaceholderTag className="mt-3 border border-lp-cream/15 text-lp-cream/40">{testimonial.note}</PlaceholderTag>
             </div>
           </Reveal>
         </div>

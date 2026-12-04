@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import { LANDING_IMG } from "@/lib/landing-pages";
-import { Btn, Eyebrow, FAQ, NextService, Reveal, TESTIMONIAL, type QA } from "./ui";
+import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, Reveal, type QA } from "./ui";
+
+const testimonial = landingTestimonial(1);
 
 function cn(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -267,13 +269,13 @@ export default function VideoEditingLanding() {
             <h2 className="mt-6 text-4xl font-black tracking-[-0.04em] md:text-6xl">When every detail comes together.</h2>
           </Reveal>
           <Reveal className="border-l border-lp-lav/30 pl-8 lg:col-span-7 lg:col-start-6 md:pl-12" delay={100}>
-            <blockquote className="text-2xl font-medium leading-[1.35] text-lp-cream/85 md:text-4xl">“{TESTIMONIAL.quote}”</blockquote>
+            <blockquote className="text-2xl font-medium leading-[1.35] text-lp-cream/85 md:text-4xl">“{testimonial.quote}”</blockquote>
             <div className="mt-10 flex flex-wrap items-center gap-4 font-mono text-sm">
-              <span className="text-lp-cream">{TESTIMONIAL.name}</span>
+              <span className="text-lp-cream">{testimonial.name}</span>
               <span className="text-lp-cream/30">/</span>
-              <span className="text-lp-cream/50">{TESTIMONIAL.role}</span>
+              <span className="text-lp-cream/50">{testimonial.role}</span>
               <span className="text-lp-cream/30">/</span>
-              <span className="text-lp-lav/70">{TESTIMONIAL.note}</span>
+              <span className="text-lp-lav/70">{testimonial.note}</span>
             </div>
           </Reveal>
         </div>

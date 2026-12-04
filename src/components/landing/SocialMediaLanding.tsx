@@ -1,7 +1,9 @@
 'use client';
 
 import { LANDING_IMG } from "@/lib/landing-pages";
-import { Btn, Eyebrow, FAQ, NextService, PlaceholderTag, Reveal, TESTIMONIAL, type QA } from "./ui";
+import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+
+const testimonial = landingTestimonial(1);
 
 const services = [
   { t: "Social Media Strategy", d: "A clear plan for where you show up, what you say and why it matters to your audience.", img: LANDING_IMG.social.strategy, span: "md:col-span-2 md:row-span-2", big: true },
@@ -226,14 +228,14 @@ export default function SocialMediaLanding() {
             <h2 className="mt-6 text-5xl font-black tracking-[-0.035em] md:text-6xl">In their own words.</h2>
           </Reveal>
           <Reveal className="lg:col-span-7 lg:col-start-6" delay={120}>
-            <p className="text-3xl font-medium leading-[1.25] tracking-tight md:text-[42px]">“{TESTIMONIAL.quote}”</p>
+            <p className="text-3xl font-medium leading-[1.25] tracking-tight md:text-[42px]">“{testimonial.quote}”</p>
             <div className="mt-10 flex items-center gap-4">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-lp-lav text-lg font-black">CN</span>
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-lp-lav text-lg font-black">{testimonial.initials}</span>
               <div>
-                <p className="font-bold">{TESTIMONIAL.name}</p>
-                <p className="text-sm text-lp-ink/55">{TESTIMONIAL.role}</p>
+                <p className="font-bold">{testimonial.name}</p>
+                <p className="text-sm text-lp-ink/55">{testimonial.role}</p>
               </div>
-              <PlaceholderTag className="ml-auto border border-lp-ink/15 text-lp-ink/50">{TESTIMONIAL.note}</PlaceholderTag>
+              <PlaceholderTag className="ml-auto border border-lp-ink/15 text-lp-ink/50">{testimonial.note}</PlaceholderTag>
             </div>
           </Reveal>
         </div>

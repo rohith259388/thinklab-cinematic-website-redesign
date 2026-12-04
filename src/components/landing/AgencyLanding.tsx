@@ -1,7 +1,9 @@
 'use client';
 
 import { LANDING_IMG } from "@/lib/landing-pages";
-import { Arrow, Btn, Eyebrow, FAQ, NextService, PlaceholderTag, Reveal, TESTIMONIAL, type QA } from "./ui";
+import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+
+const testimonial = landingTestimonial(2);
 
 const caps = [
   { n: "01", t: "Brand Discovery", d: "We get to know your business, audience, competitors and voice before we create anything.", img: LANDING_IMG.agency.cap1 },
@@ -183,14 +185,14 @@ export default function AgencyLanding() {
             <span aria-hidden className="absolute -right-6 -top-20 text-[340px] font-black leading-none text-lp-lav/60 md:text-[480px]">”</span>
             <Eyebrow className="relative text-lp-ink/50">06 — Client Testimonial</Eyebrow>
             <h2 className="relative mt-6 max-w-2xl text-4xl font-black tracking-[-0.04em] md:text-6xl">Good partnerships create better outcomes.</h2>
-            <blockquote className="relative mt-14 max-w-4xl text-2xl font-medium leading-[1.35] md:text-4xl">“{TESTIMONIAL.quote}”</blockquote>
+            <blockquote className="relative mt-14 max-w-4xl text-2xl font-medium leading-[1.35] md:text-4xl">“{testimonial.quote}”</blockquote>
             <div className="relative mt-12 flex flex-wrap items-center gap-5">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-lp-ink text-lp-cream">CN</span>
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-lp-ink text-lp-cream">{testimonial.initials}</span>
               <div>
-                <p className="font-bold">{TESTIMONIAL.name}</p>
-                <p className="text-sm text-lp-ink/55">{TESTIMONIAL.role}</p>
+                <p className="font-bold">{testimonial.name}</p>
+                <p className="text-sm text-lp-ink/55">{testimonial.role}</p>
               </div>
-              <PlaceholderTag className="border border-lp-ink/15 text-lp-ink/50">{TESTIMONIAL.note}</PlaceholderTag>
+              <PlaceholderTag className="border border-lp-ink/15 text-lp-ink/50">{testimonial.note}</PlaceholderTag>
             </div>
           </Reveal>
         </div>

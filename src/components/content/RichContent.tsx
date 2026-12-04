@@ -38,18 +38,33 @@ export function structureEntry(blocks: RichBlock[], html?: string, sanitize?: (h
 type TextTag = 'span' | 'p' | 'h2' | 'h3' | 'strong' | 'blockquote';
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 
+/** Split dense prose blocks into comfortable 2-sentence paragraphs while keeping every word intact. */
+function splitReadableParagraphs(text: string): string[] {
+  if (text.length < 240 || /https?:\/\//.test(text)) return [text];
+  const sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean);
+  if (!sentences || sentences.length < 4) return [text];
+  const chunks: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2) {
+    chunks.push(sentences.slice(i, i + 2).join(' '));
+  }
+  return chunks;
+}
+
 /**
  * Renders article content with automatic layout: lists become checklists or cards, "Label: value"
  * lines become a fact table, numbered points become steps, and so on (see lib/cms/structure).
+ * When `cardProse` is enabled, prose paragraphs are also grouped into clean cards.
  */
 export default function RichContent({
   doc,
   editable = false,
   html,
+  cardProse = false,
 }: {
   doc: StructuredDoc<RichBlock>;
   editable?: boolean;
   html?: string;
+  cardProse?: boolean;
 }) {
   const fromHtml = Boolean(html && html.trim());
   /** Click-to-edit path for content that came from a legacy block. */
@@ -183,9 +198,70 @@ export default function RichContent({
     }
   };
 
+  const renderProseGroup = (
+    items: Extract<Section<RichBlock>, { kind: 'p' }>[],
+    key: number,
+  ): ReactNode => {
+    if (items.length === 1) {
+      const s = items[0];
+      const cls = s.lead
+        ? 'rx-prose-card rx-prose-card--lead'
+        : s.emphasis
+          ? 'rx-prose-card rx-prose-card--emphasis'
+          : 'rx-prose-card';
+      const chunks =
+        !editable && s.c.html === undefined ? splitReadableParagraphs(s.c.text) : null;
+      return (
+        <div key={key} className="rx-block">
+          <div className={cls}>
+            {chunks && chunks.length > 1 ? (
+              chunks.map((chunk, idx) => (
+                <p key={idx}>{linkedText(chunk)}</p>
+              ))
+            ) : (
+              t(s.c, 'p')
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div key={key} className="rx-block">
+        <div className="rx-prose-grid">
+          {items.map((s, k) => (
+            <article
+              key={k}
+              className={`rx-prose-card${s.lead ? ' rx-prose-card--lead' : s.emphasis ? ' rx-prose-card--emphasis' : ''}`}
+            >
+              <span className="rx-card-num" aria-hidden="true">
+                {pad(k)}
+              </span>
+              {t(s.c, 'p')}
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const rendered: ReactNode[] = [];
+  for (let n = 0; n < doc.sections.length; n++) {
+    const s = doc.sections[n];
+    if (cardProse && s.kind === 'p') {
+      const group: Extract<Section<RichBlock>, { kind: 'p' }>[] = [s];
+      while (doc.sections[n + 1]?.kind === 'p') {
+        group.push(doc.sections[++n] as Extract<Section<RichBlock>, { kind: 'p' }>);
+      }
+      rendered.push(renderProseGroup(group, n));
+    } else {
+      rendered.push(render(s, n));
+    }
+  }
+
   return (
     <div className="rich-copy rx" {...(fromHtml ? { 'data-cms-entry': 'html' } : {})}>
-      {doc.sections.map(render)}
+      {rendered}
     </div>
   );
 }
@@ -210,12 +286,26 @@ function Checklist({
     <div className="rx-block">
       {intro}
       <ul className={`rx-checklist${two ? ' rx-checklist--2' : ''}${long && !all ? ' is-clipped' : ''}`}>
-        {items.map((c, k) => (
-          <li key={k} hidden={long && !all && k >= LIMIT ? true : undefined}>
-            <span className="rx-check" aria-hidden="true">{ordered ? k + 1 : <Check size={13} strokeWidth={2.6} />}</span>
-            {text(c)}
-          </li>
-        ))}
+        {items.map((c, k) => {
+          const inlineBullets =
+            c.html === undefined && c.text.includes('•')
+              ? c.text.split(/\s*•\s*/).map((p) => p.trim()).filter(Boolean)
+              : null;
+          return (
+            <li key={k} hidden={long && !all && k >= LIMIT ? true : undefined}>
+              <span className="rx-check" aria-hidden="true">{ordered ? k + 1 : <Check size={13} strokeWidth={2.6} />}</span>
+              {inlineBullets && inlineBullets.length >= 2 ? (
+                <span className="rx-inline-chips">
+                  {inlineBullets.map((chip, idx) => (
+                    <span key={idx} className="rx-inline-chip">{chip}</span>
+                  ))}
+                </span>
+              ) : (
+                text(c)
+              )}
+            </li>
+          );
+        })}
       </ul>
       {long && (
         <button type="button" className="rx-more" data-cms-toggle="" aria-expanded={all} onClick={() => setAll(!all)}>

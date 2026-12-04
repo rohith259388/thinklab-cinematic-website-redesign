@@ -1,7 +1,9 @@
 'use client';
 
 import { LANDING_IMG } from "@/lib/landing-pages";
-import { Btn, Eyebrow, FAQ, NextService, PlaceholderTag, Reveal, TESTIMONIAL, type QA } from "./ui";
+import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+
+const testimonial = landingTestimonial(3);
 
 const services = [
   { t: "SEO Blog Writing", d: "Search-informed articles that answer real questions and earn attention over time." },
@@ -224,12 +226,12 @@ export default function ContentMarketingLanding() {
           </Reveal>
           <Reveal delay={120} className="relative mt-16">
             <span aria-hidden className="pointer-events-none absolute -left-2 -top-24 font-lp-serif text-[260px] leading-none text-lp-lav md:-left-16 md:-top-32 md:text-[380px]">“</span>
-            <blockquote className="relative font-lp-serif text-4xl italic leading-[1.15] md:text-6xl">{TESTIMONIAL.quote}</blockquote>
+            <blockquote className="relative font-lp-serif text-4xl italic leading-[1.15] md:text-6xl">{testimonial.quote}</blockquote>
             <div className="mt-12 flex flex-wrap items-center gap-6 border-t border-lp-ink/15 pt-8">
-              <p className="font-bold">{TESTIMONIAL.name}</p>
+              <p className="font-bold">{testimonial.name}</p>
               <span className="h-px w-8 bg-lp-ink/30" />
-              <p className="text-lp-ink/55">{TESTIMONIAL.role}</p>
-              <PlaceholderTag className="ml-auto bg-lp-lilac text-lp-ink/55">{TESTIMONIAL.note}</PlaceholderTag>
+              <p className="text-lp-ink/55">{testimonial.role}</p>
+              <PlaceholderTag className="ml-auto bg-lp-lilac text-lp-ink/55">{testimonial.note}</PlaceholderTag>
             </div>
           </Reveal>
         </div>

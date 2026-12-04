@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { LANDING_IMG, landingPathFor } from "@/lib/landing-pages";
-import { Arrow, Btn, Eyebrow, FAQ, NextService, PlaceholderTag, Reveal, TESTIMONIAL, type QA } from "./ui";
+import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+
+const testimonial = landingTestimonial(0);
 
 const work = [
   { img: LANDING_IMG.digital.w1, t: "Beauty studio campaign", c: "Campaign Production", cls: "md:col-span-7", r: "aspect-[16/10]" },
@@ -246,12 +248,12 @@ export default function DigitalMarketingLanding() {
             <Eyebrow className="justify-center text-lp-ink/50">06 — Testimonial</Eyebrow>
             <h2 className="mt-6 text-4xl font-black tracking-[-0.04em] md:text-6xl">Real relationships. Meaningful progress.</h2>
             <span className="mx-auto mt-14 block h-px w-24 bg-lp-lav" />
-            <blockquote className="mt-14 text-3xl font-medium leading-[1.3] tracking-tight md:text-5xl">“{TESTIMONIAL.quote}”</blockquote>
+            <blockquote className="mt-14 text-3xl font-medium leading-[1.3] tracking-tight md:text-5xl">“{testimonial.quote}”</blockquote>
             <div className="mt-12 flex flex-col items-center gap-2">
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-lp-lilac text-lg font-black">CN</span>
-              <p className="mt-2 font-bold">{TESTIMONIAL.name}</p>
-              <p className="text-sm text-lp-ink/55">{TESTIMONIAL.role}</p>
-              <PlaceholderTag className="mt-2 border border-lp-ink/15 text-lp-ink/45">{TESTIMONIAL.note}</PlaceholderTag>
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-lp-lilac text-lg font-black">{testimonial.initials}</span>
+              <p className="mt-2 font-bold">{testimonial.name}</p>
+              <p className="text-sm text-lp-ink/55">{testimonial.role}</p>
+              <PlaceholderTag className="mt-2 border border-lp-ink/15 text-lp-ink/45">{testimonial.note}</PlaceholderTag>
             </div>
           </Reveal>
         </div>

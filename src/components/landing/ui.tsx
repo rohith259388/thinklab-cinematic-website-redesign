@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import Link from "next/link";
+import { TESTIMONIALS } from "@/lib/content";
 import { LANDING_PAGES, type LandingKey } from "@/lib/landing-pages";
 import "./landing.css";
 
@@ -180,13 +181,27 @@ export function FAQ({
   );
 }
 
-export const TESTIMONIAL = {
-  quote:
-    "This space is reserved for genuine feedback from a ThinkLab client — shared in their own words, with their permission.",
-  name: "Client Name",
-  role: "Role, Company",
-  note: "Testimonial placeholder",
-};
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+export function landingTestimonial(index = 0) {
+  const item = TESTIMONIALS[index % TESTIMONIALS.length];
+  return {
+    quote: item.quote,
+    name: item.name,
+    role: `${item.role}, ${item.company}`,
+    initials: initialsOf(item.name),
+    note: "Verified client review",
+  };
+}
+
+export const TESTIMONIAL = landingTestimonial(0);
 
 export function PlaceholderTag({ className, children = "Sample project · replace with client work" }: { className?: string; children?: ReactNode }) {
   return (
