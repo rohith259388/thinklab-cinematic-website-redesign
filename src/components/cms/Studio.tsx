@@ -715,6 +715,92 @@ export default function Studio({
       />
     );
 
+  /** Previous slug (read-only) + new slug; renaming can save the old URL as a 301. Shown in the SEO panel and on insights. */
+  const slugBox = () =>
+    doc &&
+    doc.kind !== "global" &&
+    !(doc.kind === "page" && builtInPages.includes(doc.slug)) && (
+      <div
+        style={{
+          background: "#141319",
+          border: "1px solid rgba(255,255,255,0.1)",
+          borderRadius: 8,
+          padding: 12,
+          marginBottom: 16,
+          display: "grid",
+          gap: 8,
+        }}
+      >
+        <strong style={{ fontSize: 11, color: "#cdbaff" }}>URL Slug &amp; Redirection</strong>
+        <label className="cms-field" style={{ margin: 0 }}>
+          Previous slug
+          <input value={doc.slug} readOnly aria-readonly="true" style={{ opacity: 0.7 }} />
+        </label>
+        <p className="cms-hint" style={{ margin: 0 }}>
+          Current address: {documentPath(doc)}
+        </p>
+        <label className="cms-field" style={{ margin: 0 }}>
+          New slug
+          <input
+            value={slugDraft}
+            onChange={(e) => setSlugDraft(e.target.value)}
+            placeholder={doc.slug}
+          />
+        </label>
+        <label className="cms-check" style={{ margin: 0 }}>
+          <input
+            type="checkbox"
+            checked={slugAutoRedirect}
+            onChange={(e) => setSlugAutoRedirect(e.target.checked)}
+          />
+          Auto-save old URL as 301 redirect
+        </label>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <button
+            type="button"
+            className="cms-primary"
+            disabled={
+              busy ||
+              (!isUserAdmin && user?.role === "editor") ||
+              !slugDraft.trim() ||
+              slugDraft.trim() === doc.slug
+            }
+            onClick={() =>
+              void run(async () => {
+                const res = await api("rename-slug", {
+                  id: doc.id,
+                  revision: doc.revision,
+                  newSlug: slugDraft.trim(),
+                  createRedirect: slugAutoRedirect,
+                });
+                if (res.doc) {
+                  // Keep unsaved edits in the editor; only adopt the server draft when nothing is pending.
+                  const clean = JSON.stringify(draft) === JSON.stringify(doc.draft);
+                  setDoc(res.doc);
+                  if (clean) setDraft(res.doc.draft);
+                  setDocs((prev) => prev.map((item) => (item.id === res.doc.id ? res.doc : item)));
+                  setFrameVersion((v) => v + 1);
+                }
+                setRedirects(await api("redirects"));
+                setStatus(res.redirectCreated ? "URL updated & 301 redirect saved" : "URL slug updated");
+              })
+            }
+          >
+            Replace slug
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("redirects");
+              void run(async () => setRedirects(await api("redirects")));
+            }}
+          >
+            Open Redirects
+          </button>
+        </div>
+      </div>
+    );
+
   const field = (key: keyof Content, label: string, multiline = false) =>
     draft && (
       <label className="cms-field" data-edit-path={"e:" + String(key)}>
@@ -1820,6 +1906,7 @@ export default function Studio({
                   <>
                     <h2>Title &amp; Blog Intro</h2>
                     {field("title", "Title")}
+                    {slugBox()}
                     {field("summary", "Blog Intro / Overview (shown under blog title & on insight cards)", true)}
                     <InsightRichEditor
                       initialHtml={draft.html || ""}
@@ -1997,87 +2084,7 @@ export default function Studio({
               <>
                 <h2>Google search (SEO)</h2>
                 <p className="cms-hint">Address: {documentPath(doc)}</p>
-                {doc.kind !== "global" &&
-                  !(doc.kind === "page" && builtInPages.includes(doc.slug)) && (
-                    <div
-                      style={{
-                        background: "#141319",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                        borderRadius: 8,
-                        padding: 12,
-                        marginBottom: 16,
-                        display: "grid",
-                        gap: 8,
-                      }}
-                    >
-                      <strong style={{ fontSize: 11, color: "#cdbaff" }}>
-                        URL Slug &amp; Redirection
-                      </strong>
-                      <label className="cms-field" style={{ margin: 0 }}>
-                        URL Slug
-                        <input
-                          value={slugDraft}
-                          onChange={(e) => setSlugDraft(e.target.value)}
-                          placeholder={doc.slug}
-                        />
-                      </label>
-                      <label className="cms-check" style={{ margin: 0 }}>
-                        <input
-                          type="checkbox"
-                          checked={slugAutoRedirect}
-                          onChange={(e) => setSlugAutoRedirect(e.target.checked)}
-                        />
-                        Auto-save old URL as 301 redirect
-                      </label>
-                      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                        <button
-                          type="button"
-                          className="cms-primary"
-                          disabled={
-                            busy ||
-                            (!isUserAdmin && user.role === "editor") ||
-                            !slugDraft.trim() ||
-                            slugDraft.trim() === doc.slug
-                          }
-                          onClick={() =>
-                            void run(async () => {
-                              const res = await api("rename-slug", {
-                                id: doc.id,
-                                revision: doc.revision,
-                                newSlug: slugDraft.trim(),
-                                createRedirect: slugAutoRedirect,
-                              });
-                              if (res.doc) {
-                                setDoc(res.doc);
-                                setDraft(res.doc.draft);
-                                setDocs((prev) =>
-                                  prev.map((item) => (item.id === res.doc.id ? res.doc : item)),
-                                );
-                                setFrameVersion((v) => v + 1);
-                              }
-                              setRedirects(await api("redirects"));
-                              setStatus(
-                                res.redirectCreated
-                                  ? "URL updated & 301 redirect saved"
-                                  : "URL slug updated",
-                              );
-                            })
-                          }
-                        >
-                          Update URL Slug
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTab("redirects");
-                            void run(async () => setRedirects(await api("redirects")));
-                          }}
-                        >
-                          Open Redirects
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                {slugBox()}
                 {seoBox()}
                 {field("canonical", "Canonical URL (optional, advanced)")}
               </>
