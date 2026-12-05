@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import dynamic from 'next/dynamic';
+import { preload } from 'react-dom';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SERVICES, CTA } from '@/lib/content';
@@ -11,10 +12,38 @@ import ServiceExplorer from '@/components/ui/ServiceExplorer';
 import { road } from './store';
 import { STEPS, computeLayout } from './layout';
 
-const RoadScene = dynamic(() => import('./RoadScene'), { ssr: false });
+const loadRoadScene = () => import('./RoadScene');
+const RoadScene = dynamic(loadRoadScene, { ssr: false });
 
 const DESKTOP_MODEL = '/models/thinklab-man.glb';
 const MOBILE_MODEL = '/models/thinklab-man-mobile.glb';
+
+/** Seconds of scroll silence before the walk settles on the nearest service. */
+const SNAP_IDLE_MS = 150;
+
+/**
+ * Thought-bubble outline for the service copy (viewBox 680 × 430): a soft
+ * scalloped ellipse. The two small "thinking" dots are separate elements so
+ * CSS can aim them at the character on each layout.
+ */
+const BUBBLE_PATH = (() => {
+  const cx = 340;
+  const cy = 196;
+  const rx = 300;
+  const ry = 160;
+  const n = 11;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2 + 0.2;
+    return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+  });
+  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % n];
+    const r = Math.hypot(q[0] - p[0], q[1] - p[1]) * (0.6 + 0.06 * Math.sin(i * 2.3));
+    d += ` A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  });
+  return `${d} Z`;
+})();
 
 /**
  * Services as a road trip: the section pins while the visitor scrolls, the
@@ -30,6 +59,7 @@ export default function ServiceRoad() {
   const [near, setNear] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const [modelUrl, setModelUrl] = useState(DESKTOP_MODEL);
 
   const section = useRef<HTMLElement>(null);
@@ -48,8 +78,16 @@ export default function ServiceRoad() {
       setFallback(true);
       return;
     }
-    if (window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) setModelUrl(MOBILE_MODEL);
+    const url = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches ? MOBILE_MODEL : DESKTOP_MODEL;
+    if (url !== DESKTOP_MODEL) setModelUrl(url);
     /* eslint-enable react-hooks/set-state-in-effect */
+    // Start every download the 3D scene needs right away, in parallel, instead of one after
+    // another once the section is near: the character, the Draco decoder and the scene's code.
+    // (as: 'fetch' + anonymous matches how three.js requests them, so the preloads are reused.)
+    preload(url, { as: 'fetch', crossOrigin: 'anonymous' });
+    preload('/draco/draco_wasm_wrapper.js', { as: 'fetch', crossOrigin: 'anonymous' });
+    preload('/draco/draco_decoder.wasm', { as: 'fetch', crossOrigin: 'anonymous' });
+    void loadRoadScene();
   }, []);
 
   // Load the 3D scene about one screen before the section arrives; render only while visible.
@@ -128,11 +166,35 @@ export default function ServiceRoad() {
       if (bar.current) bar.current.style.transform = `scaleX(${p.toFixed(4)})`;
     };
 
+    // Each scroll gesture carries the walk to a service: once scrolling pauses, settle on the
+    // next service in the direction of travel (or back to the nearest after a small nudge).
+    let settled = 0;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    const snap = () => {
+      if (!trigger.isActive) return;
+      const at = trigger.progress * STEPS;
+      const moved = at - settled;
+      let target = moved > 0.1 ? Math.ceil(at - 0.02) : moved < -0.1 ? Math.floor(at + 0.02) : Math.round(at);
+      target = Math.max(0, Math.min(STEPS, target));
+      settled = target;
+      if (Math.abs(target - at) < 0.004) return;
+      const { top, scrollLen } = geometry.current;
+      const y = top + (target / STEPS) * scrollLen;
+      // Unhurried, even pace: about a walking speed per service; longer jumps take a little longer.
+      const duration = Math.min(1.8, 0.6 + Math.abs(target - at) * 0.75);
+      if (window.__lenis) window.__lenis.scrollTo(y, { duration, easing: (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t) });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    };
+
     const trigger = ScrollTrigger.create({
       trigger: el,
       start: 'top top',
       end: 'bottom bottom',
-      onUpdate: (self) => update(self.progress),
+      onUpdate: (self) => {
+        update(self.progress);
+        clearTimeout(idle);
+        idle = setTimeout(snap, SNAP_IDLE_MS);
+      },
       onRefresh: (self) => {
         measure();
         update(self.progress);
@@ -145,8 +207,10 @@ export default function ServiceRoad() {
     });
     measure();
     update(trigger.progress);
+    settled = Math.round(trigger.progress * STEPS);
 
     return () => {
+      clearTimeout(idle);
       trigger.kill();
       delete document.documentElement.dataset.road;
       road.lookTarget = null;
@@ -155,6 +219,7 @@ export default function ServiceRoad() {
   }, [fallback]);
 
   const onReady = useCallback(() => setReady(true), []);
+  const onSceneReady = useCallback(() => setSceneReady(true), []);
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;
@@ -200,7 +265,7 @@ export default function ServiceRoad() {
 
   return (
     <section ref={section} className="service-road" aria-label="Our services" style={{ '--road-steps': STEPS } as CSSProperties}>
-      <div ref={stage} className={`service-road-stage${ready ? ' is-ready' : ''}`} onPointerMove={onPointerMove} onPointerLeave={onPointerLeaveStage}>
+      <div ref={stage} className={`service-road-stage${sceneReady || ready ? ' is-scene' : ''}${ready ? ' is-ready' : ''}`} onPointerMove={onPointerMove} onPointerLeave={onPointerLeaveStage}>
         <div className="service-road-css" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element -- positioned by the 3D framing maths, shown only until the model arrives */}
         <img
@@ -213,7 +278,7 @@ export default function ServiceRoad() {
           height={720}
           decoding="async"
         />
-        {near && <RoadScene active={onScreen} modelUrl={modelUrl} onReady={onReady} />}
+        {near && <RoadScene active={onScreen} modelUrl={modelUrl} onReady={onReady} onSceneReady={onSceneReady} />}
 
         <ol ref={track} className="service-road-track" onFocus={onFocus}>
           <li className="road-item road-intro">
@@ -248,15 +313,15 @@ export default function ServiceRoad() {
                   <defs>
                     <linearGradient id={`cloud-fill-${s.id}`} x1="0.5" y1="0" x2="0.5" y2="1">
                       <stop offset="0%" stopColor="#ffffff" />
-                      <stop offset="82%" stopColor="#ffffff" />
-                      <stop offset="100%" stopColor="#f4f3ff" />
+                      <stop offset="80%" stopColor="#ffffff" />
+                      <stop offset="100%" stopColor="#f1eeff" />
                     </linearGradient>
                   </defs>
-                  <path
-                    d="M 125 355 A 82 82 0 0 1 68 225 A 92 92 0 0 1 175 105 A 105 105 0 0 1 355 72 A 96 96 0 0 1 515 118 A 88 88 0 0 1 612 238 A 78 78 0 0 1 550 358 A 115 115 0 0 1 405 378 A 125 125 0 0 1 255 378 A 105 105 0 0 1 125 355 Z"
-                    fill={`url(#cloud-fill-${s.id})`}
-                  />
+                  <path d={BUBBLE_PATH} fill={`url(#cloud-fill-${s.id})`} />
                 </svg>
+                {/* The character is "thinking" this service: two small bubbles lead down toward him. */}
+                <span className="road-thought-dot road-thought-dot--a" aria-hidden="true" />
+                <span className="road-thought-dot road-thought-dot--b" aria-hidden="true" />
                 <div className="road-cloud-content">
                   <div className="road-cloud-meta">
                     <span className="road-board-index">{s.index}</span>

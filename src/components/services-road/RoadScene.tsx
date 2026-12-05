@@ -151,6 +151,10 @@ function Character({ url, onReady }: { url: string; onReady: () => void }) {
     ptrX: 0,
     gestureStep: -1,
     waveSeen: 0,
+    moving: false,
+    /** Seconds the current clip has been playing; gait changes wait for a minimum hold. */
+    held: 0,
+    blendRate: 11,
   });
 
   useLayoutEffect(() => {
@@ -202,10 +206,13 @@ function Character({ url, onReady }: { url: string; onReady: () => void }) {
     const dD = walked.delta;
 
     // --- locomotion speed & direction
-    s.speed = damp(s.speed, Math.abs(dD) / Math.max(dt, 1e-4), 10, dt);
-    if (Math.abs(dD) > 1e-4) s.dir = Math.sign(dD);
-    const moving = s.speed > 0.04;
+    s.speed = damp(s.speed, Math.abs(dD) / Math.max(dt, 1e-4), 8, dt);
+    // Hysteresis everywhere, so a speed hovering near a threshold never flips clips back and forth.
+    s.moving = s.moving ? s.speed > 0.05 : s.speed > 0.14;
+    if (s.moving && Math.abs(dD) > 2e-4) s.dir = Math.sign(dD);
+    const moving = s.moving;
     s.still = moving ? 0 : s.still + dt;
+    s.held += dt;
 
     // Walk and run advance with the scroll distance covered, keeping feet synced to the road.
     const step = Math.abs(dD);
@@ -229,13 +236,24 @@ function Character({ url, onReady }: { url: string; onReady: () => void }) {
       if (!a) return;
       a.enabled = true;
       a.paused = false;
+      // Walk <-> run: start the new gait at the same point of the stride so the feet don't pop.
+      const from = actions[s.clip];
+      const gait = (c: Clip) => c === 'walk' || c === 'run';
+      if (gait(clip) && gait(s.clip) && from) {
+        a.time = (from.time / (from.getClip().duration || 1)) * (a.getClip().duration || 1);
+      }
       if (ONE_SHOTS.includes(clip)) a.reset().play();
       else a.play();
+      s.blendRate = gait(clip) && gait(s.clip) ? 6 : 9; // gait changes blend over ~0.4 s
       s.clip = clip;
+      s.held = 0;
     };
 
     if (moving) {
-      const want: Clip = s.speed > RUN_THRESHOLD ? 'run' : 'walk';
+      let want: Clip;
+      if (s.clip === 'run') want = s.speed < RUN_THRESHOLD * 0.7 && s.held > 0.45 ? 'walk' : 'run';
+      else if (s.clip === 'walk') want = s.speed > RUN_THRESHOLD && s.held > 0.3 ? 'run' : 'walk';
+      else want = s.speed > RUN_THRESHOLD * 1.15 ? 'run' : 'walk';
       if (s.clip !== want) start(want);
       s.waveSeen = road.waveRequests; // clicks while scrolling are ignored
     } else if (s.still > 0.28) {
@@ -259,7 +277,7 @@ function Character({ url, onReady }: { url: string; onReady: () => void }) {
     (Object.keys(s.weights) as Clip[]).forEach((k) => {
       const a = actions[k];
       if (!a) return;
-      s.weights[k] = damp(s.weights[k], k === s.clip ? 1 : 0, 11, dt);
+      s.weights[k] = damp(s.weights[k], k === s.clip ? 1 : 0, s.blendRate, dt);
       const w = s.weights[k] < 0.002 ? 0 : s.weights[k];
       if (w > 0 && !a.enabled) a.enabled = true;
       a.setEffectiveWeight(w);
@@ -339,10 +357,14 @@ export default function RoadScene({
   active,
   modelUrl,
   onReady,
+  onSceneReady,
 }: {
   active: boolean;
   modelUrl: string;
+  /** The character has loaded and rendered. */
   onReady: () => void;
+  /** The city has rendered its first frames (shown while the character is still loading). */
+  onSceneReady?: () => void;
 }) {
   return (
     <Canvas
@@ -352,6 +374,10 @@ export default function RoadScene({
       gl={{ antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }}
       camera={{ fov: FOV, near: 0.1, far: 170, position: [0, 1.6, 8] }}
       aria-hidden="true"
+      onCreated={() => {
+        // Two frames: the first compiles shaders, the second is a clean picture to fade in.
+        requestAnimationFrame(() => requestAnimationFrame(() => onSceneReady?.()));
+      }}
     >
       <Walker />
       <CameraRig />

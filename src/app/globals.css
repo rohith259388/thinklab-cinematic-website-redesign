@@ -5847,8 +5847,8 @@ html.js .intro-overlay {
   top: 0;
   height: 100svh;
   overflow: hidden;
-  /* Daylight stand-in until WebGL is up: sky to the horizon (mid-height), hazy blocks, sidewalk. */
-  background: linear-gradient(180deg, #6ea8dc 0%, #9cc4e8 28%, #c7e0f4 50%, #b8c3cc 50%, #aab1b8 58%, #a9adb2 60%, #9fa3a8 83%);
+  /* Night stand-in until WebGL is up: violet sky glowing at the horizon (mid-height), dark street. */
+  background: linear-gradient(180deg, #050409 0%, #120d26 32%, #2a1d55 50%, #17131f 50%, #1d1a25 60%, #23212b 83%);
   isolation: isolate;
 }
 
@@ -5861,7 +5861,7 @@ html.js .intro-overlay {
   transition: opacity .9s ease, transform .58s cubic-bezier(.22, 1, .36, 1);
 }
 
-.service-road-stage.is-ready .service-road-canvas {
+.service-road-stage.is-scene .service-road-canvas {
   opacity: 1;
 }
 
@@ -5875,21 +5875,22 @@ html.js .intro-overlay {
   inset: auto 0 0;
   height: 17%;
   background:
-    repeating-linear-gradient(90deg, rgba(236, 235, 228, .9) 0 70px, transparent 70px 160px) var(--road-offset, 0) 52% / 100% 3px no-repeat,
-    linear-gradient(180deg, #2a2d32, #33363b);
-  border-top: 6px solid #b9bcc0;
+    repeating-linear-gradient(90deg, rgba(189, 184, 207, .7) 0 70px, transparent 70px 160px) var(--road-offset, 0) 52% / 100% 3px no-repeat,
+    linear-gradient(180deg, #17161d, #1c1b22);
+  border-top: 2px solid #8f6bff;
   transition: opacity .9s ease;
 }
 
 .service-road-poster {
   position: absolute;
+  z-index: 1; /* above the canvas: the city can show while the character is still loading */
   opacity: 0;
   object-fit: contain;
   pointer-events: none;
   transition: opacity .6s ease;
 }
 
-.service-road-stage.is-ready .service-road-css,
+.service-road-stage.is-scene .service-road-css,
 .service-road-stage.is-ready .service-road-poster {
   opacity: 0 !important;
 }
@@ -5924,9 +5925,7 @@ html.js .intro-overlay {
   transform: none;
 }
 
-/* Intro/CTA have no card: a soft pool keeps them legible over the city —  */
-/* light with dark type over the daytime sky (intro), slate with light    */
-/* type at dusk (CTA).                                                    */
+/* Intro/CTA have no card: a soft dark pool keeps them legible over the city. */
 .road-intro,
 .road-cta {
   position: relative;
@@ -5939,12 +5938,8 @@ html.js .intro-overlay {
   position: absolute;
   inset: -40% -16% -40% -16%;
   z-index: -1;
-  background: radial-gradient(ellipse 60% 50% at 45% 50%, rgba(22, 30, 44, .92), rgba(22, 30, 44, .76) 60%, transparent 100%);
+  background: radial-gradient(ellipse 60% 50% at 45% 50%, rgba(10, 9, 16, .9), rgba(10, 9, 16, .72) 60%, transparent 100%);
   pointer-events: none;
-}
-
-.road-intro::before {
-  background: radial-gradient(ellipse 60% 50% at 45% 50%, rgba(255, 255, 255, .9), rgba(246, 249, 252, .74) 60%, transparent 100%);
 }
 
 .road-intro:not(.is-active):not(:focus-within),
@@ -5992,23 +5987,6 @@ html.js .intro-overlay {
   vertical-align: -3px;
 }
 
-/* Intro sits on a light pool over the daytime sky: dark type. */
-.road-intro .road-kicker {
-  color: #4a33c9;
-}
-
-.road-intro h2 {
-  color: #13111c;
-}
-
-.road-intro em {
-  color: #4a33c9;
-}
-
-.road-intro .road-hint {
-  color: #3d3a4a;
-}
-
 .road-cta .btn-drop {
   margin-top: 28px;
 }
@@ -6020,9 +5998,43 @@ html.js .intro-overlay {
   justify-content: center;
   aspect-ratio: 680 / 430;
   width: 100%;
-  padding: clamp(58px, 6.2vw, 84px) clamp(56px, 6vw, 84px) clamp(44px, 4.8vw, 64px);
+  padding: clamp(40px, 4.4vw, 62px) clamp(56px, 6vw, 84px) clamp(84px, 9vw, 122px); /* bubble fills the top ~83%; dots hang below */
   transition: transform .6s cubic-bezier(.16, 1, .3, 1), filter .5s ease, opacity .5s ease;
-  filter: drop-shadow(0 22px 40px rgba(31, 52, 82, .26)) drop-shadow(0 6px 12px rgba(31, 52, 82, .12));
+  filter: drop-shadow(0 24px 48px rgba(10, 9, 16, .5));
+}
+
+/* "Thinking" dots under the bubble, aimed at the character (right of the active bubble on wide screens). */
+.road-thought-dot {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 70%, #f1eeff);
+  box-shadow: 0 10px 24px rgba(10, 9, 16, .35);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.16, 1, .3, 1);
+  pointer-events: none;
+}
+
+.road-thought-dot--a {
+  width: 7.5%;
+  aspect-ratio: 1;
+  right: 13%;
+  bottom: -4%;
+}
+
+.road-thought-dot--b {
+  width: 4%;
+  aspect-ratio: 1;
+  right: 6.5%;
+  bottom: -13%;
+  transition-delay: .08s;
+}
+
+.road-board.is-active .road-thought-dot,
+.road-board:focus-within .road-thought-dot {
+  opacity: 1;
+  transform: none;
 }
 
 .road-cloud-svg {
@@ -6065,13 +6077,13 @@ html.js .intro-overlay {
 /* Keep upcoming clouds bright pure white, softly scaled down without darkening to grey. */
 .road-board:not(.is-active):not(:focus-within) .road-cloud {
   transform: scale(.94);
-  filter: drop-shadow(0 16px 30px rgba(31, 52, 82, .22)) drop-shadow(0 4px 10px rgba(31, 52, 82, .1));
+  filter: drop-shadow(0 16px 32px rgba(10, 9, 16, .4));
 }
 
 .road-board.is-active .road-cloud,
 .road-board:hover .road-cloud {
   transform: translateY(-4px);
-  filter: drop-shadow(0 28px 50px rgba(31, 52, 82, .32)) drop-shadow(0 10px 20px rgba(0, 0, 0, .14));
+  filter: drop-shadow(0 26px 56px rgba(162, 128, 255, .32)) drop-shadow(0 12px 24px rgba(0, 0, 0, .3));
 }
 
 .road-board-index {
@@ -6151,8 +6163,7 @@ html.js .intro-overlay {
   font-size: max(var(--fs-floor), 10px);
   letter-spacing: .22em;
   text-transform: uppercase;
-  color: #c9ccd1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  color: #948fa3;
   pointer-events: none;
   z-index: 3;
 }
@@ -6194,11 +6205,23 @@ html.js .intro-overlay {
   }
 
   .road-board .road-cloud {
-    padding: 54px 44px 42px;
+    padding: 44px 44px 70px;
   }
 
   .road-cloud-content {
     max-width: 86%;
+  }
+
+  .road-thought-dot--a {
+    right: auto;
+    left: 52%;
+    bottom: -7%;
+  }
+
+  .road-thought-dot--b {
+    right: auto;
+    left: 57%;
+    bottom: -16%;
   }
 
   .road-cloud-tag {
