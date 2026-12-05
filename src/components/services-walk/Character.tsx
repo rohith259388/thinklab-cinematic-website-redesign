@@ -65,6 +65,29 @@ const _lq = new THREE.Quaternion();
 const _fwd = new THREE.Vector3();
 const _left = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
+const _hp = new THREE.Vector3();
+const _qy = new THREE.Quaternion();
+const _qp = new THREE.Quaternion();
+const _qLook = new THREE.Quaternion();
+const _qPart = new THREE.Quaternion();
+const _qId = new THREE.Quaternion();
+
+/** Head look: how far in front of him (m) the pointer is imagined, its limits, and the neck's share. */
+const LOOK_DEPTH = 1.6;
+const LOOK_YAW = 0.75;
+const LOOK_UP = 0.3;
+const LOOK_DOWN = 0.32;
+const NECK_SHARE = 0.35;
+/** The pointer counts as "live" this long after it last moved (ms); then the head eases back to centre. */
+const LOOK_HOLD = 3500;
+/** Critically damped spring stiffness (ω²): smooth start and stop, no overshoot, no jitter. */
+const LOOK_K = 38;
+
+function spring(x: number, v: number, target: number, k: number, dt: number): [number, number] {
+  const w = Math.sqrt(k);
+  v += ((target - x) * k - 2 * w * v) * dt;
+  return [x + v * dt, v];
+}
 
 /** Turns `b` (in world space) so its child points at `target`, blended by `w`. */
 function aim(b: THREE.Object3D, child: THREE.Object3D, target: THREE.Vector3, w: number) {
@@ -137,7 +160,12 @@ export default function Character({ url, onReady }: { url: string; onReady: () =
     dir: 1,
     still: 10,
     yaw: 0,
-    ptrX: 0,
+    /** Head look (rad), its spring velocities, and how much of it is applied (0 while busy). */
+    headYaw: 0,
+    headYawV: 0,
+    headPitch: 0,
+    headPitchV: 0,
+    lookW: 0,
     held: 0,
     blendRate: 11,
     moving: false,
@@ -342,19 +370,12 @@ export default function Character({ url, onReady }: { url: string; onReady: () =
     });
     mixer.update(dt);
 
-    // --- facing
-    const target =
-      walk.lookTarget ?? (!l.portrait && walk.pointer.at > 0 && performance.now() - walk.pointer.at < 2500 ? walk.pointer : null);
+    // --- facing: the body only turns to walk or to present; the pointer is followed by the head alone
     let targetYaw: number;
     if (moving) targetYaw = s.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
     else if (s.clip === 'point') targetYaw = l.portrait ? 0 : -0.78; // the panels sit to his left
-    else if (s.clip === 'wave') targetYaw = 0;
     else if (s.watchW > 0.05) targetYaw = 0.18;
-    else if (target && s.clip === 'idle') {
-      s.ptrX = damp(s.ptrX, THREE.MathUtils.clamp(target.x, -1, 1), 8, dt);
-      const charNdcX = (pose.screenX / Math.max(1, l.width)) * 2 - 1;
-      targetYaw = THREE.MathUtils.clamp(THREE.MathUtils.clamp(s.ptrX - charNdcX, -1, 1) * 0.6, -0.65, 0.55);
-    } else targetYaw = 0;
+    else targetYaw = 0;
     if (!Number.isFinite(s.yaw)) s.yaw = 0;
     s.yaw = damp(s.yaw, targetYaw, moving ? 8 : 5, dt);
     inner.current.rotation.y = s.yaw;
@@ -364,6 +385,44 @@ export default function Character({ url, onReady }: { url: string; onReady: () =
     outer.current.position.x = pose.x;
     outer.current.rotation.z = s.dir * 0.2 * env;
     outer.current.updateMatrixWorld(true);
+
+    // --- head look: neck and head turn (and tilt) toward the pointer or a hovered cloud
+    if (bones.head && bones.neck) {
+      const now = performance.now();
+      const target =
+        walk.lookTarget ?? (!l.portrait && walk.pointer.at > 0 && now - walk.pointer.at < LOOK_HOLD ? walk.pointer : null);
+      const free = !moving && s.clip === 'idle' && s.watchW < 0.05 && s.skid <= 0;
+      s.lookW = damp(s.lookW, free ? 1 : 0, free ? 3 : 7, dt);
+
+      let yawT = 0;
+      let pitchT = 0;
+      if (target) {
+        bones.head.getWorldPosition(_hp).project(camera);
+        const dxM = (THREE.MathUtils.clamp(target.x, -1.2, 1.2) - _hp.x) * (l.visW / 2);
+        const dyM = (THREE.MathUtils.clamp(target.y, -1.2, 1.2) - _hp.y) * (l.visH / 2);
+        yawT = THREE.MathUtils.clamp(Math.atan2(dxM, LOOK_DEPTH), -LOOK_YAW, LOOK_YAW);
+        pitchT = THREE.MathUtils.clamp(Math.atan2(dyM, LOOK_DEPTH + Math.abs(dxM) * 0.5), -LOOK_DOWN, LOOK_UP);
+      }
+      [s.headYaw, s.headYawV] = spring(s.headYaw, s.headYawV, yawT, LOOK_K, dt);
+      [s.headPitch, s.headPitchV] = spring(s.headPitch, s.headPitchV, pitchT, LOOK_K, dt);
+      if (!Number.isFinite(s.headYaw) || !Number.isFinite(s.headPitch)) {
+        s.headYaw = s.headPitch = s.headYawV = s.headPitchV = 0;
+      }
+
+      const w = s.lookW;
+      if (w > 0.002) {
+        inner.current.getWorldQuaternion(_q);
+        _left.set(1, 0, 0).applyQuaternion(_q);
+        // Pitch about his left axis (negative looks up), then yaw about the vertical.
+        _qp.setFromAxisAngle(_left, -s.headPitch * w);
+        _qy.setFromAxisAngle(UP, s.headYaw * w);
+        _qLook.copy(_qy).multiply(_qp);
+        _qPart.copy(_qId).slerp(_qLook, NECK_SHARE);
+        rotateWorld(bones.neck, _qPart, 1);
+        _qPart.copy(_qId).slerp(_qLook, 1 - NECK_SHARE);
+        rotateWorld(bones.head, _qPart, 1);
+      }
+    }
 
     // --- watch check: left forearm up across the chest, head tipped down to it
     if (s.watchW > 0.01 && bones.lArm && bones.lFore && bones.lHand && bones.head) {

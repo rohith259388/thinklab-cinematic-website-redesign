@@ -25,6 +25,7 @@ export default function HeroChapter({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const el = ref.current!;
+    el.dataset.ready = '1'; // scripts run: the CSS failsafe stands down (the timers below take over)
     if (!walkEnabled()) {
       // No walk: show the text straight away (CSS hides it until data-lit or data-static).
       el.dataset.static = '1';
@@ -45,6 +46,11 @@ export default function HeroChapter({ children }: { children: ReactNode }) {
         // Leaves once the hero is half scrolled away (before the services stage takes over).
         const exit = Math.min(1, Math.max(0, -c.top / Math.max(1, el.offsetHeight * 0.5)));
         c.target = min + (0 - min) * entrance.e + max * exit;
+        // Once he has walked off, the text goes too: scrolling back, he walks in and snaps it back.
+        if (exit > 0.97 && started && el.dataset.lit) {
+          delete el.dataset.lit;
+          clearTimeout(fallback);
+        }
       },
     });
 
@@ -82,6 +88,7 @@ export default function HeroChapter({ children }: { children: ReactNode }) {
       unregister();
       delete el.dataset.lit;
       delete el.dataset.static;
+      delete el.dataset.ready;
     };
   }, []);
 

@@ -51,6 +51,7 @@ export function useBeatChapter(opts: BeatChapterOptions) {
     o.current = opts;
   });
   const geometry = useRef({ top: 0, scrollLen: 1 });
+  const walkToRef = useRef<((b: number, duration?: number) => void) | null>(null);
   const chapterRef = useRef<Chapter | null>(null);
 
   const { id, enabled, beats, section, stage, panels } = opts;
@@ -63,7 +64,6 @@ export function useBeatChapter(opts: BeatChapterOptions) {
     const list = panels.current!;
     const items = Array.from(list.children) as HTMLElement[];
     const reveal = items.map((it) => it.querySelector<HTMLElement>('.walk-reveal'));
-    const pens = items.map((it) => it.querySelector<HTMLElement>('.walk-pen'));
     const boxes = items.map(() => ({ left: 0, width: 1 }));
     // Later panels stack above earlier ones.
     items.forEach((it, i) => (it.style.zIndex = String(i + 1)));
@@ -110,7 +110,6 @@ export function useBeatChapter(opts: BeatChapterOptions) {
         let rv = 1e5; // fully revealed
         let op = 1;
         let tf = '';
-        let pen = 0;
         if (a > i - 1 + split && a <= i) {
           // Arriving: drawn left → right just behind him, then the rest catches up as he settles.
           on = true;
@@ -120,7 +119,6 @@ export function useBeatChapter(opts: BeatChapterOptions) {
           const catchUp = (b.width + FEATHER) * smoothstep(0.55, 1, u);
           rv = Math.max(behind, catchUp);
           if (rv >= b.width + FEATHER) rv = 1e5;
-          else pen = rv > 4 ? 1 : 0;
         } else if (a > i) {
           // Presented: it stays while he walks off, then fades as the next panel is drawn.
           on = true;
@@ -157,11 +155,6 @@ export function useBeatChapter(opts: BeatChapterOptions) {
           it.style.transform = tf;
           s.tf = tf;
         }
-        const p = pens[i];
-        if (p) {
-          p.style.opacity = pen ? '1' : '0';
-          if (pen) p.style.transform = `translate3d(${(rv - 2).toFixed(1)}px,0,0)`;
-        }
       });
       const k = Math.round(a);
       const active = Math.abs(a - k) < 0.14 && k >= 0 && k < beats ? k : -1;
@@ -174,26 +167,105 @@ export function useBeatChapter(opts: BeatChapterOptions) {
 
     let settled = 0;
     let idle: ReturnType<typeof setTimeout> | undefined;
+    /** A walk is under way (until this time, ms): gestures are absorbed meanwhile. */
+    let busyUntil = 0;
+    let lastWheel = 0;
+
+    const stopsNow = () => {
+      const { min, max } = chapterRange(ch, walkLayout());
+      return { min, max, stops: [min, ...Array.from({ length: beats }, (_, i) => i), max] };
+    };
     const beatToY = (b: number) => {
       const { min } = chapterRange(ch, walkLayout());
       const { top, scrollLen } = geometry.current;
       return top + ((b - min) / beats) * scrollLen;
     };
+    const scrollBeat = () => chapterRange(ch, walkLayout()).min + trigger.progress * beats;
+
+    /** One smooth, uninterrupted walk to beat `target`. */
+    const walkTo = (target: number, duration?: number) => {
+      const from = scrollBeat();
+      settled = target;
+      const d = Math.abs(target - from);
+      if (d < 0.004) return;
+      // ~2.1 s a beat: a steady walking pace (stays under the run threshold), a little longer for long jumps.
+      const secs = duration ?? Math.min(4, Math.max(1.1, d * 2.1 - Math.max(0, d - 1) * 0.9));
+      busyUntil = performance.now() + secs * 1000 + 60;
+      scrollToY(beatToY(target), secs);
+    };
+    walkToRef.current = walkTo;
+
+    /** Next stop in direction `dir` from where the scroll is, or null at the ends (let the page scroll on). */
+    const nextStop = (dir: number) => {
+      const { stops } = stopsNow();
+      const at = scrollBeat();
+      return dir > 0 ? stops.find((st) => st > at + 0.02) ?? null : [...stops].reverse().find((st) => st < at - 0.02) ?? null;
+    };
+
+    // Keyboard, scrollbar, map…: settle on a stop once the scroll goes quiet.
     const snap = () => {
-      if (!trigger.isActive) return;
-      const { min, max } = chapterRange(ch, walkLayout());
-      const at = min + trigger.progress * beats;
-      const stops = [min, ...Array.from({ length: beats }, (_, i) => i), max];
+      if (!trigger.isActive || performance.now() < busyUntil) return;
+      const { min, max, stops } = stopsNow();
+      const at = scrollBeat();
       const moved = at - settled;
       let target: number;
       // A real nudge carries on to the next stop in that direction (never back to the one just left).
-      if (moved > 0.08) target = stops.find((s) => s > at + 0.01) ?? max;
-      else if (moved < -0.08) target = [...stops].reverse().find((s) => s < at - 0.01) ?? min;
-      else target = stops.reduce((p, s) => (Math.abs(s - at) < Math.abs(p - at) ? s : p), stops[0]);
-      settled = target;
-      if (Math.abs(target - at) < 0.004) return;
-      scrollToY(beatToY(target), Math.min(3.2, 0.7 + Math.abs(target - at) * 2.1));
+      if (moved > 0.08) target = stops.find((st) => st > at + 0.01) ?? max;
+      else if (moved < -0.08) target = [...stops].reverse().find((st) => st < at - 0.01) ?? min;
+      else target = stops.reduce((p, st) => (Math.abs(st - at) < Math.abs(p - at) ? st : p), stops[0]);
+      walkTo(target);
     };
+
+    // Wheel / trackpad: one gesture = one walk to the next stop, started at once. The rest of the
+    // gesture (and trackpad momentum) is absorbed, so nothing fights the walk.
+    const onWheel = (e: WheelEvent) => {
+      if (!trigger.isActive || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const now = performance.now();
+      const gap = now - lastWheel;
+      lastWheel = now;
+      if (now < busyUntil) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      const dir = Math.sign(e.deltaY);
+      if (!dir) return;
+      const target = nextStop(dir);
+      if (target === null) return; // at an end: the page scrolls on (out of the section)
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // The tail of a gesture that has already walked: wait for a pause before the next walk.
+      if (gap < 140 && now < busyUntil + 450) return;
+      walkTo(target);
+    };
+
+    // Touch: a swipe walks to the next stop.
+    let touchY = 0;
+    let touchDone = false;
+    let touchOwned = false;
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0].clientY;
+      touchDone = false;
+      touchOwned = false;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!trigger.isActive) return;
+      const dy = touchY - e.touches[0].clientY;
+      if (!touchOwned) {
+        if (Math.abs(dy) < 6) return;
+        if (performance.now() < busyUntil || nextStop(Math.sign(dy)) !== null) touchOwned = true;
+        else return; // at an end: native scroll takes over
+      }
+      e.preventDefault();
+      if (!touchDone && Math.abs(dy) > 36 && performance.now() >= busyUntil) {
+        touchDone = true;
+        const target = nextStop(Math.sign(dy));
+        if (target !== null) walkTo(target);
+      }
+    };
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
 
     const trigger = ScrollTrigger.create({
       trigger: el,
@@ -212,14 +284,15 @@ export function useBeatChapter(opts: BeatChapterOptions) {
     });
     measure();
     progress = trigger.progress;
-    {
-      const { min } = chapterRange(ch, walkLayout());
-      settled = Math.round(min + progress * beats);
-    }
+    settled = Math.round(scrollBeat());
     const offFrame = onWalkFrame(paint);
 
     return () => {
       clearTimeout(idle);
+      window.removeEventListener('wheel', onWheel, { capture: true });
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      walkToRef.current = null;
       offFrame();
       trigger.kill();
       unregister();
@@ -235,22 +308,40 @@ export function useBeatChapter(opts: BeatChapterOptions) {
     };
   }, [enabled, id, beats, section, stage, panels]);
 
-  /** Scroll so he stands at beat `b` (keyboard focus, progress map). */
-  const goTo = useCallback((b: number, duration?: number) => {
-    const ch = chapterRef.current;
-    if (!ch) return;
-    const { min } = chapterRange(ch, walkLayout());
-    const { top, scrollLen } = geometry.current;
-    const y = top + ((b - min) / beats) * scrollLen;
-    const now = ch.a;
-    scrollToY(y, duration ?? Math.min(3.2, 0.8 + Math.abs(b - now) * 0.5));
-  }, [beats]);
+  /** Walk to beat `b` (keyboard focus, progress map). */
+  const goTo = useCallback((b: number, duration?: number) => walkToRef.current?.(b, duration), []);
 
   return { goTo };
 }
 
+/**
+ * Even walking pace: a short speed-up, a steady stretch, a short slow-down (peak speed only
+ * 1.25× the average, where a cosine ease peaks at 1.57×), so a step reads as one smooth walk.
+ */
+const RAMP = 0.2;
+const VMAX = 1 / (1 - RAMP);
+function walkEase(t: number) {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  if (t < RAMP) return (VMAX * t * t) / (2 * RAMP);
+  if (t > 1 - RAMP) return 1 - (VMAX * (1 - t) * (1 - t)) / (2 * RAMP);
+  return VMAX * (RAMP / 2 + (t - RAMP));
+}
 
+let nativeRaf = 0;
 function scrollToY(y: number, duration: number) {
-  if (window.__lenis) window.__lenis.scrollTo(y, { duration, easing: (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t) });
-  else window.scrollTo({ top: y, behavior: 'smooth' });
+  if (window.__lenis) {
+    window.__lenis.scrollTo(y, { duration, easing: walkEase, force: true });
+    return;
+  }
+  // No Lenis (phones): the same eased walk, by hand.
+  cancelAnimationFrame(nativeRaf);
+  const from = window.scrollY;
+  const t0 = performance.now();
+  const stepFrame = (now: number) => {
+    const t = Math.min(1, (now - t0) / (duration * 1000));
+    window.scrollTo(0, from + (y - from) * walkEase(t));
+    if (t < 1) nativeRaf = requestAnimationFrame(stepFrame);
+  };
+  nativeRaf = requestAnimationFrame(stepFrame);
 }
