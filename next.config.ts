@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     // to a page in the same session is instant (seconds).
     staleTimes: { dynamic: 300, static: 1800 },
   },
+  // No floating Next.js badge in development (compile and runtime errors still show).
+  devIndicators: false,
   // Allow localtunnel and custom dev origins
   allowedDevOrigins: ['*.loca.lt', 'cold-ends-divide.loca.lt', '*.pinggy.link', '*.trycloudflare.com'],
   // pg loads pg-cloudflare's real socket only under the workerd export condition, which file tracing skips.

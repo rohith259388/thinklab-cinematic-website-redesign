@@ -5826,20 +5826,161 @@ html.js .intro-overlay {
 }
 
 /* ------------------------------------------------------------------ */
-/* Services road — pinned horizontal walk (src/components/services-road) */
-/* Track geometry: items are --road-item wide, --road-gap apart, so the  */
-/* travel from intro to CTA is 8 steps; the section's scroll length is   */
-/* that travel × --road-pace. Keep the portrait breakpoint in step with   */
-/* computeLayout() in layout.ts.                                          */
+/* Services page walk (src/components/services-walk, services-road)     */
+/* One fixed, transparent 3D stage (.walk-stage) sits above the page;   */
+/* the character crosses it chapter by chapter. Pinned chapters are     */
+/* --walk-beats beats of --walk-beat scroll each; their panels sit      */
+/* stacked at one spot and are drawn in his wake (mask edge --rv, set   */
+/* per frame). Keep the portrait breakpoint in step with computeLayout() */
+/* in services-road/layout.ts.                                          */
 /* ------------------------------------------------------------------ */
+.walk-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+
+.walk-stage.is-on {
+  opacity: 1;
+}
+
+.walk-canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+/* Invisible box that follows him: click and he waves. */
+.walk-hit {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  border-radius: 40% 40% 20% 20%;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Stacked panels, drawn left → right just behind him. */
+.walk-panel {
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.walk-panel.is-on {
+  pointer-events: auto;
+}
+
+.walk-panel:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Bleeds 70px past the panel (thought dots, shadows) so the mask doesn't crop them. */
+.walk-reveal {
+  margin: -70px;
+  padding: 70px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--rv, 100000px) - 90px), transparent var(--rv, 100000px));
+  mask-image: linear-gradient(90deg, #000 calc(var(--rv, 100000px) - 90px), transparent var(--rv, 100000px));
+}
+
+.walk-panel.is-drawn .walk-reveal,
+.walk-panel:focus-within .walk-reveal {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* The "pen": a violet light at the drawing edge. */
+.walk-pen {
+  position: absolute;
+  top: 2%;
+  bottom: 8%;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #c5b0ff 18%, #fff 50%, #c5b0ff 82%, transparent);
+  box-shadow: 0 0 12px 2px rgba(143, 107, 255, .8), 0 0 38px 8px rgba(143, 107, 255, .35);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+
+/* ——— Hero: the text waits for his finger snap, then rises in; the accent ignites. ——— */
+.walk-hero .inner-hero {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+/* The hero's divider becomes the floor he stands on. */
+.walk-hero .inner-hero>:last-child {
+  margin-top: auto;
+  transform: translateY(calc(-8svh + 60px));
+}
+
+.walk-hero .inner-hero .micro-label,
+.walk-hero .inner-hero h1,
+.walk-hero .inner-hero-body {
+  /* filter/translate only: the Reveal/SplitWords tweens own opacity and transform. */
+  transition: filter .55s ease, translate .7s cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Hidden from the first paint until he snaps (data-lit) or the walk can't run (data-static).
+   Failsafe: shown anyway after 9s, e.g. if scripts never run. */
+@media (prefers-reduced-motion: no-preference) {
+  .walk-hero:not([data-lit]):not([data-static]) .inner-hero .micro-label,
+  .walk-hero:not([data-lit]):not([data-static]) .inner-hero h1,
+  .walk-hero:not([data-lit]):not([data-static]) .inner-hero-body {
+    filter: opacity(0) blur(8px);
+    translate: 0 22px;
+    animation: walk-failsafe .6s ease 9s forwards;
+  }
+}
+
+@keyframes walk-failsafe {
+  to {
+    filter: none;
+    translate: none;
+  }
+}
+
+.walk-hero[data-lit] .inner-hero .micro-label {
+  transition-delay: .1s;
+}
+
+.walk-hero[data-lit] .inner-hero-body {
+  transition-delay: .2s;
+}
+
+.walk-hero .inner-hero h1>span:last-child {
+  transition: color .8s ease .15s, text-shadow .8s ease .15s;
+}
+
+.walk-hero[data-lit] .inner-hero h1>span:last-child {
+  color: #e8dfff;
+  text-shadow: 0 0 14px rgba(162, 128, 255, .9), 0 0 42px rgba(143, 107, 255, .6), 0 0 96px rgba(143, 107, 255, .35);
+}
+
+/* The word wrappers clip the rise-in; once lit, let the glow spill. */
+.walk-hero[data-lit] .inner-hero h1>span:last-child .overflow-hidden {
+  overflow: visible;
+}
+
+/* ——— Services road ——— */
 .service-road {
+  --walk-beat: 82svh;
   --road-item: clamp(410px, 37vw, 540px);
-  --road-gap: 8vw;
   --road-active: 29vw;
-  --road-pace: 1.2;
-  --road-band-top: 7.5svh;
+  --road-band-top: 8svh;
   position: relative;
-  height: calc((var(--road-item) + var(--road-gap)) * var(--road-steps, 8) * var(--road-pace) + 100svh);
+  height: calc(var(--walk-beats, 9) * var(--walk-beat) + 100svh);
 }
 
 .service-road-stage {
@@ -5857,16 +5998,11 @@ html.js .intro-overlay {
   inset: 0;
   z-index: 1;
   opacity: 0;
-  transform-origin: var(--zoom-ox, 50%) var(--zoom-oy, 35%);
-  transition: opacity .9s ease, transform .58s cubic-bezier(.22, 1, .36, 1);
+  transition: opacity .9s ease;
 }
 
 .service-road-stage.is-scene .service-road-canvas {
   opacity: 1;
-}
-
-.service-road-stage.is-zooming-service .service-road-canvas {
-  transform: scale(1.24);
 }
 
 /* Lightweight stand-in road until the 3D scene is ready. */
@@ -5875,76 +6011,59 @@ html.js .intro-overlay {
   inset: auto 0 0;
   height: 17%;
   background:
-    repeating-linear-gradient(90deg, rgba(189, 184, 207, .7) 0 70px, transparent 70px 160px) var(--road-offset, 0) 52% / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, rgba(189, 184, 207, .7) 0 70px, transparent 70px 160px) 0 52% / 100% 3px no-repeat,
     linear-gradient(180deg, #17161d, #1c1b22);
   border-top: 2px solid #8f6bff;
   transition: opacity .9s ease;
 }
 
-.service-road-poster {
-  position: absolute;
-  z-index: 1; /* above the canvas: the city can show while the character is still loading */
+.service-road-stage.is-scene .service-road-css {
   opacity: 0;
-  object-fit: contain;
-  pointer-events: none;
-  transition: opacity .6s ease;
-}
-
-.service-road-stage.is-scene .service-road-css,
-.service-road-stage.is-ready .service-road-poster {
-  opacity: 0 !important;
 }
 
 .service-road-track {
   position: absolute;
-  top: var(--road-band-top);
-  left: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--road-gap);
-  padding-left: calc(var(--road-active) - var(--road-item) / 2);
+  inset: 0;
   margin: 0;
+  padding: 0;
   list-style: none;
   pointer-events: none;
-  will-change: transform;
   z-index: 2;
 }
 
 .road-item {
-  flex: 0 0 var(--road-item);
+  position: absolute;
+  top: var(--road-band-top);
+  left: calc(var(--road-active) - var(--road-item) / 2);
   width: var(--road-item);
-  pointer-events: auto;
-  transform: scale(.96);
-  transform-origin: left top;
-  transition: transform .7s cubic-bezier(.16, 1, .3, 1);
 }
 
-.road-item.is-active,
-.road-item:focus-within,
-.road-item.is-zoom-target {
-  transform: none;
+/* The closing CTA sits in the right column, above him, beside the stack of clouds. */
+.road-cta {
+  left: auto;
+  right: 4.5vw;
+  top: 24svh;
+  width: min(460px, 30vw);
+}
+
+.road-cta h3 {
+  font-size: clamp(32px, calc(3.4 * var(--vw)), 52px);
 }
 
 /* Intro/CTA have no card: a soft dark pool keeps them legible over the city. */
-.road-intro,
-.road-cta {
+.road-intro .walk-reveal,
+.road-cta .walk-reveal {
   position: relative;
-  transition: transform .7s cubic-bezier(.16, 1, .3, 1), opacity .5s ease;
 }
 
-.road-intro::before,
-.road-cta::before {
+.road-intro .walk-reveal::before,
+.road-cta .walk-reveal::before {
   content: "";
   position: absolute;
-  inset: -40% -16% -40% -16%;
+  inset: -10% -6%;
   z-index: -1;
-  background: radial-gradient(ellipse 60% 50% at 45% 50%, rgba(10, 9, 16, .9), rgba(10, 9, 16, .72) 60%, transparent 100%);
+  background: radial-gradient(ellipse 55% 50% at 45% 50%, rgba(10, 9, 16, .9), rgba(10, 9, 16, .72) 60%, transparent 100%);
   pointer-events: none;
-}
-
-.road-intro:not(.is-active):not(:focus-within),
-.road-cta:not(.is-active):not(:focus-within) {
-  opacity: .45;
 }
 
 .road-kicker {
@@ -5959,7 +6078,8 @@ html.js .intro-overlay {
 }
 
 .road-intro h2,
-.road-cta h3 {
+.road-cta h3,
+.why-finale h3 {
   margin: 18px 0 0;
   font-family: var(--font-display);
   font-size: clamp(34px, calc(4.2 * var(--vw)), 62px);
@@ -5969,7 +6089,8 @@ html.js .intro-overlay {
 }
 
 .road-intro em,
-.road-cta em {
+.road-cta em,
+.why-finale em {
   font-style: italic;
   color: #c5b0ff;
 }
@@ -5999,11 +6120,26 @@ html.js .intro-overlay {
   aspect-ratio: 680 / 430;
   width: 100%;
   padding: clamp(40px, 4.4vw, 62px) clamp(56px, 6vw, 84px) clamp(84px, 9vw, 122px); /* bubble fills the top ~83%; dots hang below */
-  transition: transform .6s cubic-bezier(.16, 1, .3, 1), filter .5s ease, opacity .5s ease;
+  transition: transform .6s cubic-bezier(.16, 1, .3, 1), filter .5s ease;
   filter: drop-shadow(0 24px 48px rgba(10, 9, 16, .5));
 }
 
-/* "Thinking" dots under the bubble, aimed at the character (right of the active bubble on wide screens). */
+/* The outline he draws as he passes (fades once the cloud is complete). */
+.road-cloud-ink {
+  fill: none;
+  stroke: #8f6bff;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.walk-panel.is-on:not(.is-drawn) .road-cloud-ink {
+  opacity: 1;
+  transition: none;
+}
+
+/* "Thinking" dots under the bubble, aimed at the character (right of the bubble on wide screens). */
 .road-thought-dot {
   position: absolute;
   z-index: 0;
@@ -6074,10 +6210,9 @@ html.js .intro-overlay {
   text-overflow: ellipsis;
 }
 
-/* Keep upcoming clouds bright pure white, softly scaled down without darkening to grey. */
+/* Arriving clouds sit slightly small, then settle when he reaches his mark. */
 .road-board:not(.is-active):not(:focus-within) .road-cloud {
-  transform: scale(.94);
-  filter: drop-shadow(0 16px 32px rgba(10, 9, 16, .4));
+  transform: scale(.97);
 }
 
 .road-board.is-active .road-cloud,
@@ -6145,20 +6280,141 @@ html.js .intro-overlay {
 }
 
 .road-board-link:focus-visible,
-.road-cta a:focus-visible {
+.road-cta a:focus-visible,
+.why-finale a:focus-visible,
+.walk-map-stops button:focus-visible {
   outline: 2px solid #c5b0ff;
   outline-offset: 4px;
   border-radius: 6px;
 }
 
+/* Progress map (top right): his marker travels 01 → 07; each stop walks you there. */
+.walk-map {
+  position: absolute;
+  top: calc(var(--road-band-top) + 6px);
+  right: 4.5vw;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  font-family: var(--font-plex), monospace;
+  font-size: max(var(--fs-floor), 10px);
+  letter-spacing: .22em;
+  color: #948fa3;
+}
+
+.walk-map-count {
+  color: #fcfcf7;
+}
+
+.walk-map-line {
+  --fill: 0;
+  position: relative;
+  width: min(300px, 26vw);
+}
+
+.walk-map-line::before,
+.walk-map-line::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  top: 50%;
+  height: 1px;
+  background: rgba(255, 255, 255, .16);
+}
+
+.walk-map-line::after {
+  background: #a280ff;
+  box-shadow: 0 0 8px rgba(143, 107, 255, .8);
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+}
+
+.walk-map-stops {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.walk-map-stops button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(197, 176, 255, .28);
+  background: #0d0b16;
+  color: #948fa3;
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+
+.walk-map-stops button:hover,
+.walk-map-stops button.is-here {
+  color: #fff;
+  border-color: #a280ff;
+  box-shadow: 0 0 14px rgba(143, 107, 255, .7);
+}
+
+.walk-map-stops button:hover {
+  transform: scale(1.12);
+}
+
+/* Service name under a stop on hover/focus. */
+.walk-map-stops button::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(13, 11, 22, .92);
+  border: 1px solid rgba(197, 176, 255, .2);
+  color: #e9e3ff;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .25s ease, transform .25s ease;
+  pointer-events: none;
+}
+
+.walk-map-stops button:hover::after,
+.walk-map-stops button:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+.walk-map-marker {
+  position: absolute;
+  top: 50%;
+  left: calc(13px + var(--fill) * (100% - 26px));
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(143, 107, 255, .45), 0 0 18px #8f6bff;
+  pointer-events: none;
+}
+
 .service-road-hud {
   position: absolute;
   left: 4.5vw;
-  right: 4.5vw;
   bottom: 26px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
   font-family: var(--font-plex), monospace;
   font-size: max(var(--fs-floor), 10px);
   letter-spacing: .22em;
@@ -6168,40 +6424,243 @@ html.js .intro-overlay {
   z-index: 3;
 }
 
-.road-count {
+/* ——— Why Choose Us: one scroll; cards fade in as he walks past (.is-in), light up when he points ——— */
+.why-walk {
+  --walk-beat: 90svh;
+  /* 3 × 2 grid left of him (he stands at 82% of the width). */
+  --why-gap: 16px;
+  --why-left: 4.5vw;
+  --why-right: 29vw;
+  --why-top: 35svh;
+  --why-bottom: 13svh;
+  position: relative;
+  height: calc(var(--walk-beats, 1) * var(--walk-beat) + 100svh);
+  border-top: 1px solid rgba(197, 176, 255, .08);
+}
+
+.why-walk-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* A faint stage floor where he walks (his feet sit 8% up from the bottom). */
+.why-walk-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  background:
+    radial-gradient(42% 70% at 82% 52%, rgba(143, 107, 255, .16), transparent 70%),
+    linear-gradient(180deg, transparent, rgba(143, 107, 255, .05));
+  pointer-events: none;
+}
+
+.why-walk-floor::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(197, 176, 255, .3) 20%, rgba(197, 176, 255, .3) 80%, transparent);
+}
+
+.why-walk-head {
+  position: absolute;
+  top: 11svh;
+  left: 4.5vw;
+  width: min(760px, 62vw);
+  z-index: 2;
+}
+
+.why-walk-panels {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.why-board {
+  position: absolute;
+  inset: 0;
+}
+
+.why-board-inner {
+  position: absolute;
+  inset: 0;
+}
+
+.why-grid {
+  position: absolute;
+  top: var(--why-top);
+  bottom: var(--why-bottom);
+  left: var(--why-left);
+  right: var(--why-right);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: var(--why-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The heading, each card and the Contact block fade in from the left as he passes them. */
+.why-board [data-fade] {
+  opacity: 0;
+  translate: -28px 0;
+  filter: blur(6px);
+  transition: opacity .6s ease, translate .8s cubic-bezier(.16, 1, .3, 1), filter .6s ease;
+}
+
+.why-board [data-fade].is-in,
+.why-board [data-fade]:focus-within {
+  opacity: 1;
+  translate: none;
+  filter: none;
+}
+
+.why-card {
+  height: 100%;
+  padding: 22px 26px 24px;
+  overflow: hidden;
+  transition: border-color .8s ease, box-shadow .8s ease, transform .8s cubic-bezier(.16, 1, .3, 1);
+}
+
+.why-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.why-card-num {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-style: italic;
+  color: rgba(162, 128, 255, .55);
+  transition: color .8s ease, text-shadow .8s ease;
+}
+
+.why-card-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a280ff;
+  box-shadow: 0 0 12px rgba(162, 128, 255, .9);
+  transition: transform .8s ease;
+}
+
+.why-card h3 {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.45vw, 23px);
+  letter-spacing: -.02em;
   color: #fcfcf7;
 }
 
-.road-bar {
-  position: relative;
-  width: min(220px, 24vw);
-  height: 1px;
-  background: rgba(255, 255, 255, .14);
+.why-card p {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #bdb9c9;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.road-bar span {
+/* He points → the cards light up one after another, each with a sweep of light. */
+.why-board-inner.is-lit .why-card {
+  border-color: rgba(162, 128, 255, .55);
+  box-shadow: 0 0 0 1px rgba(162, 128, 255, .3), 0 22px 70px rgba(124, 92, 255, .32), inset 0 0 46px rgba(143, 107, 255, .12);
+  transform: translateY(-4px);
+}
+
+.why-board-inner.is-lit .why-card,
+.why-board-inner.is-lit .why-card-num,
+.why-board-inner.is-lit .why-card-dot {
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.why-board-inner.is-lit .why-card-num {
+  color: #d9ccff;
+  text-shadow: 0 0 18px rgba(162, 128, 255, .85);
+}
+
+.why-board-inner.is-lit .why-card-dot {
+  transform: scale(1.8);
+}
+
+.why-card::after {
+  content: "";
   position: absolute;
   inset: 0;
-  background: #a280ff;
-  transform: scaleX(0);
-  transform-origin: left;
+  background: linear-gradient(105deg, transparent 35%, rgba(197, 176, 255, .22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
 }
 
-.road-scroll {
-  margin-left: auto;
+.why-board-inner.is-lit .why-card::after {
+  animation: walk-sweep 1.1s cubic-bezier(.3, .7, .2, 1) calc(var(--i, 0) * 90ms) 1 forwards;
+}
+
+@keyframes walk-sweep {
+  to { transform: translateX(120%); }
+}
+
+/* Contact: in the right column above him; it pulses when he points. */
+.why-finale {
+  position: absolute;
+  top: 14svh;
+  right: 3.5vw;
+  width: min(420px, 26vw);
+  pointer-events: auto;
+}
+
+.why-finale h3 {
+  font-size: clamp(30px, calc(3 * var(--vw)), 46px);
+}
+
+.why-finale .btn-drop {
+  margin-top: 30px;
+}
+
+.why-finale-btn {
+  position: relative;
+}
+
+.why-finale-btn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgba(162, 128, 255, .7);
+  pointer-events: none;
+}
+
+.why-board-inner.is-lit .why-finale-btn::after {
+  animation: walk-pulse 1.5s cubic-bezier(.2, .7, .3, 1) .6s 4;
+}
+
+@keyframes walk-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(162, 128, 255, .75); }
+  100% { box-shadow: 0 0 0 22px rgba(162, 128, 255, 0); }
+}
+
+.why-cell {
+  pointer-events: auto;
 }
 
 @media (max-width: 860px), (max-aspect-ratio: 9/10) {
   .service-road {
     --road-item: 90vw;
-    --road-gap: 8vw;
     --road-active: 50vw;
-    --road-pace: 1.5;
-    --road-band-top: 6svh;
-  }
-
-  .road-item {
-    transform-origin: center top;
+    --road-band-top: 7svh;
   }
 
   .road-board .road-cloud {
@@ -6242,15 +6701,114 @@ html.js .intro-overlay {
   }
 
   .road-intro h2,
-  .road-cta h3 {
+  .road-cta h3,
+  .why-finale h3 {
     font-size: 38px;
   }
 
-  .service-road-hud {
-    bottom: 16px;
+  /* Map along the bottom, below his feet. */
+  .walk-map {
+    top: auto;
+    bottom: 12px;
+    right: 50%;
+    transform: translateX(50%);
+    align-items: center;
+    gap: 8px;
   }
 
-  .road-scroll {
+  .walk-map-count {
     display: none;
+  }
+
+  .walk-map-line {
+    width: 82vw;
+  }
+
+  .walk-map-stops button::after {
+    display: none;
+  }
+
+  .service-road-hud {
+    display: none;
+  }
+
+  .why-walk-head {
+    top: 9svh;
+    left: 24px;
+    right: 24px;
+    width: auto;
+  }
+
+  /* Narrow: a compact 2 × 3 grid between the heading and him; Contact bottom-left. */
+  .why-walk {
+    --why-top: 22svh;
+    --why-bottom: 49svh;
+    --why-left: 5vw;
+    --why-right: 5vw;
+    --why-gap: 8px;
+  }
+
+  .why-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+
+  .why-card {
+    padding: 10px 12px;
+  }
+
+  .why-card-top {
+    display: none;
+  }
+
+  .why-card h3 {
+    margin-top: 0;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .why-card p {
+    margin-top: 4px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .why-finale {
+    top: auto;
+    right: auto;
+    left: 5vw;
+    bottom: 9svh;
+    width: 54vw;
+  }
+
+  .why-finale h3 {
+    margin-top: 8px;
+    font-size: 26px;
+  }
+
+  .why-finale .btn-drop {
+    margin-top: 14px;
+  }
+
+  .road-cta {
+    left: 5vw;
+    right: auto;
+    top: var(--road-band-top);
+    width: 90vw;
+  }
+
+  /* Over the last cloud as it fades: give the closing CTA its own dark panel. */
+  .road-cta .walk-reveal::before {
+    inset: 40px;
+    border-radius: 28px;
+    background: rgba(10, 9, 16, .9);
+  }
+
+  .why-walk-floor {
+    background:
+      radial-gradient(40% 70% at 74% 55%, rgba(143, 107, 255, .16), transparent 70%),
+      linear-gradient(180deg, transparent, rgba(143, 107, 255, .05));
   }
 }

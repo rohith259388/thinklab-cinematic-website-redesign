@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { SERVICES } from '@/lib/content';
 import { createStudioEnvironment } from '@/components/experience/StudioEnvironment';
 import { road } from './store';
-import { STEPS, METERS_PER_SCROLL_PX, computeLayout } from './layout';
+import { STEPS, BEAT_METERS, computeLayout } from './layout';
 import { walked, wrap, rng, damp } from './walk';
 
 /**
@@ -67,8 +67,8 @@ const night = {
   uTime: { value: 0 },
 };
 
-/** Metres walked over the whole section (read per frame: the section is re-measured on resize). */
-const totalWalk = () => Math.max(1, road.scrollLen * METERS_PER_SCROLL_PX);
+/** Metres the street moves on from the intro to the closing CTA (one block per service). */
+const totalWalk = () => BEAT_METERS * STEPS;
 /** Zebra crossings: one just ahead of the character at the intro, the next at the CTA. */
 const crossing = (charX: number) => ({ period: Math.max(9, totalWalk()), phase: charX + 2.6 });
 
@@ -1105,7 +1105,7 @@ function ServiceSigns({ charX }: { charX: number }) {
     const step = totalWalk() / STEPS;
     const w = Math.min(0.7, step * 0.45);
     const h = w * (400 / 256);
-    const at = road.progress * STEPS;
+    const at = road.beat;
     const k = Math.round(at);
     const active = Math.abs(at - k) < 0.3 ? k - 1 : -1;
     const off = walked.current;

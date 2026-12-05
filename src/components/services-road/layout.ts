@@ -13,14 +13,18 @@ export const CHARACTER_HEIGHT = 1.8; // metres (the GLB is built at this height)
 /** Items on the track: intro, the services, then the closing CTA. */
 export const STEPS = 8; // intro (0) … services (1–7) … CTA (8)
 
-/** Metres walked per pixel of page scroll: ~600px/s of scrolling is a 1.5 m/s walk. */
-export const METERS_PER_SCROLL_PX = 0.0025;
+/**
+ * How far the city slides between two services. The character no longer walks the city past
+ * himself: he crosses the screen, and the street moves on one block while he is off
+ * screen between two services (see cityOffset in services-walk/choreo.ts).
+ */
+export const BEAT_METERS = 9;
 
 /** Mixamo stride speeds, measured from the clips' original root motion. */
 export const WALK_SPEED = 1.5; // m/s (1.6 m per 1.07 s loop)
 export const RUN_SPEED = 3.9; // m/s (2.88 m per 0.73 s loop)
-/** Above this ground speed the character breaks into a run. */
-export const RUN_THRESHOLD = 2.9;
+/** Above this ground speed the character breaks into a run (a snapped walk between services stays below it). */
+export const RUN_THRESHOLD = 3.6;
 
 /** Poster render (public/images/services-road/character-poster.webp): ortho, 1.95 m tall, from y = -0.045. */
 const POSTER = { worldHeight: 1.95, worldBottom: -0.045, aspect: 480 / 720 };

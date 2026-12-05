@@ -7,6 +7,9 @@ import { WHY_CHOOSE, CTA } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
 import PageHero from '@/components/ui/PageHero';
 import ServiceRoad from '@/components/services-road/ServiceRoad';
+import WalkStage from '@/components/services-walk/WalkStage';
+import HeroChapter from '@/components/services-walk/HeroChapter';
+import WhyChapter from '@/components/services-walk/WhyChapter';
 import SectionIntro from '@/components/ui/SectionIntro';
 import Magnetic from '@/components/ui/Magnetic';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
@@ -26,19 +29,26 @@ export default function ServicesPage() {
     <>
       <StageSetter page="services" />
       <div className="ink-surface">
-        <PageHero
-          page="services"
-          kicker="Services"
-          title="Built around"
-          accent="your ambition."
-          body="Seven connected disciplines, one team. Here's how each one works."
-        />
+        {/* The character walks in, clicks his fingers and the accent words light up. */}
+        <HeroChapter>
+          <PageHero
+            page="services"
+            kicker="Services"
+            title="Built around"
+            accent="your ambition."
+            body="Seven connected disciplines, one team. Here's how each one works."
+          />
+        </HeroChapter>
 
         {/* Pinned walk on every device; falls back to the ServiceExplorer itself
             for reduced motion or no WebGL. Not wrapped in <Reveal>: the stage is sticky. */}
         <ServiceRoad />
 
-        {/* ——— WHY CHOOSE US ——— */}
+        {/* ——— WHY CHOOSE US ——— pinned walk, card by card; the plain grid is its fallback. */}
+        <WhyChapter
+          items={WHY_CHOOSE.map(({ title, description }) => ({ title, description }))}
+          cta={CTA.contact}
+          fallback={
         <section className="border-t border-[rgba(197,176,255,0.08)] py-24 md:py-28">
           <div className="mx-auto max-w-[1500px] px-5 md:px-10">
             <SectionIntro kicker="Why Choose Us" title="Why we are your" accent="best choice" align="center" />
@@ -70,11 +80,15 @@ export default function ServicesPage() {
             </Reveal>
           </div>
         </section>
+          }
+        />
 
         <div className="mx-auto max-w-[1500px] px-5 pb-10 md:px-10">
           <EnergyLine />
         </div>
       </div>
+      {/* One 3D stage for the whole page: outside .ink-surface, whose backdrop-filter would pin it to the surface instead of the screen. */}
+      <WalkStage />
     </>
   )}</CmsPage>;
 }
