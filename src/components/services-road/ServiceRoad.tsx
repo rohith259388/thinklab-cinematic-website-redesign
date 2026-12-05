@@ -64,8 +64,9 @@ export default function ServiceRoad() {
   const stage = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLOListElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
-  const marker = useRef<HTMLSpanElement>(null);
-  const stops = useRef<HTMLOListElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+  const segments = useRef<HTMLOListElement>(null);
+  const fills = useRef<string[]>([]);
 
   useEffect(() => {
     // Deciding on the client only: the server can't know either answer.
@@ -142,15 +143,26 @@ export default function ServiceRoad() {
       road.beat = ch.a;
       road.split = chapterRange(ch, walk.layout).split;
       road.hidden = hiddenWindow(ch, walk.layout);
-      // Progress map: his marker slides along 01–07; the counter follows the nearest service.
-      const t = Math.min(1, Math.max(0, (ch.a - 1) / (SERVICES.length - 1)));
-      marker.current?.parentElement?.style.setProperty('--fill', t.toFixed(4));
-      const k = Math.min(SERVICES.length, Math.max(1, Math.round(ch.a)));
-      const count = String(k).padStart(2, '0');
-      if (count !== lastCount.current && counter.current) {
-        counter.current.textContent = count;
-        lastCount.current = count;
-        stops.current?.querySelectorAll('button').forEach((b, i) => b.classList.toggle('is-here', i === k - 1));
+      // Progress: segment i fills as he walks from beat i to service i + 1; the label follows the nearest service.
+      const buttons = segments.current?.querySelectorAll<HTMLElement>('button');
+      buttons?.forEach((b, i) => {
+        const f = Math.min(1, Math.max(0, ch.a - i)).toFixed(3);
+        if (f !== fills.current[i]) {
+          b.style.setProperty('--p', f);
+          fills.current[i] = f;
+        }
+      });
+      const k = Math.min(SERVICES.length, Math.max(0, Math.round(ch.a)));
+      const key = String(k);
+      if (key !== lastCount.current && counter.current && label.current) {
+        lastCount.current = key;
+        counter.current.textContent = String(k).padStart(2, '0');
+        label.current.textContent = k === 0 ? 'Scroll to walk' : SERVICES[k - 1].title;
+        // Replay the label's fade-in.
+        label.current.classList.remove('is-swap');
+        void label.current.offsetWidth;
+        label.current.classList.add('is-swap');
+        buttons?.forEach((b, i) => b.classList.toggle('is-here', i === k - 1));
       }
     },
   });
@@ -207,7 +219,6 @@ export default function ServiceRoad() {
                 Scroll and he&apos;ll walk you through everything we do <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </p>
             </div>
-            <span className="walk-pen" aria-hidden="true" />
           </li>
 
           {SERVICES.map((s, i) => (
@@ -231,8 +242,6 @@ export default function ServiceRoad() {
                       </linearGradient>
                     </defs>
                     <path d={BUBBLE_PATH} fill={`url(#cloud-fill-${s.id})`} />
-                    {/* The outline he "draws" as he walks past. */}
-                    <path className="road-cloud-ink" d={BUBBLE_PATH} pathLength={1} />
                   </svg>
                   {/* The character is "thinking" this service: two small bubbles lead down toward him. */}
                   <span className="road-thought-dot road-thought-dot--a" aria-hidden="true" />
@@ -251,8 +260,7 @@ export default function ServiceRoad() {
                   </div>
                 </article>
               </div>
-              <span className="walk-pen" aria-hidden="true" />
-            </li>
+              </li>
           ))}
 
           <li className="road-item road-cta walk-panel" onPointerEnter={lookAtBoard} onPointerLeave={stopLooking}>
@@ -268,32 +276,30 @@ export default function ServiceRoad() {
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <span className="walk-pen" aria-hidden="true" />
           </li>
         </ol>
 
-        {/* Progress map: where he is on the road; each stop walks you there. */}
-        <nav className="walk-map" aria-label="Jump to a service">
-          <span className="walk-map-count" aria-hidden="true">
-            <span ref={counter}>01</span> / {String(SERVICES.length).padStart(2, '0')}
-          </span>
-          <div className="walk-map-line">
-            <ol ref={stops} className="walk-map-stops">
-              {SERVICES.map((s, i) => (
-                <li key={s.id}>
-                  <button type="button" onClick={() => goTo(i + 1)} aria-label={`Go to ${s.title}`} data-label={s.title}>
-                    {s.index}
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <span ref={marker} className="walk-map-marker" aria-hidden="true" />
+        {/* Progress: a glass pill with the current service and one segment per service; each walks you there. */}
+        <nav className="walk-progress" aria-label="Jump to a service">
+          <div className="walk-progress-head" aria-hidden="true">
+            <span className="walk-progress-num">
+              <span ref={counter}>00</span>
+              <span className="walk-progress-total">/{String(SERVICES.length).padStart(2, '0')}</span>
+            </span>
+            <span ref={label} className="walk-progress-name">
+              Scroll to walk
+            </span>
           </div>
+          <ol ref={segments} className="walk-progress-track">
+            {SERVICES.map((s, i) => (
+              <li key={s.id}>
+                <button type="button" onClick={() => goTo(i + 1)} aria-label={`Go to ${s.title}`} data-label={s.title}>
+                  <span className="walk-progress-fill" />
+                </button>
+              </li>
+            ))}
+          </ol>
         </nav>
-
-        <div className="service-road-hud" aria-hidden="true">
-          <span className="road-scroll">Scroll to walk</span>
-        </div>
       </div>
     </section>
   );
