@@ -156,3 +156,49 @@ export const LANDING_IMG = {
     w5: px(27008322, 1200),
   },
 };
+
+/** Photos for the /services/[slug] pages, keyed by service slug (see ServiceLanding). */
+export const SERVICE_IMG: Record<string, { hero: string; heroAlt: string; band: string; bandAlt: string }> = {
+  "digital-marketing": {
+    hero: "/images/landing/digital-hero.jpg",
+    heroAlt: "Creative agency team planning a campaign in a modern studio",
+    band: px(15141512, 2000),
+    bandAlt: "Team presenting campaign ideas on a screen in a meeting room",
+  },
+  "website-development": {
+    hero: px(6803525, 2400),
+    heroAlt: "Web team working at computers in a modern office",
+    band: px(29940157, 2000),
+    bandAlt: "Designer sketching an interface with a stylus on a tablet",
+  },
+  "brand-strategy": {
+    hero: px(39204845, 1400),
+    heroAlt: "Team mapping brand ideas with sticky notes on a glass wall",
+    band: px(8085942, 2000),
+    bandAlt: "Workspace covered with printed layouts, notes and a laptop",
+  },
+  "workflow-automation": {
+    hero: px(39219855, 2400),
+    heroAlt: "Two colleagues mapping a workflow with sticky notes on a wall",
+    band: px(6592358, 2000),
+    bandAlt: "Hand placing a sticky note on a planning board",
+  },
+  "crm-services": {
+    hero: px(7731372, 1400),
+    heroAlt: "Two colleagues reviewing work together on a laptop",
+    band: px(8301225, 2000),
+    bandAlt: "Team meeting around a table in a bright office",
+  },
+  "strategic-planning": {
+    hero: px(39219951, 2400),
+    heroAlt: "Strategist reviewing a wall of planning notes",
+    band: px(7583440, 2000),
+    bandAlt: "Desk with a laptop, notebooks and planning tabs",
+  },
+  "pr-events": {
+    hero: px(2510430, 1400),
+    heroAlt: "Crew filming guests at a live event venue",
+    band: px(6883801, 2000),
+    bandAlt: "Event team reviewing footage together on a monitor",
+  },
+};

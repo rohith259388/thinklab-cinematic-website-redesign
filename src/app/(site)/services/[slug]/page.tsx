@@ -4,7 +4,7 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { serviceDetails } from '@/lib/live';
 import { resolveRedirect } from '@/lib/cms/public';
 import { relatedLinks } from '@/lib/related';
-import DetailPage from '@/components/content/DetailPage';
+import ServiceLanding from '@/components/landing/ServiceLanding';
 import { BRAND } from '@/lib/content';
 import { normalizeTitle } from '@/lib/seo';
 
@@ -63,7 +63,7 @@ export default async function Page({ params }: Props) {
           ]),
         }}
       />
-      <DetailPage entry={entry} page="services" back="/services" label="Services" related={await relatedLinks('services', entry)} />
+      <ServiceLanding entry={entry} related={await relatedLinks('services', entry)} />
     </CmsPage>
   );
 }

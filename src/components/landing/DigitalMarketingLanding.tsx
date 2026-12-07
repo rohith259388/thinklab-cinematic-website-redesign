@@ -35,13 +35,13 @@ export default function DigitalMarketingLanding() {
       {/* HERO — asymmetric */}
       <section className="relative overflow-hidden bg-lp-ink">
         <div className="pointer-events-none absolute right-0 top-0 h-[700px] w-[700px] rounded-full bg-lp-lav/10 blur-[160px]" />
-        <div className="relative mx-auto grid min-h-screen max-w-[1440px] gap-12 px-6 pb-20 pt-32 md:px-10 lg:grid-cols-12 lg:items-end lg:pt-36">
-          <div className="animate-lp-rise lg:col-span-7 lg:pb-10">
+        <div className="relative mx-auto grid min-h-[85vh] max-w-[1440px] gap-12 px-6 pb-20 pt-28 md:px-10 md:pb-24 md:pt-32 lg:grid-cols-12 lg:items-center">
+          <div className="animate-lp-rise lg:col-span-7">
             <Eyebrow className="text-lp-lav">Digital Marketing Agency</Eyebrow>
-            <h1 className="mt-8 text-[12.5vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[112px]">
+            <h1 className="mt-6 text-[12.5vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[112px]">
               Turn your digital presence into your next <span className="text-lp-lav">advantage.</span>
             </h1>
-            <div className="mt-12 grid gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="mt-9 grid gap-7 sm:grid-cols-[1fr_auto] sm:items-center">
               <p className="max-w-lg text-lg leading-relaxed text-lp-cream/65">
                 Your audience is online. Your competitors are online. Your next opportunity is online too. We bring creativity, strategy and digital expertise together to help your business build a stronger presence.
               </p>
