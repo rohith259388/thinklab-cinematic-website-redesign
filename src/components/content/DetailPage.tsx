@@ -84,7 +84,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
     return () => ctx.revert();
   }, [projectHero, editing, entry.slug, doc]);
   return <><StageSetter page={page} />{projectHero && <ProjectHero slug={entry.slug} title={entry.title} summary={entry.summary} category={entry.category} date={entry.date} image={entry.image} imageSize={entry.imageSize} alt={altText} back={back} label={label} />}<div ref={body} className={projectHero ? 'project-detail-body' : 'ink-surface'} {...(projectHero ? { 'data-light-surface': '' } : {})}>{!projectHero && <header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{unifiedLayout ? (
-    <div className="detail-header-grid mt-6">
+    <div className={`detail-header-grid mt-6${isJob ? ' detail-header-grid--solo' : ''}`}>
       <div className="detail-header-main">
         <Reveal>
           <h1 data-cms-entry="title">{entry.title}</h1>
@@ -99,11 +99,14 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
           )}
         </Reveal>
       </div>
-      <div className="detail-header-aside">
-        <Reveal delay={0.2}>
-          <GrowCtaCard />
-        </Reveal>
-      </div>
+      {/* Job pages keep their own "Apply" call to action; no growth-session card there. */}
+      {!isJob && (
+        <div className="detail-header-aside">
+          <Reveal delay={0.2}>
+            <GrowCtaCard />
+          </Reveal>
+        </div>
+      )}
     </div>
   ) : (
     <Reveal><h1 data-cms-entry="title">{entry.title}</h1><p className="micro-label">{entry.category}{entry.date && ` / ${entry.date}`}</p><p data-cms-entry="summary" className="detail-deck mt-7">{entry.summary}</p></Reveal>

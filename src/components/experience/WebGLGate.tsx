@@ -8,12 +8,29 @@ import React, { useSyncExternalStore } from 'react';
 // it's off — so every extra attempt was another copy of that message.
 let cached: boolean | null = null;
 
+/** Renderers that draw on the CPU: a full-screen live scene can never be smooth on them. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i;
+
+/**
+ * WebGL that is actually hardware accelerated. Without a real GPU (software rendering,
+ * blocklisted drivers, VMs) the browser reports a "major performance caveat" or a
+ * software renderer, and the site keeps its static background instead.
+ */
 export function hasWebGL(): boolean {
   if (typeof document === 'undefined') return false;
   if (cached !== null) return cached;
   try {
     const canvas = document.createElement('canvas');
-    cached = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    const opts = { failIfMajorPerformanceCaveat: true } as WebGLContextAttributes;
+    const gl = (canvas.getContext('webgl2', opts) || canvas.getContext('webgl', opts)) as WebGLRenderingContext | null;
+    if (!gl) {
+      cached = false;
+    } else {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+      cached = !SOFTWARE.test(renderer);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
   } catch {
     cached = false;
   }

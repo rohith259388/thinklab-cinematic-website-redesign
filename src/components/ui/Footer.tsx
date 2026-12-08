@@ -127,21 +127,24 @@ export default function Footer() {
           target="_blank"
           rel="noreferrer"
         >
-          Instagram ↗
+          Instagram
+          <ArrowUpRight size={14} />
         </a>
         <a
           href="https://au.linkedin.com/company/think-lab-digital-solutions"
           target="_blank"
           rel="noreferrer"
         >
-          LinkedIn ↗
+          LinkedIn
+          <ArrowUpRight size={14} />
         </a>
         <a
           href="https://www.facebook.com/share/1CL8BgY2jp/"
           target="_blank"
           rel="noreferrer"
         >
-          Facebook ↗
+          Facebook
+          <ArrowUpRight size={14} />
         </a>
       </div>
       <div className="footer-baseline">

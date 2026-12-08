@@ -319,7 +319,7 @@ export function CanvasProvider({
       }}
     >
       {initial.previewId && (
-        <style>{`.grain::after{animation:none !important;display:none !important}[data-cms-field],[data-cms-entry],[data-cms-section],[data-cms-edit],[data-cms-pick],.journey-caption,.journey-finale{pointer-events:auto !important}[data-cms-field]:hover,[data-cms-entry]:hover,[data-cms-edit]:hover{outline:2px solid #8c64ff !important;outline-offset:3px;cursor:text !important;background:rgba(140,100,255,0.12);border-radius:4px}[data-cms-pick]:hover{outline:2px solid #8c64ff !important;outline-offset:3px;cursor:pointer !important}[data-cms-section]:hover{outline:1px dashed rgba(140,100,255,.7);outline-offset:-4px;cursor:pointer}[data-cms-field],[data-cms-section]{scroll-margin-top:100px}`}</style>
+        <style>{`.grain::after{animation:none !important;display:none !important}[data-cms-field],[data-cms-entry],[data-cms-section],[data-cms-edit],[data-cms-pick],.journey-finale{pointer-events:auto !important}[data-cms-field]:hover,[data-cms-entry]:hover,[data-cms-edit]:hover{outline:2px solid #8c64ff !important;outline-offset:3px;cursor:text !important;background:rgba(140,100,255,0.12);border-radius:4px}[data-cms-pick]:hover{outline:2px solid #8c64ff !important;outline-offset:3px;cursor:pointer !important}[data-cms-section]:hover{outline:1px dashed rgba(140,100,255,.7);outline-offset:-4px;cursor:pointer}[data-cms-field],[data-cms-section]{scroll-margin-top:100px}`}</style>
       )}
       {children}
     </Context.Provider>

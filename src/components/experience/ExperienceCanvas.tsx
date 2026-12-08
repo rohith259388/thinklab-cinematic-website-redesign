@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
@@ -10,6 +10,7 @@ import Bulb from './Bulb';
 import Particles from './Particles';
 import Lattice from './Lattice';
 import { createStudioEnvironment } from './StudioEnvironment';
+import { isCovered, scrollIdle, subscribeCovered } from './occlusion';
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -159,26 +160,94 @@ const subscribeVisibility = (cb: () => void) => {
 const isHidden = () => document.hidden;
 
 /**
- * If the scene can't hold ~45fps (sampled over ~2s), drop to 1x pixel ratio once.
- * The organism is a soft, blurred background, so the lost sharpness is barely visible,
- * but on a struggling GPU it's the difference between smooth and choppy page scrolling.
+ * Quality governor: watches the real frame rate while the scene is drawing and steps
+ * quality down until the device holds ~50fps, so scrolling stays smooth on weak GPUs.
+ *   level 1 → pixel ratio 1
+ *   level 2 → pixel ratio 0.75, bloom off
+ *   level 3 → pixel ratio 0.6, bloom off, scene drawn at 30fps (page scroll stays 60)
+ * It only ever steps down: oscillating quality is more visible than a slightly softer scene.
  */
-function AdaptiveDpr() {
-  const setDpr = useThree((s) => s.setDpr);
-  const acc = useRef({ time: 0, frames: 0, done: false });
+/*   level 4 → "still": the scene keeps its last frame and stops drawing (last resort). */
+const MAX_LEVEL = 4;
+function QualityGovernor({
+  level,
+  warm,
+  onDrop,
+  onSettle,
+}: {
+  level: number;
+  warm: boolean;
+  onDrop: (steps: number) => void;
+  onSettle: () => void;
+}) {
+  const acc = useRef({ time: 0, frames: 0, settle: 0, verdicts: 0 });
+  useEffect(() => {
+    // Give each new level a moment to settle before judging it.
+    acc.current = { ...acc.current, time: 0, frames: 0, settle: 0.4 };
+  }, [level]);
   useFrame((_, dt) => {
     const a = acc.current;
-    if (a.done) return;
+    if (level >= MAX_LEVEL) return;
+    if (a.settle > 0) {
+      a.settle -= Math.min(dt, 0.25);
+      return;
+    }
     a.time += Math.min(dt, 0.25);
     a.frames++;
-    if (a.time < 2) return;
-    if (a.frames / a.time < 45) {
-      setDpr(1);
-      a.done = true;
-    }
+    // Quick verdicts during the warm-up (before anyone scrolls), calmer ones afterwards.
+    if (a.time < (warm ? 0.8 : 1.5)) return;
+    const fps = a.frames / a.time;
     a.time = 0;
     a.frames = 0;
+    a.verdicts++;
+    if (fps >= 50) {
+      if (warm) onSettle();
+      return;
+    }
+    // Never change quality mid-gesture: switching rebuilds buffers and would itself stutter.
+    if (!warm && !scrollIdle()) return;
+    // Even the lightest scene can't keep up: hold the last frame instead of dragging the page.
+    if (level >= 3) {
+      if (fps < 24) onDrop(1);
+      if (warm) onSettle();
+      return;
+    }
+    onDrop(fps < 25 ? 2 : 1);
+    if (warm && a.verdicts >= 4) onSettle();
   });
+  return null;
+}
+
+/**
+ * Compile every shader up front, so the first visible frame never stalls on it.
+ * compileAsync uses the driver's parallel compile (KHR_parallel_shader_compile) where
+ * available, so it doesn't block the main thread while the page is loading.
+ */
+function Precompile() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    gl.compileAsync(scene, camera).catch(() => {
+      /* the first frame will compile instead */
+    });
+  }, [gl, scene, camera]);
+  return null;
+}
+
+/** Draws the scene at ~30fps (level 3) without touching the page's own 60fps scrolling. */
+function HalfRate({ active }: { active: boolean }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (!active) return;
+    let id = 0;
+    let odd = false;
+    const tick = () => {
+      odd = !odd;
+      if (odd) invalidate();
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [active, invalidate]);
   return null;
 }
 
@@ -192,31 +261,58 @@ export default function ExperienceCanvas() {
   // are free for the panel morph — matters most on low-power Windows/Android devices.
   const transitioning = useSyncExternalStore(subscribePt, ptActive, () => false);
   const hidden = useSyncExternalStore(subscribeVisibility, isHidden, () => false);
-  const paused = transitioning || hidden;
+  // Fully behind opaque content (paper panels, page body, footer): nothing to draw.
+  const covered = useSyncExternalStore(subscribeCovered, isCovered, () => false);
+  // Warm-up: draw even when covered until the quality level has settled (judged on frames
+  // actually drawn, so one slow first frame can't cut it short), so shaders compile and
+  // quality is decided at load, not in the middle of the reader's first scroll.
+  const [warm, setWarm] = useState(true);
+  const settle = useCallback(() => setWarm(false), []);
+  useEffect(() => {
+    const t = window.setTimeout(settle, 12000);
+    return () => window.clearTimeout(t);
+  }, [settle]);
+
+  // Start lower on modest hardware; the governor refines it from the real frame rate.
+  const [level, setLevel] = useState(() => (quality === 'low' ? 2 : 0));
+  const still = level >= MAX_LEVEL;
+  const paused = transitioning || hidden || still || (covered && !warm);
+  const drop = useCallback((steps: number) => setLevel((l) => Math.min(MAX_LEVEL, l + steps)), []);
+  const bloom = quality !== 'low' && level < 2;
+  const dprCap = level >= 3 ? 0.6 : level >= 2 ? 0.75 : level >= 1 ? 1 : null;
+
+  // Exposed for diagnostics (and CSS hooks): current quality level and whether drawing is paused.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.glLevel = String(level);
+    root.dataset.glPaused = paused ? '1' : '0';
+  }, [level, paused]);
 
   useEffect(() => {
     motion.reduced = quality === 'low';
   }, [quality]);
 
-  const effectiveMultisampling = isCmsPreview ? 0 : quality === 'high' ? 2 : 0;
+  const effectiveMultisampling = isCmsPreview || level > 0 ? 0 : quality === 'high' ? 2 : 0;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
-        frameloop={paused ? 'never' : 'always'}
+        frameloop={paused ? 'never' : level >= 3 ? 'demand' : 'always'}
         // Capped lower than before (1.8 / 1.5): this full-screen canvas redraws every frame
         // behind the page, and pixel count is what decides whether scrolling stays smooth.
         // Inside the scaled CMS preview iframe, lock DPR to 1 to avoid WebGL resize flashes.
-        dpr={isCmsPreview ? 1 : quality === 'high' ? [1, 1.5] : quality === 'mid' ? [1, 1.25] : 1}
+        dpr={isCmsPreview ? 1 : dprCap ?? (quality === 'high' ? [1, 1.5] : quality === 'mid' ? [1, 1.25] : 1)}
         camera={{ fov: 40, near: 0.1, far: 60, position: [0, 0.05, 6.4] }}
         // With the EffectComposer active the scene renders into the composer's own target,
         // so canvas-level antialiasing would be wasted work; only 'low' (no composer) uses it.
         gl={{ antialias: quality === 'low', alpha: false, stencil: false, powerPreference: 'high-performance' }}
         style={{ pointerEvents: 'none' }}
       >
-        {!isCmsPreview && <AdaptiveDpr />}
+        <Precompile />
+        {!isCmsPreview && !paused && <QualityGovernor level={level} warm={warm} onDrop={drop} onSettle={settle} />}
+        <HalfRate active={!paused && level >= 3} />
         <Rig fx={quality !== 'low'} />
-        {quality !== 'low' && (
+        {bloom && (
           <EffectComposer multisampling={effectiveMultisampling}>
             <Bloom mipmapBlur intensity={0.52} luminanceThreshold={0.55} luminanceSmoothing={0.28} radius={0.5} />
             <Vignette offset={0.24} darkness={0.72} />

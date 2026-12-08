@@ -47,6 +47,9 @@ export default function GrowCtaCard({
           // Sits in the first screen wherever it's used (blog index and article pages), and
           // is often the largest element there on phones, so it must not be lazy-loaded.
           loading="eager"
+          // Shown at roughly 45% of a ~460px card: without sizes Next.js assumed full width
+          // and sent the 1200px file to phones.
+          sizes="(max-width: 640px) 45vw, 260px"
           className="h-full w-auto object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-105 group-hover:translate-x-1 filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]"
         />
       </div>

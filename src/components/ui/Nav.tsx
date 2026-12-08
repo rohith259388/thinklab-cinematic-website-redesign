@@ -1,7 +1,7 @@
 'use client';
 
 import { CmsText, CmsLink, useCanvasContent } from '@/components/cms/Canvas';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -51,11 +51,50 @@ export default function Nav() {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
   const [light, setLight] = useState(false);
-  const { menu } = useCanvasContent();
+  const { menu, global } = useCanvasContent();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const barLinks = useRef<HTMLDivElement>(null);
+  const underline = useRef<HTMLSpanElement>(null);
+
+  // Desktop bar: Home is the logo and Contact is "Let's talk", so the bar
+  // carries the rest plus any pages added to the menu from the CMS.
+  const desktopLinks = [
+    ...NAV.map((item, i) => ({
+      href: item.href,
+      label: global?.fields[`nav.${i}.label`] ?? item.label,
+      field: `nav.${i}` as string | null,
+    })).filter((l) => l.href !== '/' && l.href !== '/contact'),
+    ...(menu ?? []).map((item) => ({ href: item.href, label: item.title, field: null as string | null })),
+  ];
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  /** Glide the underline to `el`, else back to the current page's link (or fade out). */
+  const moveUnderline = useCallback((el?: HTMLElement | null) => {
+    const line = underline.current;
+    const wrap = barLinks.current;
+    if (!line || !wrap) return;
+    const target = el ?? wrap.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!target || !wrap.offsetWidth) {
+      line.style.opacity = '0';
+      return;
+    }
+    const label = target.querySelector<HTMLElement>('.bar-link-text') ?? target;
+    line.style.opacity = '1';
+    line.style.width = `${label.offsetWidth}px`;
+    line.style.transform = `translate3d(${target.offsetLeft + label.offsetLeft}px, 0, 0)`;
+  }, []);
+
+  useLayoutEffect(() => {
+    moveUnderline();
+    const onResize = () => moveUnderline();
+    window.addEventListener('resize', onResize);
+    document.fonts?.ready.then(onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [pathname, moveUnderline]);
+
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -138,11 +177,30 @@ export default function Nav() {
             />
           </div>
         </Link>
-        <span className="nav-descriptor">
-          <CmsText global field="header.descriptor">
-            Ideas into impact.<br />Independent digital studio.
-          </CmsText>
-        </span>
+        <nav className="bar-links" aria-label="Main navigation">
+          <div ref={barLinks} className="bar-links-inner" onMouseLeave={() => moveUnderline()}>
+            {desktopLinks.map((l) => {
+              const shared = {
+                className: 'bar-link',
+                'aria-current': isActive(l.href) ? ('page' as const) : undefined,
+                onMouseEnter: (e: React.MouseEvent<HTMLAnchorElement>) => moveUnderline(e.currentTarget),
+                onFocus: (e: React.FocusEvent<HTMLAnchorElement>) => moveUnderline(e.currentTarget),
+                onBlur: () => moveUnderline(),
+              };
+              const text = (
+                <span className="bar-link-text">
+                  {l.field ? <CmsText global field={`${l.field}.label`}>{l.label}</CmsText> : l.label}
+                </span>
+              );
+              return l.field ? (
+                <CmsLink key={l.href} global field={l.field} href={l.href} {...shared}>{text}</CmsLink>
+              ) : (
+                <Link key={l.href} href={l.href} {...shared}>{text}</Link>
+              );
+            })}
+            <span ref={underline} className="bar-underline" aria-hidden="true" />
+          </div>
+        </nav>
         <div className="nav-actions">
           <CmsLink global field="header.cta" href="/contact" className="nav-contact">
             <CmsText global field="header.cta">Let’s talk</CmsText> <ArrowUpRight size={16} />

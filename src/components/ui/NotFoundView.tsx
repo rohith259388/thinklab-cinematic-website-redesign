@@ -26,6 +26,10 @@ export default function NotFoundView({ standalone = false }: { standalone?: bool
               alt="Thinklab Digital Solutions"
               width={913}
               height={292}
+              // This view is pre-rendered as every page's not-found fallback; a non-lazy <img>
+              // in a server component makes React preload it on every page (49 KB, high priority).
+              loading="lazy"
+              decoding="async"
               className="h-8 sm:h-9 w-auto object-contain"
             />
           </Link>

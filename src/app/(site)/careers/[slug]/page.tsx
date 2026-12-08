@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/cms/public";
 import { withSafeHtml } from '@/lib/cms/safe-html';
-import DetailPage from "@/components/content/DetailPage";
+import JobTemplate from "@/components/content/JobTemplate";
 import { BRAND } from "@/lib/content";
 import { isoDate, stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
@@ -40,7 +40,8 @@ export default async function Page({ params }: Props) {
     if (redir.code === 301) permanentRedirect(redir.to);
     redirect(redir.to);
   }
-  const entry = (await entries("careers")).find((e) => e.slug === slug);
+  const all = await entries("careers");
+  const entry = all.find((e) => e.slug === slug);
   if (!entry) {
     if (await databaseDown()) throw new Error('Content temporarily unavailable');
     notFound();
@@ -80,6 +81,15 @@ export default async function Page({ params }: Props) {
   // The comma-separated text is sometimes the real state (already correct) and sometimes an
   // office/sub-location (wrongly used as the state before) — only the latter is a street address.
   const officeDetail = trailing && trailing.toLowerCase() !== (city && CITY_REGION[city] || '').toLowerCase() ? trailing : undefined;
+  // Other live roles, with their location line as a hint.
+  const others = all
+    .filter((e) => !e.archive && e.slug !== slug)
+    .slice(0, 6)
+    .map((e) => ({
+      title: e.title,
+      href: `/careers/${e.slug}`,
+      meta: e.blocks.find((b) => b.text.startsWith("Location:"))?.text.replace("Location: ", ""),
+    }));
   return (
     <CmsPage path={`/careers/${slug}`}>
       <script
@@ -121,7 +131,7 @@ export default async function Page({ params }: Props) {
           ]).replace(/</g, "\\u003c"),
         }}
       />
-      <DetailPage entry={withSafeHtml(entry)} page="about" back="/careers" label="Careers" />
+      <JobTemplate entry={withSafeHtml(entry)} others={others} />
     </CmsPage>
   );
 }

@@ -5,7 +5,7 @@ import { toProjectCard } from "@/lib/live";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight, Mail, Phone, Plus, Star } from "lucide-react";
+import { ArrowUpRight, Mail, Phone, Star } from "lucide-react";
 import {
   BRAND,
   SERVICES,
@@ -61,8 +61,8 @@ export default async function HomePage() {
   ]);
   const projectCards = projects.map(toProjectCard);
 
-  // Four primary services from main website
-  const primaryServices = SERVICES.slice(0, 4);
+  // Every service, in site order
+  const primaryServices = SERVICES;
 
   // Latest insights: newly created insights appear on top (5 blogs in balanced 2+3 Bento layout)
   const homeInsights = (articles && articles.length > 0)
@@ -104,12 +104,6 @@ export default async function HomePage() {
           <div className="studio-content">
             {/* 1. SERVICES */}
             <section id="services" className="services-section section-pad">
-              <div className="section-index">
-                <span>
-                  <Plus size={14} /> <CmsText field="home.services.number">01 / WHAT WE DO</CmsText>
-                </span>
-                <span><CmsText field="home.services.kicker">CONNECTED BY DESIGN.</CmsText></span>
-              </div>
               <div className="services-grid">
                 <div className="services-intro">
                   <h2>
@@ -148,11 +142,13 @@ export default async function HomePage() {
                               {s.title.replace("Workflow/AI", "Workflow / AI")}
                             </CmsText>
                           </h3>
-                          <p className="line-clamp-2">
-                            <CmsText field={`home.service.${i}.desc`}>
-                              {s.description}
-                            </CmsText>
-                          </p>
+                          <div className="service-row-desc">
+                            <p className="line-clamp-2">
+                              <CmsText field={`home.service.${i}.desc`}>
+                                {s.description}
+                              </CmsText>
+                            </p>
+                          </div>
                         </div>
                         <ArrowUpRight size={23} />
                       </Link>
@@ -164,12 +160,6 @@ export default async function HomePage() {
 
             {/* 2. HOW WE WORK (PROCESS) */}
             <section className="process-section section-pad">
-              <div className="section-index">
-                <span>
-                  <Plus size={14} /> <CmsText field="home.process.number">02 / HOW WE THINK</CmsText>
-                </span>
-                <span><CmsText field="home.process.kicker">FROM POSSIBILITY TO PROGRESS.</CmsText></span>
-              </div>
               <div className="section-heading">
                 <h2>
                   <CmsText field="home.process.title" split><SplitWords text="Great work." /></CmsText>
@@ -200,12 +190,6 @@ export default async function HomePage() {
 
             {/* 3. PROJECTS */}
             <section id="works" className="selected-work section-pad">
-              <div className="section-index">
-                <span>
-                  <Plus size={14} /> <CmsText field="home.projects.number">03 / SELECTED WORK</CmsText>
-                </span>
-                <span><CmsText field="home.projects.kicker">THINKING MADE TANGIBLE.</CmsText></span>
-              </div>
               <div className="section-heading">
                 <h2>
                   <CmsText field="home.projects.title" split><SplitWords text="Projects" /></CmsText>
@@ -235,12 +219,6 @@ export default async function HomePage() {
 
             {/* 4. TESTIMONIALS */}
             <section className="testimonials-section section-pad">
-              <div className="section-index">
-                <span>
-                  <Plus size={14} /> <CmsText field="home.testimonials.number">04 / CLIENT FEEDBACK</CmsText>
-                </span>
-                <span><CmsText field="home.testimonials.kicker">PROVEN RESULTS. TRUSTED PARTNERSHIPS.</CmsText></span>
-              </div>
               <div className="section-heading">
                 <h2>
                   <CmsText field="home.testimonials.title" split><SplitWords text="In their" /></CmsText>
@@ -272,12 +250,6 @@ export default async function HomePage() {
 
             {/* 5. ABOUT US */}
             <section id="studio" className="studio-intro section-pad">
-              <div className="section-index">
-                <span>
-                  <Plus size={14} /> <CmsText field="home.intro.number">05 / WHO WE ARE</CmsText>
-                </span>
-                <span><CmsText field="home.intro.kicker">CURIOUS MINDS. SHARED AMBITION.</CmsText></span>
-              </div>
               <div className="intro-grid">
                 <Reveal>
                   <span className="intro-symbol" aria-hidden="true">
@@ -330,9 +302,6 @@ export default async function HomePage() {
             {/* 6. FAQ'S */}
             <section className="faq-section section-pad">
               <div>
-                <span className="micro-label">
-                  <CmsText field="home.faq.kicker">A LITTLE MORE CLARITY</CmsText>
-                </span>
                 <h2>
                   <CmsText field="home.faq.title">Frequently Asked</CmsText>
                   <br />
@@ -347,12 +316,6 @@ export default async function HomePage() {
 
             {/* 7. INSIGHTS */}
             <section className="insights-section section-pad">
-              <div className="section-index">
-                <span>
-                  <Plus size={14} /> <CmsText field="home.insights.number">06 / INSIGHTS</CmsText>
-                </span>
-                <span><CmsText field="home.insights.kicker">PERSPECTIVES &amp; STRATEGY.</CmsText></span>
-              </div>
               <div className="section-heading">
                 <h2>
                   <CmsText field="home.insights.title" split><SplitWords text="Dive into our collection of" /></CmsText>
@@ -378,57 +341,9 @@ export default async function HomePage() {
               <InsightsBento insights={homeInsights} />
             </section>
 
-            {/* 8. BANNER (BRAND PHILOSOPHY / WHY CHOOSE US) */}
-            <section className="possibility-panel" aria-label="Why Thinklab Digital Solutions Stands Out">
-              <div className="possibility-orbit" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </div>
-              <span className="micro-label">
-                <CmsText field="home.philosophy.kicker">WHY THINKLAB DIGITAL SOLUTIONS STANDS OUT</CmsText>
-              </span>
-              <h2>
-                <span className="block">
-                  <CmsText field="home.philosophy.title" split><SplitWords text="What if" /></CmsText>
-                </span>
-                <span className="block">
-                  <CmsText field="home.philosophy.title2" split><SplitWords text="became" /></CmsText>
-                </span>
-                <em className="block not-italic text-[#d0baff]">
-                  <CmsText field="home.philosophy.accent" split><SplitWords text="what’s next?" /></CmsText>
-                </em>
-              </h2>
-              <div className="relative z-10 max-w-xl space-y-4 my-6 text-white/80 text-left">
-                <p>
-                  <CmsText field="home.philosophy.body1">
-                    We combine strategic digital marketing, high performance website development, and intelligent automation to help businesses increase traffic, generate qualified leads, and grow revenue consistently.
-                  </CmsText>
-                </p>
-                <p>
-                  <CmsText field="home.philosophy.body2">
-                    Our approach focuses on measurable results, transparent reporting, and continuous optimisation to ensure long-term digital success.
-                  </CmsText>
-                </p>
-              </div>
-
-              <Link
-                href="/contact"
-                className="possibility-link"
-                aria-label="Explore what is possible together"
-              >
-                <ArrowUpRight size={36} />
-              </Link>
-            </section>
-
             {/* 9. CONTACT */}
             <section id="contact" className="home-contact" aria-label="Contact Thinklab">
               <div className="home-contact-intro">
-                <span className="micro-label">
-                  <CmsText field="home.contact.kicker">07 / GET IN TOUCH</CmsText>
-                </span>
                 <h2>
                   <CmsText field="home.contact.title" split><SplitWords text="It starts with" /></CmsText>
                   <br />

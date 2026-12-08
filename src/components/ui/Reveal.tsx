@@ -1,12 +1,17 @@
 'use client';
 
-import { useRef, type ReactNode, type CSSProperties } from 'react';
-import { ensureGsap } from '@/lib/gsap';
+import { Fragment, useRef, type ReactNode, type CSSProperties } from 'react';
 import { useIsoLayoutEffect } from '@/lib/useIsoLayoutEffect';
+import { prefersReducedMotion, watchInView } from '@/lib/inview';
 
 /**
  * Motion language: nothing fades, everything transforms and grows.
  * Elements rise out of darkness like molten material finding shape.
+ *
+ * Driven by CSS transitions and one shared IntersectionObserver (lib/inview), not a
+ * GSAP tween + ScrollTrigger per element: hydrating ~170 of these used to cost the
+ * main thread hundreds of ms on mid-range phones. Looks and timing are unchanged
+ * (the cubic-béziers below are GSAP's power3/power4 curves). See .rv/.sw/.el in globals.css.
  */
 
 export function Reveal({
@@ -27,26 +32,25 @@ export function Reveal({
   const ref = useRef<HTMLDivElement>(null);
 
   useIsoLayoutEffect(() => {
-    const { gsap } = ensureGsap();
     const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { y, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          force3D: true,
-          duration: 1.1,
-          delay,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: once ? 'play none none none' : 'play reverse play reverse' },
-        },
-      );
-    });
-    return () => ctx.revert();
+    if (!el || prefersReducedMotion()) return;
+    el.style.setProperty('--rv-y', `${y}px`);
+    el.style.setProperty('--rv-delay', `${delay}s`);
+    el.classList.add('rv');
+    let stop = () => {};
+    stop = watchInView(
+      el,
+      12,
+      () => {
+        el.classList.add('rv-in');
+        if (once) stop();
+      },
+      once ? undefined : () => el.classList.remove('rv-in'),
+    );
+    return () => {
+      stop();
+      el.classList.remove('rv', 'rv-in');
+    };
   }, [delay, y, once]);
 
   return (
@@ -61,38 +65,35 @@ export function SplitWords({ text, className = '', delay = 0, stagger = 0.055 }:
   const ref = useRef<HTMLSpanElement>(null);
 
   useIsoLayoutEffect(() => {
-    const { gsap } = ensureGsap();
     const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ctx = gsap.context(() => {
-      const words = el.querySelectorAll('[data-word-inner]');
-      gsap.fromTo(
-        words,
-        { yPercent: 118, rotate: 4 },
-        {
-          yPercent: 0,
-          rotate: 0,
-          duration: 1.15,
-          delay,
-          stagger,
-          ease: 'power4.out',
-          scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' },
-        },
-      );
+    if (!el || prefersReducedMotion()) return;
+    el.style.setProperty('--sw-delay', `${delay}s`);
+    el.style.setProperty('--sw-stagger', `${stagger}s`);
+    el.classList.add('sw');
+    let stop = () => {};
+    stop = watchInView(el, 10, () => {
+      el.classList.add('sw-in');
+      stop();
     });
-    return () => ctx.revert();
+    return () => {
+      stop();
+      el.classList.remove('sw', 'sw-in');
+    };
   }, [delay, stagger]);
 
+  const words = text.split(' ');
   return (
     <span ref={ref} className={className} aria-label={text} role="text">
-      {text.split(' ').map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] pr-[0.15em] -mr-[0.15em] align-bottom" aria-hidden="true">
-          <span data-word-inner className="inline-block will-change-transform">
-            {w}
-            {i < text.split(' ').length - 1 ? ' ' : ''}
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] pr-[0.15em] -mr-[0.15em] align-bottom" aria-hidden="true">
+            <span data-word-inner className="inline-block" style={{ '--i': i } as CSSProperties}>
+              {w}
+            </span>
           </span>
-        </span>
+          {/* The space sits between the word boxes: inside an inline-block a trailing space is dropped. */}
+          {i < words.length - 1 ? ' ' : null}
+        </Fragment>
       ))}
     </span>
   );
@@ -115,23 +116,25 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
 
   useIsoLayoutEffect(() => {
-    const { gsap } = ensureGsap();
     const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const state = { v: 0 };
-    const ctx = gsap.context(() => {
-      gsap.to(state, {
-        v: end,
-        duration,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 92%', toggleActions: 'play none none none' },
-        onUpdate: () => {
-          el.textContent = `${prefix}${Math.round(state.v)}${suffix}`;
-        },
-      });
+    if (!el || prefersReducedMotion()) return;
+    let raf = 0;
+    let stop = () => {};
+    stop = watchInView(el, 8, () => {
+      stop();
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / (duration * 1000));
+        const eased = 1 - (1 - t) * (1 - t); // power2.out
+        el.textContent = `${prefix}${Math.round(end * eased)}${suffix}`;
+        if (t < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     });
-    return () => ctx.revert();
+    return () => {
+      stop();
+      cancelAnimationFrame(raf);
+    };
   }, [end, prefix, suffix, duration]);
 
   return (
@@ -146,24 +149,18 @@ export function EnergyLine({ className = '' }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useIsoLayoutEffect(() => {
-    const { gsap } = ensureGsap();
     const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { scaleX: 0, opacity: 0 },
-        {
-          scaleX: 1,
-          opacity: 1,
-          duration: 1.4,
-          ease: 'power3.inOut',
-          scrollTrigger: { trigger: el, start: 'top 92%', toggleActions: 'play none none none' },
-        },
-      );
+    if (!el || prefersReducedMotion()) return;
+    el.classList.add('el-wait');
+    let stop = () => {};
+    stop = watchInView(el, 8, () => {
+      el.classList.add('el-in');
+      stop();
     });
-    return () => ctx.revert();
+    return () => {
+      stop();
+      el.classList.remove('el-wait', 'el-in');
+    };
   }, []);
 
   return <div ref={ref} className={`energy-line ${className}`} />;

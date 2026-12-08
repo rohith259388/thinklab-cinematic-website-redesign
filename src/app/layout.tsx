@@ -1,33 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { League_Spartan, Space_Grotesk, IBM_Plex_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { BRAND } from '@/lib/content';
 import ServiceWorker from '@/components/ui/ServiceWorker';
 
-// League Spartan is the body/display font (--font-display, --font-body) used for the
-// hero heading — the only one worth preloading. Space Grotesk has exactly one
-// narrow use (studio.css) and IBM Plex Mono, despite appearing in a couple of
-// above-the-fold micro-labels, is small muted text that isn't the LCP element —
-// neither is worth the extra <link rel="preload">.
-const leagueSpartan = League_Spartan({
-  subsets: ['latin'],
+// League Spartan is the one typeface for the whole site: headings, body and the small
+// uppercase labels (--font-grotesk and --font-plex point at it too, see globals.css).
+// Self-hosted (variable font, weights 100–900, Latin subset, SIL Open Font License,
+// from Google Fonts) so it never silently falls back to Arial when Google is unreachable.
+const leagueSpartan = localFont({
+  src: './fonts/LeagueSpartan-Variable.woff2',
+  weight: '100 900',
+  style: 'normal',
   variable: '--font-league-spartan',
   display: 'swap',
-});
-
-const grotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-grotesk',
-  display: 'swap',
-  preload: false,
-});
-
-const plex = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-plex',
-  display: 'swap',
-  preload: false,
+  fallback: ['Arial', 'sans-serif'],
 });
 
 export const metadata: Metadata = {
@@ -133,7 +120,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // suppressHydrationWarning: the inline script below adds the `js` class to <html>
     // before hydration on purpose, so its className never matches the server HTML.
     // This only silences that one attribute check on <html>, not its children.
-    <html lang="en" className={`${leagueSpartan.variable} ${grotesk.variable} ${plex.variable}`} suppressHydrationWarning>
+    <html lang="en" className={leagueSpartan.variable} suppressHydrationWarning>
       <body className="grain overflow-x-clip bg-[#050505] text-[#fcfcf7]">
         {/*
           Runs synchronously before paint. Without it the intro overlay stays
