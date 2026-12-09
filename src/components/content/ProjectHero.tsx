@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ArrowDown, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ensureGsap } from '@/lib/gsap';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import { isProjectCover } from '@/components/transition/cardShader';
@@ -84,8 +85,10 @@ export default function ProjectHero({
       >
         <div className="ph-frame">
           <div className="ph-logo" data-cms-entry="image">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image} alt={alt} {...dims(imageSize)} decoding="async" loading="eager" fetchPriority="high" />
+            {image && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={image} alt={alt} {...dims(imageSize)} decoding="async" loading="eager" fetchPriority="high" />
+            )}
           </div>
           {isCover && <div className="ph-scrim" aria-hidden="true" />}
           <div className="ph-copy" data-pt-copy>
@@ -100,6 +103,13 @@ export default function ProjectHero({
             <p data-cms-entry="summary" className="ph-summary">
               {summary}
             </p>
+            <Link href="/contact" className="hero-cta ph-cta">
+              <span className="hero-cta-spark" aria-hidden="true" />
+              <span className="hero-cta-label">Start a similar project</span>
+              <span className="hero-cta-icon" aria-hidden="true">
+                <ArrowUpRight size={18} />
+              </span>
+            </Link>
           </div>
           <span className="ph-scroll micro-label">
             Scroll <ArrowDown size={14} />

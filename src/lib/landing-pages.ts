@@ -202,3 +202,88 @@ export const SERVICE_IMG: Record<string, { hero: string; heroAlt: string; band: 
     bandAlt: "Event team reviewing footage together on a monitor",
   },
 };
+
+/**
+ * Completed projects shown in the scrolling strip on each /services/[slug] page, keyed by
+ * service slug and in display order. Matched from each project's own case study (what
+ * Thinklab delivered). Slugs missing from the CMS are skipped (Clarins is listed under
+ * both its CMS slug and its original one). A service with no projects here shows every
+ * client under a "Brands that trust Thinklab" heading instead.
+ */
+export const SERVICE_PROJECTS: Record<string, string[]> = {
+  "digital-marketing": [
+    "clarins-australia-seo-ads",
+    "clarins",
+    "sandhatri-amaraone",
+    "urbanfit-gym",
+    "all-aces-australia",
+    "s-b-legal-australia",
+    "lcmb-electricals",
+    "just-in-time-electricals",
+    "avocado-brownies",
+    "bliss-valley",
+    "bhaskara-homes-by-pvr-group",
+    "reform-studios",
+    "elevex-rentals",
+  ],
+  "website-development": [
+    "geeta-home-appliances",
+    "forge-arc-shopify-website-development",
+    "elevex-rentals",
+    "lcmb-electricals",
+    "just-in-time-electricals",
+    "hreemkarpapers",
+    "impactgrad",
+    "sandhatri-amaraone",
+  ],
+  "brand-strategy": [
+    "udyaan-projects",
+    "clarins-australia-seo-ads",
+    "clarins",
+    "urbanfit-gym",
+    "avocado-brownies",
+    "reform-studios",
+    "bliss-valley",
+    "bhaskara-homes-by-pvr-group",
+  ],
+  "workflow-automation": ["amigo-ai"],
+  "strategic-planning": ["udyaan-projects", "bliss-valley", "bhaskara-homes-by-pvr-group", "reform-studios", "avocado-brownies"],
+};
+
+/**
+ * How a client shows in the strip. Default: `/images/live/<slug>_logo.webp`, a copy of the
+ * logo cropped to the mark; `dark` for light-on-dark artwork; `cover` fills the card with the
+ * project's own image; `null` shows the name (no logo on file, only a site screenshot).
+ * Projects not listed here use their own image if it looks like a logo, else their name.
+ */
+export const PROJECT_LOGO: Record<string, { dark?: boolean; cover?: boolean } | null> = {
+  hreemkarpapers: {},
+  "elevex-rentals": {},
+  "geeta-home-appliances": {},
+  "sandhatri-amaraone": {},
+  "udyaan-projects": {},
+  "forge-arc-shopify-website-development": { dark: true },
+  "avocado-brownies": { dark: true },
+  "bliss-valley": {},
+  "bhaskara-homes-by-pvr-group": { dark: true },
+  "reform-studios": {},
+  impactgrad: {},
+  "just-in-time-electricals": {},
+  "lcmb-electricals": {},
+  "urbanfit-gym": {},
+  "amigo-ai": { cover: true },
+  clarins: null,
+  "clarins-australia-seo-ads": null,
+  "all-aces-australia": null,
+  "s-b-legal-australia": null,
+};
+
+export type ServiceProject = {
+  slug: string;
+  title: string;
+  href: string;
+  tags: string;
+  logo?: string;
+  dark?: boolean;
+  cover?: boolean;
+};

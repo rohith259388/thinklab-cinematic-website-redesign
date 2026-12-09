@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
 import type { PageKey } from '@/lib/motion';
 import { Reveal, SplitWords, EnergyLine } from './Reveal';
@@ -35,5 +37,22 @@ export default function PageHero({ page, kicker, title, accent, body, aside, chi
       )}
       <EnergyLine className="mt-14 md:mt-20" />
     </header>
+  );
+}
+
+/** The site's hero button (as on the homepage), linking to the contact page; pass as PageHero children. */
+export function HeroContact({ label = 'Contact Us' }: { label?: string }) {
+  return (
+    <Reveal y={22} delay={0.35} className="inner-hero-actions">
+      <Link href="/contact" className="hero-cta">
+        <span className="hero-cta-spark" aria-hidden="true" />
+        <span className="hero-cta-label">
+          <CmsText field="hero.button">{label}</CmsText>
+        </span>
+        <span className="hero-cta-icon" aria-hidden="true">
+          <ArrowUpRight size={18} />
+        </span>
+      </Link>
+    </Reveal>
   );
 }

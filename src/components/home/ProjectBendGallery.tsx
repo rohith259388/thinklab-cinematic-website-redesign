@@ -362,7 +362,7 @@ export default function ProjectBendGallery({
             className="group block"
             onPointerEnter={() => {
               hovered.current = i;
-              if (!p.archive) pt?.prefetch(p.href, p.image);
+              if (!p.archive && p.image) pt?.prefetch(p.href, p.image);
             }}
             onPointerLeave={() => (hovered.current = -1)}
             onClick={(e) => {
@@ -405,21 +405,30 @@ export default function ProjectBendGallery({
               }`}
             >
               {/* WebGL fallback */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={p.image}
-                alt={p.alt || p.title}
-                {...dims(p.imageSize)}
-                // On /projects the first row is on the first screen (often the LCP): load it at once.
-                loading={aboveFold && i < 2 ? 'eager' : 'lazy'}
-                fetchPriority={aboveFold && i === 0 ? 'high' : undefined}
-                className={
-                  isCover
-                    ? 'absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105'
-                    : 'absolute inset-0 h-full w-full object-contain p-[18%]'
-                }
-                style={{ opacity: gl ? 0 : 1 }}
-              />
+              {p.image ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={p.image}
+                  alt={p.alt || p.title}
+                  {...dims(p.imageSize)}
+                  // On /projects the first row is on the first screen (often the LCP): load it at once.
+                  loading={aboveFold && i < 2 ? 'eager' : 'lazy'}
+                  fetchPriority={aboveFold && i === 0 ? 'high' : undefined}
+                  className={
+                    isCover
+                      ? 'absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105'
+                      : 'absolute inset-0 h-full w-full object-contain p-[18%]'
+                  }
+                  style={{ opacity: gl ? 0 : 1 }}
+                />
+              ) : (
+                <div
+                  className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm font-medium tracking-tight text-[#20211f]/45"
+                  style={{ opacity: gl ? 0 : 1 }}
+                >
+                  {p.title}
+                </div>
+              )}
             </div>
 
             {/* Content text container: follows 3D perspective bend backwards without detaching or shifting upward */}

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { useCanvasContent } from "@/components/cms/Canvas";
 import StageSetter from "@/components/experience/StageSetter";
 import { CONTACT_META, SERVICES } from "@/lib/content";
-import { SERVICE_IMG } from "@/lib/landing-pages";
+import { SERVICE_IMG, type ServiceProject } from "@/lib/landing-pages";
 import type { ContentBlock, LiveEntry } from "@/lib/live";
 import type { RelatedLinks } from "@/lib/related";
 import { normalizeTitle } from "@/lib/seo";
@@ -131,7 +131,46 @@ function parse(blocks: { type: string; text: string }[], summary: string, untitl
   };
 }
 
-export default function ServiceLanding({ entry: original, related }: { entry: LiveEntry; related?: RelatedLinks }) {
+/** One client card in the projects strip: logo plate, name and what was delivered. */
+function ProjectCard({ p, hidden }: { p: ServiceProject; hidden?: boolean }) {
+  return (
+    <Link
+      href={p.href}
+      tabIndex={hidden ? -1 : undefined}
+      className="group/card flex w-[260px] shrink-0 flex-col rounded-[24px] border border-lp-cream/10 bg-lp-ink p-3 transition-colors duration-500 hover:border-lp-lav/60 md:w-[300px]"
+    >
+      <span className={`grid h-[132px] place-items-center overflow-hidden rounded-[18px] md:h-[150px] ${p.cover ? "" : "px-6"} ${p.dark || p.cover ? "border border-lp-cream/10 bg-[#0b0910]" : "bg-white"}`}>
+        {p.logo && p.cover ? (
+          <img src={p.logo} alt={hidden ? "" : p.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105" />
+        ) : p.logo ? (
+          <img src={p.logo} alt={hidden ? "" : `${p.title} logo`} loading="lazy" decoding="async" className="max-h-[78px] max-w-[88%] object-contain transition-transform duration-700 group-hover/card:scale-105" />
+        ) : (
+          <span className="font-lp-serif text-4xl italic tracking-tight text-lp-ink">{p.title}</span>
+        )}
+      </span>
+      <span className="flex items-end justify-between gap-4 px-2 pb-1 pt-4">
+        <span className="min-w-0">
+          <span className="block truncate text-lg font-bold tracking-tight">{p.title}</span>
+          <span className="mt-1 block truncate text-xs text-lp-cream/50">{p.tags}</span>
+        </span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-lp-cream/15 transition-all duration-500 group-hover/card:-rotate-45 group-hover/card:border-lp-lav group-hover/card:bg-lp-lav group-hover/card:text-lp-ink">
+          <Arrow />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export default function ServiceLanding({
+  entry: original,
+  related,
+  projects,
+}: {
+  entry: LiveEntry;
+  related?: RelatedLinks;
+  /** Completed projects for this service; `matched: false` means every client (any matches first). */
+  projects?: { matched: boolean; items: ServiceProject[] };
+}) {
   const canvas = useCanvasContent();
   const entry = canvas.previewId && canvas.page ? { ...original, ...canvas.page } : original;
   const editing = Boolean(canvas.previewId);
@@ -150,6 +189,10 @@ export default function ServiceLanding({ entry: original, related }: { entry: Li
   const cut = title.lastIndexOf(" ");
   const summary = splitSummary(entry.summary);
   const posts = related?.posts ?? [];
+
+  // The strip loops by sliding one copy of the row; short lists repeat so a copy outruns the screen.
+  const strip: ServiceProject[] = [];
+  while (projects?.items.length && strip.length < 8) strip.push(...projects.items);
 
   // Section numbers follow the sections this service actually has.
   const order = ["overview", doc.solutions && "solutions", doc.why && "why", doc.process && "process", doc.voices && "voices", posts.length > 0 && "related"].filter(Boolean);
@@ -221,6 +264,41 @@ export default function ServiceLanding({ entry: original, related }: { entry: Li
                   </div>
                 </div>
               )}
+            </div>
+          </section>
+        )}
+
+        {/* COMPLETED PROJECTS — scrolling client strip */}
+        {strip.length > 0 && (
+          <section aria-labelledby="service-projects" className="bg-lp-ink-2">
+            <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pb-12 pt-20 md:flex-row md:items-end md:justify-between md:px-10 md:pt-24">
+              <Reveal>
+                <Eyebrow className="text-lp-lav">{projects!.matched ? "Completed projects" : "Our clients"}</Eyebrow>
+                <h2 id="service-projects" className="mt-5 max-w-3xl text-4xl font-black leading-[1] tracking-[-0.04em] md:text-6xl">
+                  {projects!.matched ? (
+                    <>Brands we&apos;ve delivered <span className="text-lp-lav">{service?.title ?? title}</span> for.</>
+                  ) : (
+                    <>Brands that trust <span className="text-lp-lav">Thinklab.</span></>
+                  )}
+                </h2>
+              </Reveal>
+              <Link href="/projects" className="inline-flex w-fit shrink-0 items-center gap-2 border-b border-lp-cream/30 pb-1 text-sm font-bold transition-colors hover:border-lp-lav hover:text-lp-lav">
+                View all projects <Arrow />
+              </Link>
+            </div>
+            <div className="pb-24 [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] md:pb-28 motion-reduce:overflow-x-auto">
+              <div
+                className="flex w-max animate-lp-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none"
+                style={{ animationDuration: `${strip.length * 5}s` }}
+              >
+                {[0, 1].map((copy) => (
+                  <div key={copy} className={`flex gap-4 pl-4 ${copy ? "motion-reduce:hidden" : ""}`} aria-hidden={copy ? true : undefined}>
+                    {strip.map((p, k) => (
+                      <ProjectCard key={`${p.slug}-${k}`} p={p} hidden={copy === 1 || k >= (projects?.items.length ?? 0)} />
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         )}

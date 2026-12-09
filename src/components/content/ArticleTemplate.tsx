@@ -11,6 +11,7 @@ import { dims } from '@/lib/dims';
 import type { LiveEntry } from '@/lib/live';
 import type { RelatedLinks } from '@/lib/related';
 import RichContent from './RichContent';
+import ArticleTalkCta from './ArticleTalkCta';
 import ContentToc from './ContentToc';
 import ArticleFaqSection from './ArticleFaqSection';
 import { useDetailDoc } from './useDetailDoc';
@@ -46,9 +47,6 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
               <span>{minutes} min read</span>
             </div>
             <h1 data-cms-entry="title">{entry.title}</h1>
-            <p data-cms-entry="summary" className="art-deck">
-              {entry.summary}
-            </p>
           </div>
           {/* "Ready to grow?" booking card beside the title. */}
           <aside className="art-hero-aside" aria-label="Book a growth session">
@@ -98,7 +96,12 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
           <article className="art-body">
             {toc.length > 0 && <ContentToc toc={toc} mobile />}
             {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData }} />}
-            <RichContent doc={doc} editable={editing} html={html} />
+            {entry.summary && (
+              <p data-cms-entry="summary" className="art-lead">
+                {entry.summary}
+              </p>
+            )}
+            <RichContent doc={doc} editable={editing} html={html} midInsert={<ArticleTalkCta />} midInsertCount={3} />
             {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}
 
             {vijayawada && (

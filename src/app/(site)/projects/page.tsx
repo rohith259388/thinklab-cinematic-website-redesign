@@ -5,7 +5,7 @@ import { toProjectCard } from '@/lib/live';
 import { siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
 import StageSetter from '@/components/experience/StageSetter';
-import PageHero from '@/components/ui/PageHero';
+import PageHero, { HeroContact } from '@/components/ui/PageHero';
 import { entries } from '@/lib/cms/public';
 import { pageMetadata } from '@/lib/seo';
 
@@ -41,7 +41,9 @@ export default async function ProjectsPage() {
           title="Projects"
           accent="with purpose."
           body="A closer look at the brands, businesses and digital experiences we help move forward."
-        />
+        >
+          <HeroContact />
+        </PageHero>
         <ProjectBendGallery projects={projectCards} pageBg="#f0f0e9" cardBg="#ffffff" aboveFold />
       </div>
     </CmsPage>

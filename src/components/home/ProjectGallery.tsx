@@ -192,15 +192,17 @@ function StackedProjectCard({
                 className="relative w-[90%] h-[86%] bg-white rounded-xl sm:rounded-2xl border border-black/[0.06] shadow-[0_20px_45px_-12px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden flex items-center justify-center p-6 sm:p-8 transition-transform will-change-transform group-hover/visual:scale-[1.03] duration-500 ease-out"
               >
                 <div className="relative w-full h-full flex items-center justify-center" data-pt-logo>
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    sizes="(max-width: 768px) 85vw, 40vw"
-                    unoptimized={project.image.startsWith('/api/cms-media/') || project.image.startsWith('http')}
-                    loading="lazy"
-                    className="object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-out"
-                  />
+                  {project.image && (
+                    <Image
+                      src={project.image}
+                      alt={project.title}
+                      fill
+                      sizes="(max-width: 768px) 85vw, 40vw"
+                      unoptimized={project.image.startsWith('/api/cms-media/') || project.image.startsWith('http')}
+                      loading="lazy"
+                      className="object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-out"
+                    />
+                  )}
                 </div>
               </div>
             </Link>
@@ -423,15 +425,17 @@ function GridProjectTile({ project, index }: { project: ProjectCard; index: numb
                   </div>
                   <div className="project-brand-plane" ref={plane}>
                     <div className="project-brand-sheet">
-                      <Image
-                        unoptimized={project.image.startsWith('/api/cms-media/') || project.image.startsWith('http')}
-                        src={project.image}
-                        alt=""
-                        fill
-                        sizes="(max-width: 700px) 75vw, 36vw"
-                        loading="lazy"
-                        className="brand-image"
-                      />
+                      {project.image && (
+                        <Image
+                          unoptimized={project.image.startsWith('/api/cms-media/') || project.image.startsWith('http')}
+                          src={project.image}
+                          alt=""
+                          fill
+                          sizes="(max-width: 700px) 75vw, 36vw"
+                          loading="lazy"
+                          className="brand-image"
+                        />
+                      )}
                     </div>
                   </div>
                 </div>

@@ -1,12 +1,12 @@
 'use client';
 
 import { CmsText, CmsLink, useCanvasContent } from '@/components/cms/Canvas';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, Plus, X } from 'lucide-react';
-import { NAV, BRAND } from '@/lib/content';
+import { ArrowUpRight, ChevronDown, Plus, X } from 'lucide-react';
+import { NAV, BRAND, SERVICES } from '@/lib/content';
 import LiquidGlass from '@/components/ui/LiquidGlass';
 
 /** Relative luminance (0–1) of an `rgb()/rgba()` colour, or null if mostly transparent. */
@@ -58,6 +58,11 @@ export default function Nav() {
   const header = useRef<HTMLElement>(null);
   const barLinks = useRef<HTMLDivElement>(null);
   const underline = useRef<HTMLSpanElement>(null);
+  // Services dropdown on the desktop bar. Remembering the page it was opened on closes it
+  // on any navigation (link, back button) without an effect.
+  const [dropAt, setDropAt] = useState<string | null>(null);
+  const drop = dropAt === pathname;
+  const setDrop = (open: boolean) => setDropAt(open ? pathname : null);
 
   // Desktop bar: Home is the logo and Contact is "Let's talk", so the bar
   // carries the rest plus any pages added to the menu from the CMS.
@@ -76,7 +81,7 @@ export default function Nav() {
     const line = underline.current;
     const wrap = barLinks.current;
     if (!line || !wrap) return;
-    const target = el ?? wrap.querySelector<HTMLElement>('a[aria-current="page"]');
+    const target = el ?? wrap.querySelector<HTMLElement>('a.bar-link[aria-current="page"]');
     if (!target || !wrap.offsetWidth) {
       line.style.opacity = '0';
       return;
@@ -84,7 +89,9 @@ export default function Nav() {
     const label = target.querySelector<HTMLElement>('.bar-link-text') ?? target;
     line.style.opacity = '1';
     line.style.width = `${label.offsetWidth}px`;
-    line.style.transform = `translate3d(${target.offsetLeft + label.offsetLeft}px, 0, 0)`;
+    // Measured from the boxes, not offsetLeft: the Services link sits inside its dropdown wrapper.
+    const x = label.getBoundingClientRect().left - wrap.getBoundingClientRect().left;
+    line.style.transform = `translate3d(${x}px, 0, 0)`;
   }, []);
 
   useLayoutEffect(() => {
@@ -192,10 +199,48 @@ export default function Nav() {
                   {l.field ? <CmsText global field={`${l.field}.label`}>{l.label}</CmsText> : l.label}
                 </span>
               );
-              return l.field ? (
-                <CmsLink key={l.href} global field={l.field} href={l.href} {...shared}>{text}</CmsLink>
+              const services = l.href === '/services';
+              const link = l.field ? (
+                <CmsLink key={l.href} global field={l.field} href={l.href} {...shared}>{text}{services && <ChevronDown size={14} className="bar-link-caret" aria-hidden="true" />}</CmsLink>
               ) : (
                 <Link key={l.href} href={l.href} {...shared}>{text}</Link>
+              );
+              if (!services) return link;
+              return (
+                <div
+                  key={l.href}
+                  className={`bar-drop${drop ? ' is-open' : ''}`}
+                  onMouseEnter={() => setDrop(true)}
+                  onMouseLeave={() => setDrop(false)}
+                  onFocus={() => setDrop(true)}
+                  onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrop(false); }}
+                  onKeyDown={(e) => { if (e.key === 'Escape') setDrop(false); }}
+                >
+                  {link}
+                  <div className="bar-drop-panel" aria-label="Services">
+                    {SERVICES.map((s) => (
+                      <Link
+                        key={s.id}
+                        href={`/services/${s.id}`}
+                        className="bar-drop-item"
+                        aria-current={pathname === `/services/${s.id}` ? 'page' : undefined}
+                        onClick={() => setDrop(false)}
+                      >
+                        <span className="bar-drop-index">{s.index}</span>
+                        <span className="bar-drop-text">
+                          <strong>{s.title}</strong>
+                        </span>
+                        <ArrowUpRight size={14} className="bar-drop-arrow" aria-hidden="true" />
+                      </Link>
+                    ))}
+                    <Link href="/services" className="bar-drop-item bar-drop-all" onClick={() => setDrop(false)}>
+                      <span className="bar-drop-text">
+                        <strong>All services</strong>
+                      </span>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
               );
             })}
             <span ref={underline} className="bar-underline" aria-hidden="true" />
@@ -234,7 +279,7 @@ export default function Nav() {
               <CmsText global field="menu.kicker">INDIA ↔ AUSTRALIA</CmsText>
             </span>
           </div>
-          <nav aria-label="Main navigation">{NAV.map((item, i) => <CmsLink global field={`nav.${i}`} key={item.href} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${i * 45}ms` }}><span className="micro-label">0{i + 1}</span><span><CmsText global field={`nav.${i}.label`}>{item.label}</CmsText></span><ArrowUpRight /></CmsLink>)}{(menu ?? []).map((item, j) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${(NAV.length + j) * 45}ms` }}><span className="micro-label">{String(NAV.length + j + 1).padStart(2, '0')}</span><span>{item.title}</span><ArrowUpRight /></Link>)}</nav>
+          <nav aria-label="Main navigation">{NAV.map((item, i) => <Fragment key={item.href}><CmsLink global field={`nav.${i}`} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${i * 45}ms` }}><span className="micro-label">0{i + 1}</span><span><CmsText global field={`nav.${i}.label`}>{item.label}</CmsText></span><ArrowUpRight /></CmsLink>{item.href === '/services' && <div className="menu-sub" style={{ animationDelay: `${i * 45 + 20}ms` }}>{SERVICES.map((s) => <Link key={s.id} href={`/services/${s.id}`} className="menu-sub-link" aria-current={pathname === `/services/${s.id}` ? 'page' : undefined} onClick={() => setOpen(false)}>{s.title}</Link>)}</div>}</Fragment>)}{(menu ?? []).map((item, j) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${(NAV.length + j) * 45}ms` }}><span className="micro-label">{String(NAV.length + j + 1).padStart(2, '0')}</span><span>{item.title}</span><ArrowUpRight /></Link>)}</nav>
         </div>
         <div className="menu-bottom">
           <span><CmsText global field="menu.bottom">GOOD THINGS BEGIN WITH A CONVERSATION.</CmsText></span>

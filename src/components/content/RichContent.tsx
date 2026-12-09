@@ -38,6 +38,36 @@ export function structureEntry(blocks: RichBlock[], html?: string, sanitize?: (h
 type TextTag = 'span' | 'p' | 'h2' | 'h3' | 'strong' | 'blockquote';
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 
+/**
+ * Compute `count` evenly distributed insertion indices across `sections` (preferring topic
+ * heading boundaries near each quantile so inserts sit cleanly between sections).
+ */
+function insertIndices(sections: Section<RichBlock>[], count = 1): number[] {
+  const len = sections.length;
+  if (!len || count < 1) return [];
+  if (len < 4) return [len];
+
+  const headings = sections.map((s, n) => (s.kind === 'h' && n >= 1 ? n : -1)).filter((n) => n > 0);
+  const top = headings.filter((n) => (sections[n] as { level?: number }).level === 2);
+  const pool = top.length >= count ? top : headings;
+
+  const picked = new Set<number>();
+  for (let i = 0; i < count; i++) {
+    const target = Math.round((len * (i + 1)) / (count + 1));
+    const candidates = pool.filter((idx) => !picked.has(idx));
+    if (candidates.length) {
+      const best = candidates.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
+      picked.add(best);
+    } else {
+      let idx = Math.max(1, Math.min(len - 1, target));
+      while (picked.has(idx) && idx < len - 1) idx++;
+      while (picked.has(idx) && idx > 1) idx--;
+      picked.add(idx);
+    }
+  }
+  return [...picked].sort((a, b) => a - b);
+}
+
 /** Split dense prose blocks into comfortable 2-sentence paragraphs while keeping every word intact. */
 function splitReadableParagraphs(text: string): string[] {
   if (text.length < 240 || /https?:\/\//.test(text)) return [text];
@@ -60,11 +90,16 @@ export default function RichContent({
   editable = false,
   html,
   cardProse = false,
+  midInsert,
+  midInsertCount = 1,
 }: {
   doc: StructuredDoc<RichBlock>;
   editable?: boolean;
   html?: string;
   cardProse?: boolean;
+  /** Shown across the body (see insertIndices). Not rendered while editing. */
+  midInsert?: ReactNode;
+  midInsertCount?: number;
 }) {
   const fromHtml = Boolean(html && html.trim());
   /** Click-to-edit path for content that came from a legacy block. */
@@ -246,7 +281,10 @@ export default function RichContent({
   };
 
   const rendered: ReactNode[] = [];
+  const insert = midInsert && !editable ? midInsert : null;
+  const slots = insert ? new Set(insertIndices(doc.sections, midInsertCount)) : new Set<number>();
   for (let n = 0; n < doc.sections.length; n++) {
+    if (insert && slots.has(n)) rendered.push(<Fragment key={`mid-insert-${n}`}>{insert}</Fragment>);
     const s = doc.sections[n];
     if (cardProse && s.kind === 'p') {
       const group: Extract<Section<RichBlock>, { kind: 'p' }>[] = [s];
@@ -257,6 +295,9 @@ export default function RichContent({
     } else {
       rendered.push(render(s, n));
     }
+  }
+  if (insert && slots.has(doc.sections.length)) {
+    rendered.push(<Fragment key="mid-insert-end">{insert}</Fragment>);
   }
 
   return (

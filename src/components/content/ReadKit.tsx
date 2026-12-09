@@ -38,8 +38,8 @@ export function ReadingProgress({ target }: { target: RefObject<HTMLElement | nu
   );
 }
 
-/** Share to LinkedIn / X, or copy the link. Nothing is sent anywhere until the reader clicks. */
-export function ShareRow({ title, compact = false }: { title: string; compact?: boolean }) {
+/** Share to LinkedIn, visit Instagram, or copy the link. */
+export function ShareRow({ compact = false }: { title?: string; compact?: boolean }) {
   const [copied, setCopied] = useState(false);
   const open = (make: (url: string) => string) => {
     const url = window.location.href.split('#')[0];
@@ -63,13 +63,18 @@ export function ShareRow({ title, compact = false }: { title: string; compact?: 
       >
         in
       </button>
-      <button
-        type="button"
-        onClick={() => open((u) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(u)}&text=${encodeURIComponent(title)}`)}
-        aria-label="Share on X"
+      <a
+        href="https://www.instagram.com/thinklab_digital_solutions?lqvp=MTdlMHVpZ3V4bDRjbg=="
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Thinklab on Instagram"
       >
-        X
-      </button>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </svg>
+      </a>
       <button type="button" onClick={copy} aria-label={copied ? 'Link copied' : 'Copy link'} className={copied ? 'is-done' : undefined}>
         {copied ? <Check size={15} /> : <Link2 size={15} />}
       </button>

@@ -7,7 +7,7 @@ import 'glisse/styles.css';
 import CmsPage from '@/components/cms/Page';
 import { CmsText } from '@/components/cms/Canvas';
 import StageSetter from '@/components/experience/StageSetter';
-import PageHero from '@/components/ui/PageHero';
+import PageHero, { HeroContact } from '@/components/ui/PageHero';
 import Marquee from '@/components/ui/Marquee';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
 import { siteContent } from '@/lib/cms/public';
@@ -105,7 +105,9 @@ export default function ReviewsPage() {
               </div>
             </Glass>
           }
-        />
+        >
+          <HeroContact />
+        </PageHero>
 
         {/* ——— PARTNER COMPANIES TICKER ——— */}
         <section className="border-y border-[rgba(197,176,255,0.08)] bg-[rgba(13,13,13,0.4)] backdrop-blur-sm py-8 md:py-10">

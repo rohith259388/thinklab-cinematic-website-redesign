@@ -33,12 +33,14 @@ function CardImage({
   alt,
   className = '',
   sizes,
+  fit = 'contain',
 }: {
   src?: string;
   size?: [number, number];
   alt: string;
   className?: string;
   sizes: string;
+  fit?: 'cover' | 'contain';
 }) {
   if (!src) {
     return (
@@ -56,7 +58,7 @@ function CardImage({
       unoptimized={src.startsWith('/api/cms-media/') || src.startsWith('http')}
       sizes={sizes}
       loading="lazy"
-      className={`object-cover ${className}`}
+      className={`${fit === 'cover' ? 'object-cover' : 'object-contain'} ${className}`}
     />
   );
 }
@@ -89,6 +91,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                 size={lead.imageSize}
                 alt={lead.title}
                 sizes="(max-width: 1024px) 100vw, 58vw"
+                fit="cover"
                 className="transition-transform duration-700 ease-out group-hover:scale-105 opacity-75"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#09080f] via-[#09080f]/75 to-[#09080f]/25" />
@@ -142,7 +145,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
             className="group flex flex-col justify-between h-full min-h-[380px] lg:min-h-[440px] rounded-[28px] bg-gradient-to-b from-[#ebe6fb] to-[#f8f7f3] border border-[#644be2]/20 p-5 md:p-6 transition-all duration-500 hover:-translate-y-1 hover:border-[#644be2]/55 hover:shadow-[0_24px_48px_-16px_rgba(100,75,226,0.22)]"
           >
             <div>
-              <div className="relative aspect-[16/10] w-full rounded-[20px] overflow-hidden bg-[#1a1628] mb-5">
+              <div className="relative aspect-[16/9] w-full rounded-[20px] overflow-hidden bg-transparent mb-5">
                 <CardImage
                   src={secondary.image}
                   size={secondary.imageSize}
@@ -198,7 +201,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
               className="group relative flex flex-col justify-between h-full rounded-[24px] bg-white/85 backdrop-blur-sm border border-[#27291d]/12 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:border-[#7e6ff0]/50 hover:shadow-[0_22px_45px_-16px_rgba(100,75,226,0.18)]"
             >
               <div>
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#181524]">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-transparent">
                   <CardImage
                     src={blog.image}
                     size={blog.imageSize}

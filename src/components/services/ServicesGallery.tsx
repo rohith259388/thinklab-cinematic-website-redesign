@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { SERVICES } from '@/lib/content';
 import { ensureGsap } from '@/lib/gsap';
 import { CmsText } from '@/components/cms/Canvas';
 import { SplitWords } from '@/components/ui/Reveal';
-import ServiceShape from './ServiceShapes';
 
 const TOTAL = String(SERVICES.length).padStart(2, '0');
 const label = (t: string) => t.replace('Workflow/AI', 'Workflow / AI');
@@ -22,6 +21,7 @@ export default function ServicesGallery() {
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const el = section.current;
@@ -68,7 +68,12 @@ export default function ServicesGallery() {
   }, []);
 
   return (
-    <section ref={section} id="disciplines" className="srv-gallery" aria-label="Our services">
+    <section
+      ref={section}
+      id="disciplines"
+      className={`srv-gallery${paused ? ' is-paused' : ''}`}
+      aria-label="Our services"
+    >
       <div className="srv-gallery-stage">
         <div className="srv-gallery-head">
           <h2>
@@ -78,19 +83,30 @@ export default function ServicesGallery() {
               <CmsText field="services.gallery.accent" split><SplitWords text="we grow brands." /></CmsText>
             </span>
           </h2>
-          <div className="srv-gallery-meter" aria-hidden="true">
-            <span className="srv-gallery-count">
-              {String(current + 1).padStart(2, '0')} <i>/ {TOTAL}</i>
-            </span>
-            <span className="srv-gallery-bar">
-              <span ref={bar} />
-            </span>
+          <div className="srv-gallery-controls">
+            <button
+              type="button"
+              className="srv-motion-toggle"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Play card motion' : 'Pause card motion'}
+            >
+              {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+              <span>{paused ? 'Play motion' : 'Pause motion'}</span>
+            </button>
+            <div className="srv-gallery-meter" aria-hidden="true">
+              <span className="srv-gallery-count">
+                {String(current + 1).padStart(2, '0')} <i>/ {TOTAL}</i>
+              </span>
+              <span className="srv-gallery-bar">
+                <span ref={bar} />
+              </span>
+            </div>
           </div>
         </div>
 
         <div ref={track} className="srv-track">
           {SERVICES.map((s, i) => (
-            <article key={s.id} id={`svc-${s.id}`} className="srv-card">
+            <article key={s.id} id={`svc-${s.id}`} className={`srv-card${i === current ? ' is-active' : ''}`}>
               <div className="srv-card-text">
                 <div className="srv-card-top">
                   <span className="srv-card-num">{s.index}</span>
@@ -116,8 +132,17 @@ export default function ServicesGallery() {
                   </span>
                 </Link>
               </div>
-              <div className="srv-card-visual" aria-hidden="true">
-                <ServiceShape id={s.id} />
+              <div className="srv-card-visual">
+                <img
+                  src={s.image}
+                  alt={s.imageAlt}
+                  width={1200}
+                  height={900}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className={`srv-card-img srv-img-motion-${i % 4}`}
+                />
+                <span className="srv-card-sheen" aria-hidden="true" />
               </div>
             </article>
           ))}
