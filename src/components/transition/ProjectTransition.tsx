@@ -169,7 +169,6 @@ const detailSlug = (path: string) => {
   return m ? decodeURIComponent(m[1]) : null;
 };
 
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 const show = (el: HTMLElement, opacity = 1) => gsap.set(el, { display: 'block', opacity });
 const hide = (el: HTMLElement | null) => {
@@ -327,11 +326,9 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
         router.prefetch(href);
       }
       // Warm the WebGL layer + texture on hover so the click starts instantly.
-      if (!reduced()) {
-        void ensureGL().then((gl) => {
-          if (gl && image) void loadTexture(gl, image);
-        });
-      }
+      void ensureGL().then((gl) => {
+        if (gl && image) void loadTexture(gl, image);
+      });
     },
     [router, ensureGL, loadTexture],
   );
@@ -472,7 +469,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
   /* ─────────────── forward: card → hero ─────────────── */
   const open = useCallback(
     async (el: HTMLElement, p: OpenPayload) => {
-      if (!panel.current || busy.current || reduced()) {
+      if (!panel.current || busy.current) {
         router.push(p.href);
         return;
       }
@@ -534,7 +531,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
     async (viaPopstate: boolean, dest?: string) => {
       const node = panel.current;
       const slug = detailSlug(pathRef.current);
-      if (!node || busy.current || !slug || reduced()) return false;
+      if (!node || busy.current || !slug) return false;
       busy.current = true;
       document.documentElement.dataset.pt = 'back';
 

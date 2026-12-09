@@ -81,7 +81,7 @@ export function ShareRow({ title, compact = false }: { title: string; compact?: 
 export function useBlockReveal(root: RefObject<HTMLElement | null>, deps: unknown[], disabled: boolean) {
   useEffect(() => {
     const el = root.current;
-    if (disabled || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (disabled || !el) return;
     const { gsap, ScrollTrigger } = ensureGsap();
     const ctx = gsap.context(() => {
       const items = el.querySelectorAll<HTMLElement>(REVEAL_SELECTOR);

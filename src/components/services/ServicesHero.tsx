@@ -18,7 +18,6 @@ export default function ServicesHero() {
   const [i, setI] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => setI((n) => (n + 1) % OUTCOMES.length), 2400);
     return () => window.clearInterval(id);
   }, []);

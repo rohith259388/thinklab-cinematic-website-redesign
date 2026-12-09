@@ -1,14 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from '@/lib/motion';
 import WebGLGate, { hasWebGL } from './WebGLGate';
+import { measureRefresh } from './refresh';
 
 const loadExperienceCanvas = () => import('./ExperienceCanvas');
 const ExperienceCanvas = dynamic(loadExperienceCanvas, {
   ssr: false,
 });
+
+const subscribeNoop = () => () => {};
+const noLiveScene = () => !hasWebGL();
 
 /**
  * Mounts the persistent organism once, high in the tree, so that
@@ -18,6 +22,9 @@ export default function ExperienceShell() {
   // Preload the WebGL chunk right after hydration and mount right after first paint
   // (~80-120ms max) instead of blocking on unbounded requestIdleCallback.
   const [canMount, setCanMount] = useState(false);
+  // No live scene (no hardware-accelerated WebGL): a light CSS glow instead,
+  // so every device still gets a living background.
+  const fallback = useSyncExternalStore(subscribeNoop, noLiveScene, () => false);
 
   useEffect(() => {
     const onPointer = (e: PointerEvent) => {
@@ -38,9 +45,10 @@ export default function ExperienceShell() {
   }, []);
 
   useEffect(() => {
-    const small = window.matchMedia('(max-width: 768px)').matches;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (small || reduced || !hasWebGL()) return;
+    // Phones and tablets get the scene too: the quality governor in ExperienceCanvas
+    // starts them lighter and steps down from the real frame rate if needed.
+    if (noLiveScene()) return;
+    measureRefresh();
 
     // Warm the Three.js / R3F chunk immediately so mount happens without network stall.
     void loadExperienceCanvas();
@@ -69,6 +77,7 @@ export default function ExperienceShell() {
     };
   }, []);
 
+  if (fallback) return <div className="ambient-fallback" aria-hidden="true"><i /><i /></div>;
   if (!canMount) return null;
 
   return (

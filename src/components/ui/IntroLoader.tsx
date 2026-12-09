@@ -58,8 +58,8 @@ export default function IntroLoader() {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
-    // layout.tsx's inline bootstrap script only adds "js" on a wide screen, without
-    // reduced motion, and once per browser session — everyone else skips the intro
+    // layout.tsx's inline bootstrap script only adds "js" once per browser session
+    // (and never in the CMS) — everyone else skips the intro
     // outright: no scroll lock, no animation, just the signals the rest of the scene
     // depends on.
     // How long the overlay has been on screen: it's painted with the HTML, but this only
@@ -89,8 +89,6 @@ export default function IntroLoader() {
     const maskLeft = borderMaskLeftRef.current;
     const maskRight = borderMaskRightRef.current;
     if (!stem || !stemMask || !bulbGroup || !textGroup || !borderPath || !maskLeft || !maskRight) return;
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const lenStem = stemMask.getTotalLength() || 140;
     stemMask.style.strokeDasharray = `${lenStem}`;
@@ -147,18 +145,6 @@ export default function IntroLoader() {
       });
     };
 
-    if (reduceMotion) {
-      stem.style.opacity = '1';
-      stemMask.style.strokeDashoffset = '0';
-      bulbGroup.style.opacity = '1';
-      textGroup.style.clipPath = 'inset(0 0 0% 0)';
-      textGroup.style.opacity = '1';
-      borderPath.style.opacity = '1';
-      maskLeft.style.strokeDashoffset = '0';
-      maskRight.style.strokeDashoffset = '0';
-      triggerCircularBubbleReveal();
-      return;
-    }
 
     const tl = gsap.timeline({
       paused: true,

@@ -18,7 +18,6 @@ export default function PageTransition({ children }: { children: React.ReactNode
     if (!el) return;
     // A card → hero (or hero → card) transition owns this navigation; don't fight it.
     if (document.documentElement.dataset.pt) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const tween = gsap.fromTo(
       el,
       { opacity: 0 },

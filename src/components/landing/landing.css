@@ -157,15 +157,3 @@
   background-repeat: repeat-x;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lp-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .animate-lp-marquee,
-  .animate-lp-kenburns,
-  .animate-lp-rise {
-    animation: none;
-  }
-}

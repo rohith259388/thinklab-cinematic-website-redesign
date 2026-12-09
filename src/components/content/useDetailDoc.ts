@@ -60,6 +60,6 @@ export function useDetailDoc(original: LiveEntry, omit?: (b: Block) => boolean) 
   return { entry, editing, html, blocks, doc, toc: doc.toc.length >= 3 ? doc.toc : [], faq, faqData, altText, minutes };
 }
 
-/** Reveal the structured blocks as they scroll in (skipped while editing or with reduced motion). */
+/** Reveal the structured blocks as they scroll in (skipped while editing). */
 export const REVEAL_SELECTOR =
   '.rx-cards > *, .rx-prose-card, .rx-stats > *, .rx-steps > li, .rx-quotes > *, .rx-checklist, .rx-facts, .rx-note, .rx-callout, .rx-heading--num';

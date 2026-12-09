@@ -47,7 +47,6 @@ export default function ProjectHero({
     const scope = root.current;
     if (!el || !scope) return;
     const { gsap } = ensureGsap();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
       // Direct visits (no card transition) still get a composed entrance.

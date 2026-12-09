@@ -383,13 +383,6 @@ select.field option {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-  .grain::after,
-  .spark-core {
-    animation: none;
-  }
-}
 
 /* Thinklab / editorial studio redesign */
 :root {
@@ -874,12 +867,6 @@ button {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-cta::before,
-  .hero-cta-spark {
-    animation: none;
-  }
-}
 
 @media (max-width: 700px) {
   .hero-cta {
@@ -2457,8 +2444,10 @@ button {
     text-shadow: none;
   }
 
+  /* Phones: the 3D scene sits right behind the copy, so a soft band keeps it legible. */
   .journey-service::before {
-    display: none;
+    inset: -18% -24px;
+    background: linear-gradient(180deg, rgba(8, 7, 12, 0), rgba(8, 7, 12, .78) 22%, rgba(8, 7, 12, .78) 78%, rgba(8, 7, 12, 0));
   }
 
   .journey-service-kicker {
@@ -2851,16 +2840,6 @@ button {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
 
 /* Shared page surfaces keep the same restrained visual language. */
 .case-visual {
@@ -4122,34 +4101,6 @@ button {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .project-surface {
-    filter: none !important;
-  }
-
-  .project-window,
-  .project-warp,
-  .project-warp-inner {
-    transform: none;
-    filter: none;
-  }
-
-  .project-window {
-    border-radius: 20px;
-  }
-
-  .rolling-letter>span,
-  .rolling-title,
-  .project-brand-sheet,
-  .project-title-arrow {
-    transition: none;
-  }
-
-  .project-card:hover .rolling-letter>span,
-  .project-card:focus-visible .rolling-letter>span {
-    transform: none;
-  }
-}
 
 .project-metrics {
   display: grid;
@@ -4932,15 +4883,6 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-  .article-faq-a,
-  .article-faq-a-inner,
-  .article-faq-icon,
-  .article-faq-item::before {
-    transition: none;
-  }
-}
 
 /* ——— Auto-laid-out article content (lib/cms/structure → RichContent) ———
    Plain copy from the CMS is recognised and shown as cards, stats, fact tables, steps and quotes.
@@ -5945,19 +5887,6 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-  .rx-card,
-  .rx-card:hover,
-  .rx-prose-card,
-  .rx-prose-card:hover,
-  .rx-pie-segment,
-  .rx-bar-fill,
-  .rx-callout-cta:hover {
-    transition: none;
-    transform: none;
-  }
-}
 
 /* ── Branded loader ───────────────────────────────────────────────── */
 .tl-loader {
@@ -6067,16 +5996,6 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tl-loader-ring {
-    animation-duration: 2.4s;
-  }
-
-  .tl-loader-core,
-  .tl-loader-dots i {
-    animation: none;
-  }
-}
 
 /* ── Home page contact section ─────────────────────────────────────── */
 .home-contact {
@@ -6227,6 +6146,50 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
     font-size: clamp(20px, min(39px, calc((var(--menu-row) - 17px) / 1.1)), 39px);
   }
 }
+
+/*
+ * Background for devices without a usable 3D scene (no hardware-accelerated WebGL): two pre-blurred glows drifting slowly. Gradients are painted once and only
+ * transformed afterwards, so it costs the compositor, not the CPU — fine on any phone.
+ */
+.ambient-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #06050a;
+}
+
+.ambient-fallback i {
+  position: absolute;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.ambient-fallback i:nth-child(1) {
+  top: -30vmax;
+  right: -25vmax;
+  background: radial-gradient(closest-side, rgba(126, 111, 240, .28), rgba(126, 111, 240, 0));
+  animation: ambient-drift-a 22s ease-in-out infinite alternate;
+}
+
+.ambient-fallback i:nth-child(2) {
+  bottom: -35vmax;
+  left: -30vmax;
+  background: radial-gradient(closest-side, rgba(228, 195, 144, .16), rgba(228, 195, 144, 0));
+  animation: ambient-drift-b 28s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-drift-a {
+  to { transform: translate3d(-18vmax, 14vmax, 0) scale(1.15); }
+}
+
+@keyframes ambient-drift-b {
+  to { transform: translate3d(16vmax, -12vmax, 0) scale(.9); }
+}
+
 
 /*
  * Intro overlay: hidden unless JavaScript actually ran (see the inline script in
@@ -6803,14 +6766,6 @@ html.js .intro-overlay {
   color: #686b61;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .srv-spin,
-  .srv-spin-slow,
-  .srv-float,
-  .srv-pulse {
-    animation: none;
-  }
-}
 
 /* ── Tablet & phone: the gallery stacks, sticky asides release ── */
 @media (max-width: 900px) {
@@ -7061,13 +7016,6 @@ html.js .intro-overlay {
   from { transform: translate3d(0, 18px, 0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .srv-hero *,
-  .srv-hero-line > span,
-  .srv-ticker {
-    animation: none !important;
-  }
-}
 
 @media (max-width: 900px) {
   .srv-hero-bottom {

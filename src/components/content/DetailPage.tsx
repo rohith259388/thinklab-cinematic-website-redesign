@@ -66,7 +66,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
   // Case-study content rises into the expanded page block by block as it scrolls in.
   useEffect(() => {
     const root = body.current;
-    if (editing || !root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (editing || !root) return;
     const { gsap, ScrollTrigger } = ensureGsap();
     const ctx = gsap.context(() => {
       const items = root.querySelectorAll<HTMLElement>(

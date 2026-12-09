@@ -43,6 +43,3 @@ export function watchInView(el: Element, bottomInset: number, onEnter: () => voi
     handlers.delete(el);
   };
 }
-
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -48,7 +48,6 @@ export default function ProjectBendGallery({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     if (!hasWebGL()) {

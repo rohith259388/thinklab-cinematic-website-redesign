@@ -2,7 +2,7 @@
 
 import { Fragment, useRef, type ReactNode, type CSSProperties } from 'react';
 import { useIsoLayoutEffect } from '@/lib/useIsoLayoutEffect';
-import { prefersReducedMotion, watchInView } from '@/lib/inview';
+import { watchInView } from '@/lib/inview';
 
 /**
  * Motion language: nothing fades, everything transforms and grows.
@@ -33,7 +33,7 @@ export function Reveal({
 
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el) return;
     el.style.setProperty('--rv-y', `${y}px`);
     el.style.setProperty('--rv-delay', `${delay}s`);
     el.classList.add('rv');
@@ -66,7 +66,7 @@ export function SplitWords({ text, className = '', delay = 0, stagger = 0.055 }:
 
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el) return;
     el.style.setProperty('--sw-delay', `${delay}s`);
     el.style.setProperty('--sw-stagger', `${stagger}s`);
     el.classList.add('sw');
@@ -117,7 +117,7 @@ export function CountUp({
 
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el) return;
     let raf = 0;
     let stop = () => {};
     stop = watchInView(el, 8, () => {
@@ -150,7 +150,7 @@ export function EnergyLine({ className = '' }: { className?: string }) {
 
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el) return;
     el.classList.add('el-wait');
     let stop = () => {};
     stop = watchInView(el, 8, () => {

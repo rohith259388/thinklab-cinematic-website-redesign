@@ -126,7 +126,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Runs synchronously before paint. Without it the intro overlay stays
           display:none (see .intro-overlay in globals.css), so the real page is what
           shows when JavaScript never runs — e.g. a crawler or a user with JS disabled.
-          With JS, screen width > 768px, no prefers-reduced-motion, and not already
+          With JS, and not already
           shown once this browser session, this flips it on before the first frame, so
           the animated intro plays. IntroLoader.tsx checks the same class and finishes
           immediately (no scroll lock, no wait) when it's absent.
@@ -136,8 +136,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html: `(function(){try{
               if (location.pathname.indexOf('/admin') === 0 || location.search.indexOf('__cms_preview=') !== -1) return;
               if (sessionStorage.getItem('thinklab-intro-seen')) return;
-              if (window.matchMedia('(max-width: 768px)').matches) return;
-              if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
               document.documentElement.classList.add('js');
               sessionStorage.setItem('thinklab-intro-seen', '1');
             } catch (e) {}})()`,

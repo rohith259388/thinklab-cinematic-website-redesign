@@ -34,9 +34,6 @@ export default function SmoothScroll() {
   useEffect(() => {
     ensureGsap();
 
-    // Check if user prefers reduced motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
     // Skip the smooth-scroll JS entirely on phones: native touch scrolling is already
     // smooth there, and dynamically importing Lenis only past this point means its
     // bundle is never downloaded on devices that most need the savings.

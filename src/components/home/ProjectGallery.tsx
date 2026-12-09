@@ -60,7 +60,7 @@ function StackedProjectCard({
   const warm = () => pt?.prefetch(project.href, project.image);
 
   const handlePointerMove = (e: PointerEvent<HTMLAnchorElement>) => {
-    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches || !planeRef.current) return;
+    if (e.pointerType !== 'mouse' || !planeRef.current) return;
     const box = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - box.left) / box.width - 0.5;
     const y = (e.clientY - box.top) / box.height - 0.5;
@@ -240,7 +240,7 @@ function StackedProjectDeck({ projects }: { projects: ProjectCard[] }) {
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    mm.add('all', () => {
       const cards = cardsRef.current.filter(Boolean) as HTMLElement[];
       if (cards.length < 2) return;
 
@@ -331,7 +331,7 @@ function GridProjectTile({ project, index }: { project: ProjectCard; index: numb
   }, []);
 
   const scramble = () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !tag.current) return;
+    if (!tag.current) return;
     ticker.current?.kill();
     const state = { progress: 0 };
     ticker.current = gsap.to(state, {
@@ -355,7 +355,7 @@ function GridProjectTile({ project, index }: { project: ProjectCard; index: numb
   };
 
   const move = (event: PointerEvent<HTMLAnchorElement>) => {
-    if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (event.pointerType !== 'mouse') return;
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - 0.5;
     const y = (event.clientY - box.top) / box.height - 0.5;
@@ -465,7 +465,7 @@ function GridProjectTile({ project, index }: { project: ProjectCard; index: numb
 function useScrollWarp(root: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add('all', () => {
       const tiles = Array.from(root.current?.querySelectorAll<HTMLElement>('.project-tile') ?? []);
       if (!tiles.length) return;
       const canvas = document.createElement('canvas');
@@ -588,7 +588,7 @@ function GridProjectGallery({ projects }: { projects: ProjectCard[] }) {
 
   useEffect(() => {
     const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add('all', () => {
       const context = gsap.context(() => {
         gsap.utils.toArray<HTMLElement>('.project-tile').forEach((tile) => {
           const window_ = tile.querySelector('.project-window');

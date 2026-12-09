@@ -79,7 +79,7 @@ export default function HomeJourney() {
 
     const onReady = () => playHero();
 
-    // When the intro was skipped (small screen, reduced motion, or already shown this
+    // When the intro was skipped (already shown this
     // session — see layout.tsx/IntroLoader.tsx), the hero is already sitting in its
     // final server-rendered position; sliding it in from off-position would be a
     // pointless animation with nothing having been hidden first.
@@ -143,6 +143,7 @@ export default function HomeJourney() {
     ro.observe(lock);
     const hero = heroIn.current!;
     const progEl = prog.current!;
+    const narrow = window.matchMedia('(max-width: 700px)');
     const fin = finale.current!;
 
     const st = ScrollTrigger.create({
@@ -219,6 +220,8 @@ export default function HomeJourney() {
             lockIn = e;
           }
         });
+        // Phones: the copy sits over the organism, so it dims while a service is up.
+        if (narrow.matches) motion.target.dim = Math.max(scratch.dim, lockVis * 0.75);
         const span = clamp01((p - CHAPTERS[0].at + 0.02) / 0.04) * (1 - clamp01((p - CHAPTERS[3].out) / 0.04));
         lock.style.visibility = span <= 0.001 ? 'hidden' : 'visible';
         lock.style.opacity = span.toFixed(3);

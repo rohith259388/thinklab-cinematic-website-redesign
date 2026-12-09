@@ -11,6 +11,7 @@ import Particles from './Particles';
 import Lattice from './Lattice';
 import { createStudioEnvironment } from './StudioEnvironment';
 import { isCovered, scrollIdle, subscribeCovered } from './occlusion';
+import { refreshHz } from './refresh';
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -19,12 +20,14 @@ const smooth = (a: number, b: number, x: number) => {
 
 export type Quality = 'low' | 'mid' | 'high';
 
+const isTouchDevice = () =>
+  /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.matchMedia('(pointer: coarse)').matches;
+
 export function detectQuality(): Quality {
   if (typeof window === 'undefined') return 'high';
   const cores = navigator.hardwareConcurrency ?? 8;
-  const mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || cores <= 4) return 'low';
+  const mobile = isTouchDevice();
+  if (cores <= 4) return 'low';
   if (mobile || cores <= 6) return 'mid';
   return 'high';
 }
@@ -45,6 +48,7 @@ function Rig({ fx }: { fx: boolean }) {
   const bg = useRef(new THREE.Color('#06050a'));
   const fog = useRef(new THREE.Color('#07060c'));
   const { camera, gl, scene } = useThree();
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
 
   useEffect(() => {
     scene.background = bg.current;
@@ -109,7 +113,9 @@ function Rig({ fx }: { fx: boolean }) {
     const cam = camera as THREE.PerspectiveCamera;
     cam.position.x = Math.sin(t * 0.04) * 0.14 + p.x * 0.22;
     cam.position.y = c.camY + Math.sin(t * 0.035) * 0.08 - p.y * 0.18;
-    cam.position.z = c.camZ;
+    // Portrait screens (phones) see a much narrower slice horizontally at the same
+    // vertical field of view, so step back until the organism fits the width again.
+    cam.position.z = c.camZ * Math.min(1.55, Math.max(1, Math.pow(1 / aspect, 0.55)));
     cam.lookAt(0, 0.02, 0);
 
     // Evolving light: near black → glass reflections → warm architecture.
@@ -200,7 +206,11 @@ function QualityGovernor({
     a.time = 0;
     a.frames = 0;
     a.verdicts++;
-    if (fps >= 50) {
+    // Judged against what the screen can show: a 30fps battery-saver cap is "smooth" too.
+    const hz = refreshHz();
+    const target = Math.min(50, hz * 0.85);
+    const floor = Math.min(24, hz * 0.7);
+    if (fps >= target) {
       if (warm) onSettle();
       return;
     }
@@ -208,11 +218,11 @@ function QualityGovernor({
     if (!warm && !scrollIdle()) return;
     // Even the lightest scene can't keep up: hold the last frame instead of dragging the page.
     if (level >= 3) {
-      if (fps < 24) onDrop(1);
+      if (fps < floor) onDrop(1);
       if (warm) onSettle();
       return;
     }
-    onDrop(fps < 25 ? 2 : 1);
+    onDrop(fps < floor ? 2 : 1);
     if (warm && a.verdicts >= 4) onSettle();
   });
   return null;
@@ -274,7 +284,9 @@ export default function ExperienceCanvas() {
   }, [settle]);
 
   // Start lower on modest hardware; the governor refines it from the real frame rate.
-  const [level, setLevel] = useState(() => (quality === 'low' ? 2 : 0));
+  // Phones and tablets start at pixel ratio 1: their screens are 2–3× dense, so native
+  // resolution would mean 4–9× the pixels of a laptop for a soft, glowing scene.
+  const [level, setLevel] = useState(() => (quality === 'low' ? 2 : isTouchDevice() ? 1 : 0));
   const still = level >= MAX_LEVEL;
   const paused = transitioning || hidden || still || (covered && !warm);
   const drop = useCallback((steps: number) => setLevel((l) => Math.min(MAX_LEVEL, l + steps)), []);
@@ -297,7 +309,7 @@ export default function ExperienceCanvas() {
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
-        frameloop={paused ? 'never' : level >= 3 ? 'demand' : 'always'}
+        frameloop={paused ? 'never' : level >= 3 && refreshHz() > 45 ? 'demand' : 'always'}
         // Capped lower than before (1.8 / 1.5): this full-screen canvas redraws every frame
         // behind the page, and pixel count is what decides whether scrolling stays smooth.
         // Inside the scaled CMS preview iframe, lock DPR to 1 to avoid WebGL resize flashes.
@@ -310,7 +322,7 @@ export default function ExperienceCanvas() {
       >
         <Precompile />
         {!isCmsPreview && !paused && <QualityGovernor level={level} warm={warm} onDrop={drop} onSettle={settle} />}
-        <HalfRate active={!paused && level >= 3} />
+        <HalfRate active={!paused && level >= 3 && refreshHz() > 45} />
         <Rig fx={quality !== 'low'} />
         {bloom && (
           <EffectComposer multisampling={effectiveMultisampling}>
