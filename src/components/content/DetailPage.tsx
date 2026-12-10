@@ -20,8 +20,9 @@ import ArticleFaqSection from './ArticleFaqSection';
 import type { ArticleFaqData } from '@/lib/cms/schema';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import type { RelatedLinks } from '@/lib/related';
+import CaseStudy, { type CaseProject } from '@/components/case-study/CaseStudy';
 
-export default function DetailPage({ entry: originalEntry, page, back, label, related }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks }) {
+export default function DetailPage({ entry: originalEntry, page, back, label, related, project }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks; project?: CaseProject }) {
   const canvas=useCanvasContent();
   const entry=canvas.previewId && canvas.page ? {...originalEntry,...canvas.page} : originalEntry;
   const isJob = back === '/careers';
@@ -83,6 +84,25 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
     }, root);
     return () => ctx.revert();
   }, [projectHero, editing, entry.slug, doc]);
+  // Project case studies have their own cinematic template (it keeps the card → hero transition's end frame).
+  if (projectHero) {
+    return (
+      <CaseStudy
+        entry={entry}
+        alt={altText}
+        doc={doc}
+        metrics={metrics}
+        faq={faq}
+        faqData={faqData}
+        related={related}
+        editing={editing}
+        html={html}
+        back={back}
+        label={label}
+        project={project}
+      />
+    );
+  }
   return <><StageSetter page={page} />{projectHero && <ProjectHero slug={entry.slug} title={entry.title} summary={entry.summary} category={entry.category} date={entry.date} image={entry.image} imageSize={entry.imageSize} alt={altText} back={back} label={label} />}<div ref={body} className={projectHero ? 'project-detail-body' : 'ink-surface'} {...(projectHero ? { 'data-light-surface': '' } : {})}>{!projectHero && <header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{unifiedLayout ? (
     <div className={`detail-header-grid mt-6${isJob ? ' detail-header-grid--solo' : ''}`}>
       <div className="detail-header-main">

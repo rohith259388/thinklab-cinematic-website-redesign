@@ -7,9 +7,9 @@ const testimonial = landingTestimonial(2);
 
 const caps = [
   { n: "01", t: "Brand Discovery", d: "We get to know your business, audience, competitors and voice before we create anything.", img: LANDING_IMG.agency.cap1 },
-  { n: "02", t: "Strategic Direction", d: "A social strategy aligned with your business goals — platforms, pillars, tone and rhythm.", img: LANDING_IMG.agency.cap2 },
+  { n: "02", t: "Strategic Direction", d: "A social strategy aligned with your business goals: platforms, pillars, tone and rhythm.", img: LANDING_IMG.agency.cap2 },
   { n: "03", t: "Creative Execution", d: "Design, copy, photography and video produced by a team that understands your brand.", img: LANDING_IMG.agency.cap3 },
-  { n: "04", t: "Continuous Management", d: "Ongoing publishing, community care and refinement — a partner who stays involved.", img: LANDING_IMG.agency.cap4 },
+  { n: "04", t: "Continuous Management", d: "Ongoing publishing, community care and refinement, with a partner who stays involved.", img: LANDING_IMG.agency.cap4 },
 ];
 
 const portfolio = [
@@ -22,13 +22,13 @@ const portfolio = [
 
 const timeline = [
   { n: "01", t: "Understand", label: "Weeks 1–2 · Discovery", d: "Workshops, audits and conversations to understand where your brand is today and where it needs to go." },
-  { n: "02", t: "Build", label: "Foundation", d: "Strategy, content pillars, visual direction and a calendar — the foundations of your social presence." },
+  { n: "02", t: "Build", label: "Foundation", d: "Strategy, content pillars, visual direction and a calendar: the foundations of your social presence." },
   { n: "03", t: "Execute", label: "Ongoing", d: "Our team produces, publishes and manages content, keeping you informed and involved at every step." },
   { n: "04", t: "Grow", label: "Partnership", d: "Regular reviews and honest conversations about what's working, so the strategy evolves with your business." },
 ];
 
 const faqs: QA[] = [
-  { q: "What makes ThinkLab different from a posting service?", a: "We work as a strategic partner. That means discovery, strategy, creative production and ongoing management — all connected to your business goals rather than just filling a calendar." },
+  { q: "What makes ThinkLab different from a posting service?", a: "We work as a strategic partner. That means discovery, strategy, creative production and ongoing management, all connected to your business goals rather than just filling a calendar." },
   { q: "Who will I be working with?", a: "You'll work with a dedicated ThinkLab team covering strategy, creative and account management, with a clear point of contact for day-to-day communication." },
   { q: "Do you work with businesses of all sizes?", a: "We work with growing businesses and established brands. What matters most is a shared commitment to building a meaningful, long-term social presence." },
   { q: "How involved will our team need to be?", a: "As involved as you'd like. We handle the heavy lifting, but we value regular check-ins, approvals and your insight into your customers and business." },
@@ -61,14 +61,13 @@ export default function AgencyLanding() {
 
       {/* 02 INTRO */}
       <section data-light-surface className="bg-lp-cream text-lp-ink">
-        <div className="mx-auto grid max-w-[1440px] gap-14 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12 lg:items-center">
+        <div className="mx-auto grid max-w-[1440px] gap-14 px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-16">
           <Reveal className="lg:col-span-5">
-            <Eyebrow className="text-lp-ink/50">02 — The Agency</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
+            <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
               Behind every strong social presence is a clear strategy.
             </h2>
             <p className="mt-8 text-lg leading-relaxed text-lp-ink/65">
-              ThinkLab is a team of strategists, creatives and social specialists who work alongside your business. We bring structure, ideas and execution together — so your brand shows up with purpose and consistency.
+              ThinkLab is a team of strategists, creatives and social specialists who work alongside your business. We bring structure, ideas and execution together so your brand shows up with purpose and consistency.
             </p>
             <ul className="mt-10 space-y-4 border-t border-lp-ink/15 pt-8">
               {["A dedicated team that knows your brand", "Strategy connected to business goals", "Creative production under one roof"].map((x) => (
@@ -80,7 +79,7 @@ export default function AgencyLanding() {
             </ul>
           </Reveal>
           <Reveal className="lg:col-span-7" delay={150}>
-            <div className="group overflow-hidden rounded-[32px]">
+            <div className="group mx-auto w-[85%] overflow-hidden rounded-[28px]">
               <img src={LANDING_IMG.agency.intro} alt="Team planning a strategy on a glass wall" className="lp-img-zoom aspect-[4/3] w-full object-cover lg:aspect-[6/5]" loading="lazy" />
             </div>
           </Reveal>
@@ -92,8 +91,7 @@ export default function AgencyLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="grid gap-8 md:grid-cols-2 md:items-end">
             <div>
-              <Eyebrow className="text-lp-lav">03 — Capabilities</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-8xl">Strategy meets creativity.</h2>
+              <h2 className="text-5xl font-black tracking-[-0.04em] md:text-8xl">Strategy meets creativity.</h2>
             </div>
             <p className="max-w-md text-lp-cream/60 md:justify-self-end">Four capabilities, one connected team. Hover to see the people and moments behind each stage.</p>
           </Reveal>
@@ -125,8 +123,7 @@ export default function AgencyLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-4xl">
-              <Eyebrow className="text-lp-ink/50">04 — Client Portfolio</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
+              <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
                 Different brands. Different stories. One creative approach.
               </h2>
             </div>
@@ -159,8 +156,7 @@ export default function AgencyLanding() {
         <div className="mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
           <Reveal className="lg:col-span-5">
             <div className="lg:sticky lg:top-32">
-              <Eyebrow className="text-lp-lav">05 — Collaboration</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">A partnership built around progress.</h2>
+              <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">A partnership built around progress.</h2>
               <p className="mt-8 max-w-md text-lp-cream/60">Clear stages, honest communication and a team that stays close to your business long after launch.</p>
             </div>
           </Reveal>
@@ -183,8 +179,7 @@ export default function AgencyLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="relative overflow-hidden rounded-[40px] bg-lp-lilac px-8 py-16 md:px-20 md:py-24">
             <span aria-hidden className="absolute -right-6 -top-20 text-[340px] font-black leading-none text-lp-lav/60 md:text-[480px]">”</span>
-            <Eyebrow className="relative text-lp-ink/50">06 — Client Testimonial</Eyebrow>
-            <h2 className="relative mt-6 max-w-2xl text-4xl font-black tracking-[-0.04em] md:text-6xl">Good partnerships create better outcomes.</h2>
+            <h2 className="relative max-w-2xl text-4xl font-black tracking-[-0.04em] md:text-6xl">Good partnerships create better outcomes.</h2>
             <blockquote className="relative mt-14 max-w-4xl text-2xl font-medium leading-[1.35] md:text-4xl">“{testimonial.quote}”</blockquote>
             <div className="relative mt-12 flex flex-wrap items-center gap-5">
               <span className="grid h-14 w-14 place-items-center rounded-full bg-lp-ink text-lp-cream">{testimonial.initials}</span>
@@ -202,8 +197,7 @@ export default function AgencyLanding() {
       <section data-light-surface className="bg-lp-cream text-lp-ink">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-6 pb-28 md:px-10 md:pb-40 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow className="text-lp-ink/50">07 — FAQ</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
           </Reveal>
           <Reveal className="lg:col-span-8" delay={100}>
             <FAQ items={faqs} />

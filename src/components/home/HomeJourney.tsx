@@ -357,7 +357,7 @@ export default function HomeJourney() {
               style={{ visibility: 'hidden' }}
             >
               <span data-fade className="micro-label journey-service-kicker">
-                Service {s.index} / {TOTAL} — {s.layer}
+                Service {s.index} / {TOTAL} · {s.layer}
               </span>
               <h3 data-title className="journey-service-title" aria-label={s.title}>
                 {s.title.split(' ').map((word, w) => (

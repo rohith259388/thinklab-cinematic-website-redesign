@@ -8,10 +8,10 @@ const testimonial = landingTestimonial(3);
 const services = [
   { t: "SEO Blog Writing", d: "Search-informed articles that answer real questions and earn attention over time." },
   { t: "Website Content", d: "Clear, confident page copy that explains what you do and why it matters." },
-  { t: "Brand Storytelling", d: "The narrative behind your brand — shaped into words people remember." },
+  { t: "Brand Storytelling", d: "The narrative behind your brand, shaped into words people remember." },
   { t: "Social Media Content", d: "Platform-native writing that keeps your voice consistent everywhere." },
   { t: "Campaign Copywriting", d: "Headlines, scripts and messaging built around a single, strong idea." },
-  { t: "Content Strategy", d: "A plan for what to say, to whom, where and why — before a word is written." },
+  { t: "Content Strategy", d: "A plan for what to say, to whom, where and why before a word is written." },
 ];
 
 const articles = [
@@ -24,13 +24,13 @@ const articles = [
 const process = [
   { n: "01", t: "Research", d: "We study your audience, competitors, search landscape and the questions your customers are really asking.", label: "Insight" },
   { n: "02", t: "Strategise", d: "We define themes, formats, tone of voice and a publishing plan tied to your business goals.", label: "Direction" },
-  { n: "03", t: "Develop", d: "Writers and editors craft content with care — drafted, refined and reviewed with you.", label: "Craft" },
+  { n: "03", t: "Develop", d: "Writers and editors craft content with care, drafted, refined and reviewed with you.", label: "Craft" },
   { n: "04", t: "Optimise", d: "We review how content performs and refine what we publish next, keeping everything relevant.", label: "Refinement" },
 ];
 
 const faqs: QA[] = [
   { q: "What kind of content do you write?", a: "Blog articles, website pages, brand stories, social media content, campaign copy and more. Everything starts from a strategy so each piece has a clear purpose." },
-  { q: "Can you write in our brand's tone of voice?", a: "Yes. We begin by understanding — or helping define — your tone of voice, then apply it consistently across every piece of content we create." },
+  { q: "Can you write in our brand's tone of voice?", a: "Yes. We begin by understanding, or helping define, your tone of voice, then apply it consistently across every piece of content we create." },
   { q: "Do you handle SEO as part of content writing?", a: "Our SEO blog writing includes keyword research, search intent and on-page structure, while keeping the writing natural and genuinely useful for readers." },
   { q: "How does the review process work?", a: "You'll receive drafts for feedback before anything is finalised. We build revision rounds into our process so the final piece feels right for your brand." },
   { q: "Do you also publish the content?", a: "We can prepare content ready to publish or handle publishing on your website and social channels, depending on what works best for your team." },
@@ -42,12 +42,7 @@ export default function ContentMarketingLanding() {
       {/* HERO — editorial masthead */}
       <section data-light-surface className="relative bg-lp-cream text-lp-ink">
         <div className="mx-auto max-w-[1440px] px-6 pt-28 md:px-10 md:pt-32">
-          <div className="flex items-center justify-between border-y border-lp-ink/15 py-3 text-[11px] font-bold uppercase tracking-[0.25em] text-lp-ink/50">
-            <span>ThinkLab Journal</span>
-            <span className="hidden sm:inline">Content Marketing — Issue 02</span>
-            <span>Words · Strategy · Story</span>
-          </div>
-          <div className="grid gap-12 pb-24 pt-14 lg:grid-cols-12 lg:gap-16 lg:pt-20">
+          <div className="grid gap-12 pb-24 lg:grid-cols-12 lg:gap-16">
             <div className="animate-lp-rise flex flex-col justify-between lg:col-span-7">
               <div>
                 <Eyebrow className="text-lp-ink/50">Content Marketing</Eyebrow>
@@ -69,7 +64,7 @@ export default function ContentMarketingLanding() {
                 <img src={LANDING_IMG.content.hero} alt="Writer planning content with notebook and laptop" className="animate-lp-kenburns aspect-[3/4] w-full object-cover lg:aspect-auto lg:h-[720px]" />
               </div>
               <p className="mt-3 flex justify-between text-xs text-lp-ink/45">
-                <span className="font-lp-serif text-base italic">Fig. 1 — The draft before the story.</span>
+                <span className="font-lp-serif text-base italic">Fig. 1 · The draft before the story.</span>
                 <span>p. 02</span>
               </p>
             </div>
@@ -79,7 +74,7 @@ export default function ContentMarketingLanding() {
 
       {/* 02 BRAND STORY — typography-led */}
       <section data-light-surface className="border-t border-lp-ink/10 bg-lp-cream text-lp-ink">
-        <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
+        <div className="mx-auto max-w-[1440px] px-6 pb-12 pt-14 md:px-10 md:pb-16 md:pt-20">
           <div className="grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-2">
               <p className="font-lp-serif text-7xl italic text-lp-ink/20">02</p>
@@ -90,18 +85,18 @@ export default function ContentMarketingLanding() {
               </h2>
               <div className="mt-14 grid gap-10 md:grid-cols-2">
                 <p className="text-xl leading-relaxed text-lp-ink/70 first-letter:float-left first-letter:mr-3 first-letter:font-lp-serif first-letter:text-7xl first-letter:leading-[0.8] first-letter:text-lp-ink">
-                  The challenge isn&apos;t having a story — it&apos;s finding the words that make people care. We uncover what makes your brand distinct and shape it into content with clarity, character and a point of view.
+                  The challenge isn&apos;t having a story; it&apos;s finding the words that make people care. We uncover what makes your brand distinct and shape it into content with clarity, character and a point of view.
                 </p>
                 <p className="text-lg leading-relaxed text-lp-ink/55">
-                  From a single article to a complete content ecosystem, we give your ideas structure and your message direction — so every piece you publish feels considered, consistent and genuinely useful.
+                  From a single article to a complete content ecosystem, we give your ideas structure and your message direction, so every piece you publish feels considered, consistent and genuinely useful.
                 </p>
               </div>
             </Reveal>
           </div>
         </div>
-        <Reveal>
-          <div className="group overflow-hidden">
-            <img src={LANDING_IMG.content.workspace} alt="Editorial workspace with printed scripts and documents" className="lp-img-zoom h-[60vh] w-full object-cover md:h-[80vh]" loading="lazy" />
+        <Reveal className="pb-20 md:pb-28">
+          <div className="group mx-auto w-[85%] overflow-hidden rounded-[28px]">
+            <img src={LANDING_IMG.content.workspace} alt="Editorial workspace with printed scripts and documents" className="lp-img-zoom h-[51vh] w-full object-cover md:h-[68vh]" loading="lazy" />
           </div>
         </Reveal>
       </section>
@@ -112,8 +107,7 @@ export default function ContentMarketingLanding() {
           <div className="grid gap-16 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
               <div className="lg:sticky lg:top-32">
-                <Eyebrow className="text-lp-ink/50">03 — Content Services</Eyebrow>
-                <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-6xl">
+                <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-6xl">
                   Words with direction. <span className="font-lp-serif font-normal italic">Content with purpose.</span>
                 </h2>
                 <div className="mt-10 hidden grid-cols-2 gap-3 lg:grid">
@@ -145,8 +139,7 @@ export default function ContentMarketingLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="flex flex-col justify-between gap-6 border-b border-lp-cream/15 pb-10 md:flex-row md:items-end">
             <div>
-              <Eyebrow className="text-lp-lav">04 — Content Showcase</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-8xl">
+              <h2 className="text-5xl font-black tracking-[-0.04em] md:text-8xl">
                 Ideas turned <span className="font-lp-serif font-normal italic text-lp-lav">into impact.</span>
               </h2>
             </div>
@@ -167,7 +160,7 @@ export default function ContentMarketingLanding() {
                 <h3 className="mt-5 max-w-2xl text-4xl font-black leading-[1] tracking-tight md:text-6xl">
                   Why the most memorable brands sound like <span className="font-lp-serif font-normal italic">people.</span>
                 </h3>
-                <p className="mt-5 max-w-xl text-lg text-lp-cream/60">A sample long-form feature format — a deep, editorial piece that positions your brand as a source of genuine insight.</p>
+                <p className="mt-5 max-w-xl text-lg text-lp-cream/60">A sample long-form feature format: a deep, editorial piece that positions your brand as a source of genuine insight.</p>
               </a>
             </Reveal>
             <div className="lg:col-span-5">
@@ -194,8 +187,7 @@ export default function ContentMarketingLanding() {
       <section data-light-surface className="bg-lp-cream text-lp-ink">
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="max-w-4xl">
-            <Eyebrow className="text-lp-ink/50">05 — Content Process</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
+            <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
               A better story starts with a <span className="font-lp-serif font-normal italic">better process.</span>
             </h2>
           </Reveal>
@@ -221,8 +213,7 @@ export default function ContentMarketingLanding() {
       <section data-light-surface className="border-t border-lp-ink/10 bg-[#f2efe7] text-lp-ink">
         <div className="mx-auto max-w-[1200px] px-6 py-28 md:px-10 md:py-40">
           <Reveal>
-            <Eyebrow className="text-lp-ink/50">06 — Testimonial</Eyebrow>
-            <h2 className="mt-6 max-w-3xl text-4xl font-black tracking-[-0.04em] md:text-6xl">When the message connects, the impact follows.</h2>
+            <h2 className="max-w-3xl text-4xl font-black tracking-[-0.04em] md:text-6xl">When the message connects, the impact follows.</h2>
           </Reveal>
           <Reveal delay={120} className="relative mt-16">
             <span aria-hidden className="pointer-events-none absolute -left-2 -top-24 font-lp-serif text-[260px] leading-none text-lp-lav md:-left-16 md:-top-32 md:text-[380px]">“</span>
@@ -241,8 +232,7 @@ export default function ContentMarketingLanding() {
       <section data-light-surface className="bg-lp-cream text-lp-ink">
         <div className="mx-auto max-w-[1000px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="text-center">
-            <Eyebrow className="justify-center text-lp-ink/50">07 — FAQ</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-7xl">
+            <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">
               Good to <span className="font-lp-serif font-normal italic">know.</span>
             </h2>
           </Reveal>

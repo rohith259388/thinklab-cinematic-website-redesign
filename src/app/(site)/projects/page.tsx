@@ -1,17 +1,14 @@
-import dynamic from 'next/dynamic';
-import { Loader } from '@/components/ui/Loader';
 import CmsPage from '@/components/cms/Page';
 import { toProjectCard } from '@/lib/live';
-import { siteContent } from '@/lib/cms/public';
+import { siteContent, entries } from '@/lib/cms/public';
 import type { Metadata } from 'next';
 import StageSetter from '@/components/experience/StageSetter';
-import PageHero, { HeroContact } from '@/components/ui/PageHero';
-import { entries } from '@/lib/cms/public';
+import ProjectsHero from '@/components/projects/ProjectsHero';
+import ProjectsMarquee from '@/components/projects/ProjectsMarquee';
+import ProjectsGallery from '@/components/projects/ProjectsGallery';
+import ProjectsCta from '@/components/projects/ProjectsCta';
+import { toWorkItem } from '@/components/projects/data';
 import { pageMetadata } from '@/lib/seo';
-
-const ProjectBendGallery = dynamic(() => import('@/components/home/ProjectBendGallery'), {
-  loading: () => <Loader minHeight={500} />,
-});
 
 const defaultMetadata: Metadata = pageMetadata({
   title: 'Marketing & Website Case Studies',
@@ -30,21 +27,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProjectsPage() {
-  const projectCards = (await entries('projects')).map(toProjectCard);
+  const items = (await entries('projects')).map((e) => toWorkItem(toProjectCard(e), e.date));
   return (
     <CmsPage path="/projects">
       <StageSetter page="projects" />
-      <div className="studio-content project-index-surface">
-        <PageHero
-          page="projects"
-          kicker="18 collaborations. Countless possibilities."
-          title="Projects"
-          accent="with purpose."
-          body="A closer look at the brands, businesses and digital experiences we help move forward."
-        >
-          <HeroContact />
-        </PageHero>
-        <ProjectBendGallery projects={projectCards} pageBg="#f0f0e9" cardBg="#ffffff" aboveFold />
+
+      {/* Hero: transparent over the site's living background, as on Services. */}
+      <ProjectsHero items={items} />
+
+      {/* Paper panel, in the homepage's studio theme. */}
+      <div className="studio-content pj-page">
+        <ProjectsMarquee />
+        <ProjectsGallery items={items} />
+        <ProjectsCta items={items} />
       </div>
     </CmsPage>
   );

@@ -15,7 +15,7 @@ export const BRAND = {
     { label: '+91 93475 80911', href: 'tel:+919347580911', region: 'India' },
   ],
   locations: ['Vijayawada, AP, India', 'Mascot, Sydney, Australia'],
-  copyright: 'Copyright © 2026 - All Right Reserved to Thinklab Digital Solutions',
+  copyright: 'Copyright © 2026 All Right Reserved to Thinklab Digital Solutions',
 };
 
 export const NAV = [
@@ -104,7 +104,7 @@ export const SERVICES: Service[] = [
     summary:
       'One system that keeps every lead, pipeline and follow-up in one place.',
     description:
-      'We implement CRM systems that organise every customer relationship — pipelines, follow-ups, and customer data unified in one place so your team never loses a lead and every conversation builds on the last.',
+      'We implement CRM systems that organise every customer relationship, with pipelines, follow-ups, and customer data unified in one place so your team never loses a lead and every conversation builds on the last.',
     capabilities: ['CRM Implementation', 'Sales Pipelines', 'Lead Management', 'Reporting'],
     image: '/images/services/crm-services.webp',
     imageAlt: 'Account strategist reviewing a unified customer sales pipeline and relationship timeline on laptop and tablet',
@@ -115,9 +115,9 @@ export const SERVICES: Service[] = [
     title: 'Strategic Planning',
     layer: 'Strategy draws the blueprint',
     summary:
-      'A measurable roadmap — markets, channels, budgets and milestones.',
+      'A measurable roadmap covering markets, channels, budgets and milestones.',
     description:
-      'We map long-term digital roadways — market analysis, channel strategy, budgets and milestones — so every campaign, website and system is built against a clear, measurable growth plan.',
+      'We map long-term digital roadways across market analysis, channel strategy, budgets and milestones, so every campaign, website and system is built against a clear, measurable growth plan.',
     capabilities: ['Market Analysis', 'Channel Strategy', 'Budget Planning', 'Growth Roadmaps'],
     image: '/images/services/strategic-planning.webp',
     imageAlt: 'Strategy directors reviewing printed growth roadmap blueprints and channel charts around an oak studio table',
@@ -189,7 +189,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     client: 'Hreemkar Papers',
     title: 'Corporate Website for Paper Manufacturing & Supply Company',
     summary:
-      'A complete corporate web presence built to present manufacturing capability, product ranges and supply reliability — structured for search visibility and wholesale enquiries.',
+      'A complete corporate web presence built to present manufacturing capability, product ranges and supply reliability, structured for search visibility and wholesale enquiries.',
     sector: 'Manufacturing & Supply',
     services: ['Website Development', 'SEO', 'Content'],
     outcome: 'A discovery-ready corporate platform that turned product catalogues into qualified B2B enquiries.',
@@ -219,7 +219,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: 'sandhatri-amaraone',
     index: '04',
-    client: 'Sandhatri Group — Amaraone',
+    client: 'Sandhatri Group · Amaraone',
     title: 'Digital-First Real Estate Presence',
     summary:
       'A digital-first real estate presence combining a dedicated project website with ongoing marketing and lead-generation activities.',
@@ -365,7 +365,7 @@ export const BLOGS = [
 export const HOME_FAQS = [
   {
     q: 'How does your marketing approach stand out from competitors?',
-    a: 'We combine SEO, paid advertising, website development and automation into one integrated system rather than isolated services. Every decision is tied to measurable outcomes — traffic, qualified leads and revenue — and optimised continuously, so your marketing compounds instead of resetting each month.',
+    a: 'We combine SEO, paid advertising, website development and automation into one integrated system rather than isolated services. Every decision is tied to measurable outcomes, including traffic, qualified leads and revenue, and optimised continuously so your marketing compounds instead of resetting each month.',
   },
   {
     q: 'What makes your lead generation strategies effective?',
@@ -373,11 +373,11 @@ export const HOME_FAQS = [
   },
   {
     q: 'How do you accurately measure the success of a campaign?',
-    a: 'Every campaign is instrumented with analytics, conversion tracking and call/form attribution. You receive transparent reports that map spend to traffic, enquiries and sales — so performance is always visible in business terms, not vanity metrics.',
+    a: 'Every campaign is instrumented with analytics, conversion tracking and call/form attribution. You receive transparent reports that map spend to traffic, enquiries and sales, so performance is always visible in business terms, not vanity metrics.',
   },
   {
     q: 'How can I easily get started with your services today?',
-    a: 'Start with a free strategy conversation. We audit your current digital presence, identify the fastest growth opportunities, and present a tailored roadmap with clear priorities, timelines and pricing — you can begin with a single service or a full growth program.',
+    a: 'Start with a free strategy conversation. We audit your current digital presence, identify the fastest growth opportunities, and present a tailored roadmap with clear priorities, timelines and pricing; you can begin with a single service or a full growth program.',
   },
   {
     q: 'What platforms do you specialise in for digital marketing?',
@@ -396,17 +396,17 @@ export const ABOUT = {
     {
       index: '01',
       title: 'Our History',
-      body: 'Thinklab Digital Solutions began as a small team of strategists and engineers who believed digital growth should be measurable, honest and built to last. Today we operate from Vijayawada, India and Mascot, Sydney — delivering measurable business outcomes through data-driven digital execution and continuous campaign improvement.',
+      body: 'Thinklab Digital Solutions began as a small team of strategists and engineers who believed digital growth should be measurable, honest and built to last. Today we operate from Vijayawada, India and Mascot, Sydney, delivering measurable business outcomes through data-driven digital execution and continuous campaign improvement.',
     },
     {
       index: '02',
       title: 'Our Mission',
-      body: 'To grow businesses with SEO, digital marketing, high-converting websites and performance campaigns that bring real leads and sales — executed with transparent communication, reliable support and continuous optimisation.',
+      body: 'To grow businesses with SEO, digital marketing, high-converting websites and performance campaigns that bring real leads and sales, executed with transparent communication, reliable support and continuous optimisation.',
     },
     {
       index: '03',
       title: 'Our Vision',
-      body: 'A world where every ambitious business — regardless of size or geography — has access to the same intelligent, integrated digital systems that compound visibility, leads and revenue over time.',
+      body: 'A world where every ambitious business, regardless of size or geography, has access to the same intelligent, integrated digital systems that compound visibility, leads and revenue over time.',
     },
   ],
   brandsLabel: 'Brands we have worked with',
@@ -440,7 +440,7 @@ export const ABOUT = {
       {
         index: '02',
         title: 'Strategy & Blueprint',
-        body: 'A tailored roadmap: channels, website architecture, automation and budgets — prioritised by impact.',
+        body: 'A tailored roadmap covering channels, website architecture, automation and budgets, prioritised by impact.',
       },
       {
         index: '03',
@@ -450,7 +450,7 @@ export const ABOUT = {
       {
         index: '04',
         title: 'Optimisation & Growth',
-        body: 'Continuous testing and optimisation compound results — the system gets smarter every month.',
+        body: 'Continuous testing and optimisation compound results, making the system smarter every month.',
       },
     ],
   },
@@ -474,7 +474,7 @@ export const ABOUT = {
 export const ABOUT_FAQS = [
   {
     q: 'What services does Thinklab Digital Solutions provide?',
-    a: 'We are a full-service digital marketing agency: SEO, Google Ads and social media marketing, website design and development, brand strategy, CRM services, strategic planning and AI/workflow automation — delivered as one integrated growth system.',
+    a: 'We are a full-service digital marketing agency: SEO, Google Ads and social media marketing, website design and development, brand strategy, CRM services, strategic planning and AI/workflow automation, delivered as one integrated growth system.',
   },
   {
     q: 'What industries do you work with?',
@@ -482,7 +482,7 @@ export const ABOUT_FAQS = [
   },
   {
     q: 'How is TLDS different from other digital agencies?',
-    a: 'We connect marketing, websites and automation into a single measurable system. You get transparent reporting, honest communication and continuous optimisation — a partnership focused on long-term digital success, not disconnected one-off deliverables.',
+    a: 'We connect marketing, websites and automation into a single measurable system. You get transparent reporting, honest communication and continuous optimisation in a partnership focused on long-term digital success, not disconnected one-off deliverables.',
   },
   {
     q: 'Do you provide customised digital solutions?',
@@ -490,11 +490,11 @@ export const ABOUT_FAQS = [
   },
   {
     q: 'Can TLDS support businesses internationally?',
-    a: 'Yes. With teams in Vijayawada, India and Mascot, Sydney, Australia, we support clients across time zones with the same responsiveness — from local service businesses to international brands.',
+    a: 'Yes. With teams in Vijayawada, India and Mascot, Sydney, Australia, we support clients across time zones with the same responsiveness, from local service businesses to international brands.',
   },
   {
     q: 'Do you offer long term support after project completion?',
-    a: 'Absolutely. We provide reliable ongoing support — technical guidance, marketing assistance and continuous optimisation — so your digital systems keep improving long after launch.',
+    a: 'Absolutely. We provide reliable ongoing support, including technical guidance, marketing assistance and continuous optimisation, so your digital systems keep improving long after launch.',
   },
 ];
 

@@ -443,7 +443,7 @@ function GridProjectTile({ project, index }: { project: ProjectCard; index: numb
             </div>
             <span className="project-edition" aria-hidden="true">
               THINKLAB®<br />
-              COLLABORATIONS — {String(index + 1).padStart(2, '0')}
+              COLLABORATIONS · {String(index + 1).padStart(2, '0')}
             </span>
             <span className="project-view">
               <ArrowUpRight size={23} />

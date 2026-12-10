@@ -6,6 +6,8 @@ import { withSafeHtml } from '@/lib/cms/safe-html';
 import { relatedLinks } from '@/lib/related';
 import DetailPage from "@/components/content/DetailPage";
 import { stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
+import { toProjectCard } from "@/lib/live";
+import { toWorkItem } from "@/components/projects/data";
 type Props = { params: Promise<{ slug: string }> };
 // Prebuild every published, non-archived entry (archived ones only redirect away).
 // Entries published later are rendered on their first visit and cached from then on.
@@ -40,12 +42,19 @@ export default async function Page({ params }: Props) {
     if (redir.code === 301) permanentRedirect(redir.to);
     redirect(redir.to);
   }
-  const entry = (await entries("projects")).find((e) => e.slug === slug);
+  const all = await entries("projects");
+  const entry = all.find((e) => e.slug === slug);
   if (!entry) {
     if (await databaseDown()) throw new Error('Content temporarily unavailable');
     notFound();
   }
   if (entry.archive && !(await previewDocument())) redirect(entry.source);
+  // The case study's facts, "Next project" and the closing logo orbit come from the project list.
+  const items = all.filter((e) => !e.archive).map((e) => toWorkItem(toProjectCard(e), e.date));
+  const index = items.findIndex((i) => i.slug === slug);
+  const current = index >= 0 ? items[index] : toWorkItem(toProjectCard(entry), entry.date);
+  const order = index >= 0 ? [...items.slice(index + 1), ...items.slice(0, index)] : items;
+  const next = order.find((i) => i.slug !== slug && i.image);
   return (
     <CmsPage path={`/projects/${slug}`}>
       <script
@@ -65,6 +74,7 @@ export default async function Page({ params }: Props) {
         page="projects"
         back="/projects"
         label="Projects"
+        project={{ current, next, items, index: Math.max(index, 0) }}
       />
     </CmsPage>
   );

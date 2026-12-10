@@ -16,17 +16,17 @@ const work = [
 
 const stages = [
   { n: "01", t: "Discover", d: "Understanding your business, audience, market and digital presence today." },
-  { n: "02", t: "Strategise", d: "Choosing the right channels, messages and priorities — one clear direction." },
+  { n: "02", t: "Strategise", d: "Choosing the right channels, messages and priorities for one clear direction." },
   { n: "03", t: "Execute", d: "Creating and launching content, campaigns and video across every channel." },
   { n: "04", t: "Optimise", d: "Learning from what works and continuously refining the plan." },
 ];
 
 const faqs: QA[] = [
-  { q: "What services does ThinkLab offer?", a: "Social media marketing, content marketing, social media management, Instagram Reels and YouTube Shorts marketing, and professional video editing — available individually or as a connected digital marketing partnership." },
+  { q: "What services does ThinkLab offer?", a: "Social media marketing, content marketing, social media management, Instagram Reels and YouTube Shorts marketing, and professional video editing, available individually or as a connected digital marketing partnership." },
   { q: "Can you handle our entire digital marketing?", a: "Yes. Many brands work with us across multiple channels so strategy, content and video all work together. We can also focus on a single service if that's what you need." },
   { q: "How do you decide which channels to focus on?", a: "It starts with discovery. We look at your audience, goals and resources, then recommend the channels where your brand can make the most meaningful impact." },
   { q: "Do you work with businesses outside our industry?", a: "We work with brands across many sectors. Our process is designed to quickly understand your industry, audience and what makes your business different." },
-  { q: "What's the first step?", a: "A conversation. Tell us where your business is today and where you want to take it — we'll suggest the best place to start." },
+  { q: "What's the first step?", a: "A conversation. Tell us where your business is today and where you want to take it, and we'll suggest the best place to start." },
 ];
 
 export default function DigitalMarketingLanding() {
@@ -59,20 +59,15 @@ export default function DigitalMarketingLanding() {
 
       {/* 02 INTRO */}
       <section data-light-surface className="bg-lp-cream text-lp-ink">
-        <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
-            <Reveal className="lg:col-span-8">
-              <Eyebrow className="text-lp-ink/50">02 — Introduction</Eyebrow>
-              <h2 className="mt-6 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[120px]">Every digital move should have a direction.</h2>
-            </Reveal>
-            <Reveal className="lg:col-span-4" delay={120}>
-              <p className="text-lg leading-relaxed text-lp-ink/65">
-                Disconnected tactics rarely build lasting momentum. ThinkLab connects strategy, content, social and video into one clear plan — so every channel supports the same goal and your brand grows with intent.
-              </p>
-            </Reveal>
-          </div>
-          <Reveal className="mt-20" delay={100}>
-            <div className="group overflow-hidden rounded-[32px]">
+        <div className="mx-auto max-w-[1440px] px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20">
+          <Reveal className="max-w-5xl">
+            <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl xl:text-8xl">Every digital move should have a direction.</h2>
+            <p className="mt-5 line-clamp-3 text-lg leading-relaxed text-lp-ink/65">
+              Disconnected tactics rarely build lasting momentum. ThinkLab connects strategy, content, social and video into one clear plan, so every channel supports the same goal and your brand grows with intent.
+            </p>
+          </Reveal>
+          <Reveal className="mx-auto mt-12 w-[85%]" delay={100}>
+            <div className="group overflow-hidden rounded-[28px]">
               <img src={LANDING_IMG.digital.intro} alt="Agency team collaborating at computers in a modern office" className="lp-img-zoom aspect-[16/9] w-full object-cover md:aspect-[21/9]" loading="lazy" />
             </div>
           </Reveal>
@@ -84,13 +79,12 @@ export default function DigitalMarketingLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="grid gap-8 md:grid-cols-2 md:items-end">
             <div>
-              <Eyebrow className="text-lp-lav">03 — Our Services</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-8xl">Different channels. One clear direction.</h2>
+              <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-8xl">Different channels. One clear direction.</h2>
             </div>
             <p className="max-w-md text-lp-cream/60 md:justify-self-end">Five specialist services, designed to work on their own or together as a complete digital marketing partnership.</p>
           </Reveal>
 
-          <div className="mt-16 grid gap-5 md:grid-cols-12">
+          <div className="mt-16 grid gap-8 md:grid-cols-12 lg:gap-10">
             {/* 01 — wide split, dark */}
             <Reveal className="md:col-span-12 lg:col-span-7">
               <Link href={landingPathFor("social-media-marketing")} className="group grid h-full overflow-hidden rounded-[32px] border border-lp-cream/10 bg-lp-ink-2 sm:grid-cols-2">
@@ -188,8 +182,7 @@ export default function DigitalMarketingLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <Eyebrow className="text-lp-ink/50">04 — Selected Work</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black tracking-[-0.045em] md:text-8xl">Real brands. Real work.</h2>
+              <h2 className="text-5xl font-black tracking-[-0.045em] md:text-8xl">Real brands. Real work.</h2>
             </div>
             <PlaceholderTag className="w-fit bg-lp-lilac text-lp-ink/60" />
           </Reveal>
@@ -218,8 +211,7 @@ export default function DigitalMarketingLanding() {
       <section className="relative overflow-hidden bg-lp-ink">
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="text-center">
-            <Eyebrow className="justify-center text-lp-lav">05 — Our Approach</Eyebrow>
-            <h2 className="mx-auto mt-6 max-w-4xl text-5xl font-black tracking-[-0.045em] md:text-8xl">From ideas to digital impact.</h2>
+            <h2 className="mx-auto max-w-4xl text-5xl font-black tracking-[-0.045em] md:text-8xl">From ideas to digital impact.</h2>
           </Reveal>
           <div className="relative mt-24">
             <svg className="absolute left-0 top-[44px] hidden h-[120px] w-full lg:block" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="none" aria-hidden>
@@ -245,8 +237,7 @@ export default function DigitalMarketingLanding() {
       <section data-light-surface className="bg-lp-cream text-lp-ink">
         <div className="mx-auto max-w-[1200px] px-6 py-32 text-center md:px-10 md:py-48">
           <Reveal>
-            <Eyebrow className="justify-center text-lp-ink/50">06 — Testimonial</Eyebrow>
-            <h2 className="mt-6 text-4xl font-black tracking-[-0.04em] md:text-6xl">Real relationships. Meaningful progress.</h2>
+            <h2 className="text-4xl font-black tracking-[-0.04em] md:text-6xl">Real relationships. Meaningful progress.</h2>
             <span className="mx-auto mt-14 block h-px w-24 bg-lp-lav" />
             <blockquote className="mt-14 text-3xl font-medium leading-[1.3] tracking-tight md:text-5xl">“{testimonial.quote}”</blockquote>
             <div className="mt-12 flex flex-col items-center gap-2">
@@ -263,8 +254,7 @@ export default function DigitalMarketingLanding() {
       <section data-light-surface className="border-t border-lp-ink/10 bg-lp-cream text-lp-ink">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow className="text-lp-ink/50">07 — FAQ</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
           </Reveal>
           <Reveal className="lg:col-span-8" delay={100}>
             <FAQ items={faqs} />

@@ -220,7 +220,7 @@ export function NextService({ current }: { current: LandingKey }) {
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between md:px-10 md:py-20">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-lp-cream/40">
-            Next service — 0{((idx + 1) % LANDING_PAGES.length) + 1}
+            Next service · 0{((idx + 1) % LANDING_PAGES.length) + 1}
           </p>
           <p className="mt-4 text-5xl font-black tracking-[-0.04em] text-lp-cream transition-colors duration-500 group-hover:text-lp-lav md:text-7xl">
             {next.label}

@@ -538,7 +538,9 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
       const hero = document.querySelector<HTMLElement>('[data-project-hero]');
       const record = rec.current?.slug === slug ? rec.current : null;
       const to = dest ?? record?.origin ?? GALLERY;
-      if (!record) prefetch(GALLERY);
+      // Going back where the card was opened (history back), or on to the gallery (a push).
+      const returning = Boolean(record) && to === record?.origin;
+      if (!returning) prefetch(to);
       const src = hero?.querySelector('img')?.getAttribute('src') || record?.image;
       const isCover = hero?.dataset.projectCover === '1' || Boolean(record?.cover) || isProjectCover(src, slug);
 
@@ -565,8 +567,8 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
 
       window.__lenis?.stop();
       if (!viaPopstate) {
-        if (record) router.back();
-        else router.push(GALLERY, { scroll: false });
+        if (returning) router.back();
+        else router.push(to, { scroll: false });
       }
 
       // 2) Meanwhile get the WebGL layer + texture ready.
@@ -589,7 +591,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
       // 3) Restore the gallery exactly where the visitor left it (or centre the card).
       const target = Math.max(
         0,
-        record
+        returning && record
           ? record.scrollY
           : cardEl.getBoundingClientRect().top + window.scrollY - (window.innerHeight - cardEl.offsetHeight) / 2,
       );
@@ -641,7 +643,9 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
   );
 
   const back = useCallback(() => {
-    reverse(false).then((handled) => {
+    // Opened from another case study ("Next project"): the back link still means the gallery.
+    const origin = rec.current?.origin;
+    reverse(false, origin && detailSlug(origin) ? GALLERY : undefined).then((handled) => {
       if (!handled) router.push(GALLERY);
     });
   }, [reverse, router]);

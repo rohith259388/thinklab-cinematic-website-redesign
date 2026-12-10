@@ -5,7 +5,7 @@ import AgencyLanding from "@/components/landing/AgencyLanding";
 export const metadata: Metadata = {
   title: "Social Media Agency",
   description:
-    "Your social media growth partner — brand discovery, strategic direction, creative execution and continuous management under one roof.",
+    "Your social media growth partner: brand discovery, strategic direction, creative execution and continuous management under one roof.",
   alternates: { canonical: "/social-media-agency" },
 };
 

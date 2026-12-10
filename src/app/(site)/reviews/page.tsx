@@ -275,7 +275,7 @@ export default function ReviewsPage() {
                       Ready to build digital work your team is proud to talk about?
                     </h2>
                     <p className="mt-3 text-[15px] leading-relaxed text-[#dfd9ee]">
-                      Share your goals with our strategists, designers, and engineers — let’s map out a clear path from concept to measurable traction.
+                      Share your goals with our strategists, designers, and engineers, and let’s map out a clear path from concept to measurable traction.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3.5 shrink-0">

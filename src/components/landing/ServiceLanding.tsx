@@ -194,18 +194,8 @@ export default function ServiceLanding({
   const strip: ServiceProject[] = [];
   while (projects?.items.length && strip.length < 8) strip.push(...projects.items);
 
-  // Section numbers follow the sections this service actually has.
-  const order = ["overview", doc.solutions && "solutions", doc.why && "why", doc.process && "process", doc.voices && "voices", posts.length > 0 && "related"].filter(Boolean);
-  const no = (key: string) => String(order.indexOf(key) + 2).padStart(2, "0");
-
-  const kicker = (
-    <Eyebrow className="text-lp-lav">
-      <Link href="/services" className="transition-colors hover:text-lp-cream">Services</Link>
-      {service && <span className="text-lp-cream/45">/ {service.index}</span>}
-    </Eyebrow>
-  );
   const heading = (
-    <h1 data-cms-entry="title" className="mt-6 text-[11.5vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[104px]">
+    <h1 data-cms-entry="title" className="text-[11.5vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[104px]">
       {cut > 0 ? <>{title.slice(0, cut)} <span className="text-lp-lav">{title.slice(cut + 1)}</span></> : title}
     </h1>
   );
@@ -213,15 +203,11 @@ export default function ServiceLanding({
     <p data-cms-entry="summary" className={className}>{summary.lead}</p>
   );
 
-  // Overview copy in reading order: paragraphs, with runs of list items kept together.
-  const overview: (Block | Block[])[] = [];
-  for (const b of [...(doc.what?.body ?? []), ...doc.opening]) {
-    const last = overview[overview.length - 1];
-    if (b.type === "li") {
-      if (Array.isArray(last)) last.push(b);
-      else overview.push([b]);
-    } else if (b.type === "p") overview.push(b);
-  }
+  // Primary overview paragraph (strip any trailing colon intro to a list since only 3 lines are shown).
+  const overviewBlock = [...(doc.what?.body ?? []), ...doc.opening].find((b) => b.type === "p");
+  const overviewText = overviewBlock
+    ? overviewBlock.text.replace(/\s+[^.!?]+:\s*$/, "").trim() || overviewBlock.text
+    : "";
 
   return (
     <>
@@ -235,7 +221,6 @@ export default function ServiceLanding({
             <div className="absolute inset-0 bg-gradient-to-r from-lp-ink/85 via-lp-ink/30 to-transparent" />
             <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-16 pt-40 md:px-10 md:pb-24">
               <div className="animate-lp-rise max-w-5xl">
-                {kicker}
                 {heading}
               </div>
               <div className="mt-10 flex flex-col gap-8 border-t border-lp-cream/15 pt-8 md:flex-row md:items-center md:justify-between">
@@ -249,7 +234,6 @@ export default function ServiceLanding({
             <div className="pointer-events-none absolute right-0 top-0 h-[700px] w-[700px] rounded-full bg-lp-lav/10 blur-[160px]" />
             <div className="relative mx-auto grid min-h-[85vh] max-w-[1440px] gap-12 px-6 pb-20 pt-28 md:px-10 md:pb-24 md:pt-32 lg:grid-cols-12 lg:items-center">
               <div className={`animate-lp-rise ${img ? "lg:col-span-7" : "lg:col-span-12"}`}>
-                {kicker}
                 {heading}
                 <div className="mt-9 grid gap-7 sm:grid-cols-[1fr_auto] sm:items-center">
                   {deck("max-w-lg text-lg leading-relaxed text-lp-cream/65")}
@@ -305,65 +289,38 @@ export default function ServiceLanding({
 
         {/* OVERVIEW — what we do */}
         <section data-light-surface className="bg-lp-cream text-lp-ink">
-          <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
-            <div className="grid gap-12 lg:grid-cols-12">
-              <Reveal className="lg:col-span-5">
-                <Eyebrow className="text-lp-ink/50">{no("overview")} — Overview</Eyebrow>
-                <h2 className="mt-6 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-8xl xl:text-[112px]" {...ed(doc.what?.heading)}>
-                  {doc.what?.heading?.text ?? "What We Do"}
-                </h2>
-              </Reveal>
-              <Reveal className="lg:col-span-7 lg:pt-12" delay={120}>
-                <div className="space-y-6">
-                  {overview.map((node, k) =>
-                    Array.isArray(node) ? (
-                      <ul key={k} className="grid gap-3 sm:grid-cols-2">
-                        {node.map((b) => (
-                          <li key={b.i} className="flex items-center gap-4 font-medium">
-                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lp-lav text-[10px]">✓</span>
-                            <span className="first-letter:uppercase" {...ed(b)}>{b.text}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p key={k} className={k === 0 ? "text-xl leading-relaxed text-lp-ink/75 md:text-2xl md:leading-[1.45]" : "text-lg leading-relaxed text-lp-ink/60"} {...ed(node)}>
-                        {node.text}
-                      </p>
-                    ),
-                  )}
-                  {summary.rest && <p className="text-lg leading-relaxed text-lp-ink/60">{summary.rest}</p>}
-                  {doc.extra.map((g) => (
-                    <div key={g.heading!.i} className="border-t border-lp-ink/15 pt-6">
-                      <h3 className="text-2xl font-bold tracking-tight" {...ed(g.heading)}>{g.heading!.text}</h3>
-                      {g.body.filter((b) => /^(p|li|h[3-6])$/.test(b.type)).map((b) => (
-                        <p key={b.i} className="mt-3 text-lg leading-relaxed text-lp-ink/60" {...ed(b)}>{b.text}</p>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </Reveal>
-            </div>
+          <div className="mx-auto max-w-[1440px] px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20">
+            <Reveal className="max-w-5xl">
+              <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl xl:text-8xl" {...ed(doc.what?.heading)}>
+                {doc.what?.heading?.text ?? "What We Do"}
+              </h2>
+              {overviewText && (
+                <p className="mt-5 line-clamp-3 text-lg leading-relaxed text-lp-ink/70" {...ed(overviewBlock)}>
+                  {overviewText}
+                </p>
+              )}
+            </Reveal>
 
-            <div className="mt-20 grid gap-5 lg:grid-cols-12">
+            <div className="mx-auto mt-12 grid w-[85%] gap-8 lg:grid-cols-12 lg:gap-10">
               {img && (
                 <Reveal className={service ? "lg:col-span-8" : "lg:col-span-12"}>
-                  <div className="group h-full overflow-hidden rounded-[32px]">
+                  <div className="group h-full overflow-hidden rounded-[28px]">
                     <img src={img.band} alt={img.bandAlt} className="lp-img-zoom aspect-[16/10] h-full w-full object-cover" loading="lazy" />
                   </div>
                 </Reveal>
               )}
               {service && (
                 <Reveal className={`flex ${img ? "lg:col-span-4" : "lg:col-span-12"}`} delay={120}>
-                  <div className="flex w-full flex-col justify-between rounded-[32px] bg-lp-ink p-8 text-lp-cream md:p-10">
+                  <div className="flex w-full flex-col justify-between rounded-[28px] bg-lp-ink p-6 text-lp-cream md:p-8">
                     <div>
                       <Eyebrow className="text-lp-lav">Capabilities</Eyebrow>
-                      <p className="mt-6 text-2xl font-bold leading-[1.2] tracking-tight md:text-[28px]">{service.summary}</p>
+                      <p className="mt-5 text-xl font-bold leading-[1.2] tracking-tight md:text-[24px]">{service.summary}</p>
                     </div>
-                    <ul className="mt-12">
+                    <ul className="mt-8">
                       {service.capabilities.map((c, k) => (
-                        <li key={c} className="flex items-baseline gap-5 border-t border-lp-cream/15 py-5 last:pb-0">
+                        <li key={c} className="flex items-baseline gap-4 border-t border-lp-cream/15 py-4 last:pb-0">
                           <span className="text-sm font-bold text-lp-lav">{pad(k)}</span>
-                          <span className="text-xl font-bold tracking-tight md:text-2xl">{c}</span>
+                          <span className="text-lg font-bold tracking-tight md:text-xl">{c}</span>
                         </li>
                       ))}
                     </ul>
@@ -380,8 +337,7 @@ export default function ServiceLanding({
             <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
               <Reveal className="grid gap-8 md:grid-cols-2 md:items-end">
                 <div>
-                  <Eyebrow className="text-lp-lav">{no("solutions")} — Solutions</Eyebrow>
-                  <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl" {...ed(doc.solutions.heading)}>
+                  <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl" {...ed(doc.solutions.heading)}>
                     {doc.solutions.heading.text}
                   </h2>
                 </div>
@@ -434,8 +390,7 @@ export default function ServiceLanding({
               <div className="grid gap-16 lg:grid-cols-12">
                 <Reveal className="lg:col-span-4">
                   <div className="lg:sticky lg:top-32">
-                    <Eyebrow className="text-lp-ink/50">{no("why")} — Why Thinklab</Eyebrow>
-                    <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-6xl" {...ed(doc.why.heading)}>
+                    <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-6xl" {...ed(doc.why.heading)}>
                       {doc.why.heading.text}
                     </h2>
                     {doc.why.intro.map((b) => (
@@ -470,8 +425,7 @@ export default function ServiceLanding({
             <div className="mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
               <Reveal className="lg:col-span-5">
                 <div className="lg:sticky lg:top-32">
-                  <Eyebrow className="text-lp-lav">{no("process")} — How We Work</Eyebrow>
-                  <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl" {...ed(doc.process.heading)}>
+                  <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl" {...ed(doc.process.heading)}>
                     {doc.process.heading.text}
                   </h2>
                   {doc.process.intro.map((b) => (
@@ -501,10 +455,9 @@ export default function ServiceLanding({
           <section data-light-surface className="bg-lp-cream text-lp-ink">
             <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
               <Reveal className="max-w-4xl">
-                <Eyebrow className="text-lp-ink/50">{no("voices")} — Client Voices</Eyebrow>
-                <h2 className="mt-6 text-4xl font-black tracking-[-0.04em] md:text-6xl" {...ed(doc.voices.heading)}>{doc.voices.heading.text}</h2>
+                <h2 className="text-4xl font-black tracking-[-0.04em] md:text-6xl" {...ed(doc.voices.heading)}>{doc.voices.heading.text}</h2>
               </Reveal>
-              <div className="mt-16 grid gap-5 lg:grid-cols-2">
+              <div className="mt-16 grid gap-8 lg:grid-cols-2 lg:gap-10">
                 {doc.voices.items.map((v, k) => (
                   <Reveal key={v.quote.i} delay={k * 120} className="flex">
                     <figure className={`relative flex w-full flex-col justify-between overflow-hidden rounded-[32px] p-8 md:p-12 ${k % 2 ? "bg-lp-ink text-lp-cream" : "bg-lp-lilac text-lp-ink"}`}>
@@ -530,8 +483,7 @@ export default function ServiceLanding({
           <section data-light-surface className="bg-[#f2efe7] text-lp-ink">
             <nav aria-label="Related pages" className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-36 lg:grid-cols-12">
               <Reveal className="lg:col-span-4">
-                <Eyebrow className="text-lp-ink/50">{no("related")} — Insights</Eyebrow>
-                <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-7xl">Related reading.</h2>
+                <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">Related reading.</h2>
                 <Link href="/blog" className="mt-8 inline-flex items-center gap-2 border-b border-lp-ink/30 pb-1 text-sm font-bold transition-colors hover:border-[#7a5bc7] hover:text-[#7a5bc7]">
                   All insights <Arrow />
                 </Link>
@@ -587,7 +539,7 @@ export default function ServiceLanding({
         <Link href={`/services/${next.id}`} className="lp-next-service group block border-t border-lp-cream/10 bg-lp-ink">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between md:px-10 md:py-20">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-lp-cream/40">Next service — {next.index}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-lp-cream/40">Next service · {next.index}</p>
               <p className="mt-4 text-5xl font-black tracking-[-0.04em] text-lp-cream transition-colors duration-500 group-hover:text-lp-lav md:text-7xl">{next.title}</p>
             </div>
             <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-lp-cream/20 text-lp-cream transition-all duration-500 group-hover:-rotate-45 group-hover:border-lp-lav group-hover:bg-lp-lav group-hover:text-lp-ink">

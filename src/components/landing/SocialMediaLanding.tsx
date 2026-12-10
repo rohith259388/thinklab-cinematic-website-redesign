@@ -11,7 +11,7 @@ const services = [
   { t: "Creative Post Design", d: "Thumb-stopping visuals designed to feel unmistakably like your brand.", img: LANDING_IMG.social.design, span: "" },
   { t: "Caption Writing", d: "Words that sound human, spark replies and give every post a reason to exist.", img: LANDING_IMG.social.captions, span: "" },
   { t: "Social Media Management", d: "Consistent publishing and day-to-day care of your channels, handled for you.", img: LANDING_IMG.social.management, span: "" },
-  { t: "Audience Engagement", d: "Conversations, comments and community — the part of social that builds loyalty.", img: LANDING_IMG.social.engagement, span: "md:col-span-2" },
+  { t: "Audience Engagement", d: "Conversations, comments and community: the part of social that builds loyalty.", img: LANDING_IMG.social.engagement, span: "md:col-span-2" },
 ];
 
 const work = [
@@ -29,7 +29,7 @@ const steps = [
 
 const faqs: QA[] = [
   { q: "Which platforms do you work with?", a: "We typically work across Instagram, Facebook, LinkedIn, TikTok and YouTube. We'll recommend the channels that make most sense for your audience rather than trying to be everywhere at once." },
-  { q: "Do you create the content as well as the strategy?", a: "Yes. We can handle everything from strategy and planning through to post design, captions and publishing — or slot into your existing team where you need support most." },
+  { q: "Do you create the content as well as the strategy?", a: "Yes. We can handle everything from strategy and planning through to post design, captions and publishing, or slot into your existing team where you need support most." },
   { q: "How often will you post for my brand?", a: "Posting frequency depends on your goals, platforms and resources. We agree a realistic rhythm together during planning, focusing on consistency and quality over volume." },
   { q: "Will I approve content before it goes live?", a: "Always. You'll see a content calendar and creative in advance, with time for feedback and revisions before anything is published." },
   { q: "How do we get started?", a: "Start with a conversation. We'll learn about your brand, goals and current channels, then outline a recommended approach and next steps." },
@@ -82,29 +82,15 @@ export default function SocialMediaLanding() {
             </div>
           </div>
         </div>
-
-        {/* marquee */}
-        <div className="border-y border-lp-cream/10 py-5">
-          <div className="flex w-max animate-lp-marquee gap-12 whitespace-nowrap text-2xl font-bold tracking-tight text-lp-cream/30 md:text-3xl">
-            {Array.from({ length: 2 }).map((_, k) => (
-              <div key={k} className="flex gap-12">
-                {["Strategy", "Reels", "Carousels", "Stories", "Captions", "Community", "Campaigns", "Creators"].map((w) => (
-                  <span key={w} className="flex items-center gap-12">{w}<span className="text-lp-lav">✦</span></span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* 02 INTRO */}
       <section data-light-surface className="bg-lp-cream text-lp-ink">
-        <div className="mx-auto grid max-w-[1440px] gap-14 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12 lg:items-center">
+        <div className="mx-auto grid max-w-[1440px] gap-14 px-6 pb-24 pt-14 md:px-10 md:pb-32 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-16">
           <Reveal className="lg:col-span-5">
-            <Eyebrow className="text-lp-ink/50">02 — Introduction</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.035em] md:text-7xl">Every post should move you forward.</h2>
+            <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.035em] md:text-7xl">Every post should move you forward.</h2>
             <p className="mt-8 max-w-md text-lg leading-relaxed text-lp-ink/65">
-              Posting for the sake of posting doesn&apos;t build a brand. We connect every piece of content to a purpose — awareness, trust, community or action — so your social channels work as hard as the rest of your business.
+              Posting for the sake of posting doesn&apos;t build a brand. We connect every piece of content to a purpose: awareness, trust, community or action, so your social channels work as hard as the rest of your business.
             </p>
             <div className="mt-10 grid max-w-md grid-cols-3 gap-3 text-sm font-bold">
               {["Recognise", "Engage", "Grow"].map((w) => (
@@ -112,8 +98,8 @@ export default function SocialMediaLanding() {
               ))}
             </div>
           </Reveal>
-          <Reveal className="relative lg:col-span-6 lg:col-start-7" delay={150}>
-            <div className="group overflow-hidden rounded-[32px]">
+          <Reveal className="relative mx-auto w-[85%] lg:col-span-6 lg:col-start-7" delay={150}>
+            <div className="group overflow-hidden rounded-[28px]">
               <img src={LANDING_IMG.social.intro} alt="Creator filming social content with a ring light" className="lp-img-zoom aspect-[5/4] w-full object-cover" loading="lazy" />
             </div>
             <div className="absolute -bottom-8 -left-4 rounded-3xl bg-lp-ink px-7 py-6 text-lp-cream md:-left-10">
@@ -129,14 +115,13 @@ export default function SocialMediaLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <Reveal>
-              <Eyebrow className="text-lp-lav">03 — Our Services</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black tracking-[-0.035em] md:text-8xl">More than just posting.</h2>
+              <h2 className="text-5xl font-black tracking-[-0.035em] md:text-8xl">More than just posting.</h2>
             </Reveal>
             <Reveal delay={100}>
               <p className="max-w-sm text-lp-cream/60">Six connected disciplines that turn your channels into a consistent, recognisable brand presence.</p>
             </Reveal>
           </div>
-          <div className="mt-16 grid auto-rows-[minmax(240px,auto)] gap-4 md:grid-cols-4">
+          <div className="mt-16 grid auto-rows-[minmax(240px,auto)] gap-6 md:grid-cols-4">
             {services.map((s, i) => (
               <Reveal key={s.t} delay={i * 70} className={s.span}>
                 <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] border border-lp-cream/10 bg-lp-ink-2 p-7 transition-colors duration-500 hover:border-lp-lav/50">
@@ -167,8 +152,7 @@ export default function SocialMediaLanding() {
       <section data-light-surface id="work" className="bg-lp-cream text-lp-ink">
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="max-w-3xl">
-            <Eyebrow className="text-lp-ink/50">04 — Selected Work</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.035em] md:text-8xl">Real brands. Real conversations.</h2>
+            <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.035em] md:text-8xl">Real brands. Real conversations.</h2>
           </Reveal>
           <div className="mt-16 grid gap-6 lg:grid-cols-12">
             {work.map((w, i) => (
@@ -201,8 +185,7 @@ export default function SocialMediaLanding() {
       <section className="bg-lp-ink">
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal>
-            <Eyebrow className="text-lp-lav">05 — Our Process</Eyebrow>
-            <h2 className="mt-6 max-w-4xl text-5xl font-black tracking-[-0.035em] md:text-8xl">From presence to performance.</h2>
+            <h2 className="max-w-4xl text-5xl font-black tracking-[-0.035em] md:text-8xl">From presence to performance.</h2>
           </Reveal>
           <div className="relative mt-20">
             <div className="absolute left-0 right-0 top-[18px] hidden h-px bg-lp-cream/15 lg:block" />
@@ -224,8 +207,7 @@ export default function SocialMediaLanding() {
       <section data-light-surface className="bg-lp-lilac text-lp-ink">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-36 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow className="text-lp-ink/50">06 — Testimonial</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.035em] md:text-6xl">In their own words.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.035em] md:text-6xl">In their own words.</h2>
           </Reveal>
           <Reveal className="lg:col-span-7 lg:col-start-6" delay={120}>
             <p className="text-3xl font-medium leading-[1.25] tracking-tight md:text-[42px]">“{testimonial.quote}”</p>
@@ -245,8 +227,7 @@ export default function SocialMediaLanding() {
       <section data-light-surface className="bg-lp-cream text-lp-ink">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow className="text-lp-ink/50">07 — FAQ</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.035em] md:text-7xl">Good to know.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.035em] md:text-7xl">Good to know.</h2>
           </Reveal>
           <Reveal className="lg:col-span-8" delay={100}>
             <FAQ items={faqs} />

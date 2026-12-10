@@ -20,7 +20,7 @@ const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
 const defaultMetadata: Metadata = pageMetadata({
   title: 'Contact Our Digital Marketing Team',
   description:
-    'Start the next spark. Speak with Thinklab Digital Solutions — Vijayawada, AP, India and Mascot, Sydney, Australia. +61 493 305 496 · +91 93475 80911.',
+    'Start the next spark. Speak with Thinklab Digital Solutions in Vijayawada, AP, India and Mascot, Sydney, Australia. +61 493 305 496 · +91 93475 80911.',
   path: '/contact',
 });
 export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/contact");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}
@@ -118,7 +118,7 @@ export default function ContactPage() {
         <Reveal delay={0.3} className="mt-12">
           <Magnetic>
             <a href={`tel:${BRAND.phones[0].href.replace('tel:', '')}`} className="btn-ghost sheen px-8 py-4 text-sm">
-              Call Thinklab — {BRAND.phones[0].label}
+              Call Thinklab · {BRAND.phones[0].label}
             </a>
           </Magnetic>
         </Reveal>

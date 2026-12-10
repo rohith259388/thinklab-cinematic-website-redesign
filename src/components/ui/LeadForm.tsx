@@ -120,7 +120,7 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
         <label className="block sm:col-span-2">
           <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">What can we help with?</span>
           <select name="service" className="field" defaultValue={preselect} key={preselect}>
-            <option value="">Not sure yet — guide me</option>
+            <option value="">Not sure yet, guide me</option>
             {SERVICES.map((s) => (
               <option key={s.id} value={s.title}>
                 {s.title}

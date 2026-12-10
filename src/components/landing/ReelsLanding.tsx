@@ -57,7 +57,7 @@ const steps = [
 
 const faqs: QA[] = [
   { q: "Do you film the content or do we provide footage?", a: "Both work. We can plan and film content with you, edit footage you've already captured, or combine the two depending on your goals and resources." },
-  { q: "How long should a Reel or Short be?", a: "It depends on the message and platform. We focus on the shortest length that tells the story well — and on making the first few seconds count." },
+  { q: "How long should a Reel or Short be?", a: "It depends on the message and platform. We focus on the shortest length that tells the story well, and on making the first few seconds count." },
   { q: "Can one video work on Instagram and YouTube?", a: "Often, yes. We adapt exports, captions, covers and text placement so each version feels at home on its platform." },
   { q: "Do you write the scripts and hooks?", a: "Yes. Hook and script development is a core part of our process, so every video has a clear structure and a strong opening." },
   { q: "How many revisions are included?", a: "We include feedback rounds in every project and agree the details upfront, so you're always comfortable with the final cut." },
@@ -99,14 +99,13 @@ export default function ReelsLanding() {
 
       {/* 02 INTRO — phone frame */}
       <section className="relative overflow-hidden bg-lp-ink">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-16 px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
-            <Eyebrow className="text-lp-lav">02 — Introduction</Eyebrow>
-            <h2 className="mt-6 text-6xl font-black leading-[0.88] tracking-[-0.05em] md:text-[120px]">
+            <h2 className="text-6xl font-black leading-[0.88] tracking-[-0.05em] md:text-[120px]">
               The first few seconds <span className="text-lp-lav">change</span> everything.
             </h2>
             <div className="mt-12 grid max-w-2xl gap-8 sm:grid-cols-2">
-              <p className="text-lg leading-relaxed text-lp-cream/65">People decide almost instantly whether to keep watching. We design every video around that moment — a strong hook, clear storytelling and a reason to stay.</p>
+              <p className="text-lg leading-relaxed text-lp-cream/65">People decide almost instantly whether to keep watching. We design every video around that moment: a strong hook, clear storytelling and a reason to stay.</p>
               <div className="space-y-4 border-l border-lp-cream/15 pl-6">
                 {["Hook", "Story", "Payoff"].map((w, i) => (
                   <div key={w} className="flex items-baseline gap-4">
@@ -145,8 +144,7 @@ export default function ReelsLanding() {
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <Eyebrow className="text-lp-lav">03 — Our Services</Eyebrow>
-              <h2 className="mt-6 max-w-4xl text-5xl font-black tracking-[-0.045em] md:text-8xl">From the first frame to the final view.</h2>
+              <h2 className="max-w-4xl text-5xl font-black tracking-[-0.045em] md:text-8xl">From the first frame to the final view.</h2>
             </div>
           </Reveal>
           <div className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -174,8 +172,7 @@ export default function ReelsLanding() {
       <section className="relative bg-lp-ink">
         <div className="mx-auto max-w-[1600px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="mx-auto max-w-5xl text-center">
-            <Eyebrow className="justify-center text-lp-lav">04 — Video Showcase</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black leading-[0.92] tracking-[-0.045em] md:text-[104px]">
+            <h2 className="text-5xl font-black leading-[0.92] tracking-[-0.045em] md:text-[104px]">
               Made to catch the eye. <span className="text-lp-cream/40">Created to hold attention.</span>
             </h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -212,8 +209,7 @@ export default function ReelsLanding() {
       <section className="bg-black">
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal>
-            <Eyebrow className="text-lp-lav">05 — Production Process</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.045em] md:text-8xl">From concept to content.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.045em] md:text-8xl">From concept to content.</h2>
           </Reveal>
           <Reveal className="mt-16 overflow-hidden rounded-[20px] bg-[#16111f]" delay={100}>
             <div className="film-holes h-5 bg-[#241c31]" />
@@ -242,8 +238,7 @@ export default function ReelsLanding() {
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lp-lav/10 blur-[120px]" />
         <div className="relative mx-auto max-w-[1100px] px-6 py-40 text-center md:px-10 md:py-56">
           <Reveal>
-            <Eyebrow className="justify-center text-lp-lav">06 — Client Feedback</Eyebrow>
-            <h2 className="mt-6 text-4xl font-black tracking-[-0.04em] md:text-6xl">Every second should make an impression.</h2>
+            <h2 className="text-4xl font-black tracking-[-0.04em] md:text-6xl">Every second should make an impression.</h2>
             <blockquote className="mt-14 text-2xl font-medium leading-[1.35] text-lp-cream/85 md:text-4xl">“{testimonial.quote}”</blockquote>
             <div className="mt-12 flex flex-col items-center gap-2">
               <p className="font-bold">{testimonial.name}</p>
@@ -258,8 +253,7 @@ export default function ReelsLanding() {
       <section className="bg-black">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow className="text-lp-lav">07 — FAQ</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
           </Reveal>
           <Reveal className="lg:col-span-8" delay={100}>
             <FAQ items={faqs} tone="dark" icons />
@@ -285,7 +279,7 @@ export default function ReelsLanding() {
             </div>
             <div className="absolute -bottom-6 -left-4 rounded-2xl bg-lp-cream px-5 py-4 shadow-xl">
               <p className="font-mono text-xs text-lp-ink/60">SCENE 01 · TAKE 01</p>
-              <p className="text-sm font-bold">Your brand — Action.</p>
+              <p className="text-sm font-bold">Your brand. Action.</p>
             </div>
           </Reveal>
         </div>

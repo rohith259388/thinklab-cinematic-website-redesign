@@ -214,7 +214,7 @@ export default async function HomePage() {
                   </Link>
                 </Reveal>
               </div>
-              <ProjectBendGallery projects={projectCards.slice(0, 4)} pageBg="#f0f0e9" cardBg="#ffffff" />
+              <ProjectBendGallery projects={projectCards.slice(0, 6)} pageBg="#f0f0e9" cardBg="#ffffff" />
             </section>
 
             {/* 4. TESTIMONIALS */}

@@ -21,7 +21,7 @@ export const LANDING_PAGES: LandingRoute[] = [
     label: "Digital Marketing Agency",
     short: "Digital Marketing",
     description:
-      "Turn your digital presence into your next advantage — strategy, content, social media and video connected into one growth direction.",
+      "Turn your digital presence into your next advantage with strategy, content, social media and video connected into one growth direction.",
   },
   {
     key: "social-media-marketing",
@@ -37,7 +37,7 @@ export const LANDING_PAGES: LandingRoute[] = [
     label: "Content Marketing",
     short: "Content",
     description:
-      "Meaningful content strategies — SEO blog writing, website copy, brand storytelling and campaign copywriting that build lasting trust.",
+      "Meaningful content strategies: SEO blog writing, website copy, brand storytelling and campaign copywriting that build lasting trust.",
   },
   {
     key: "social-media-agency",
@@ -53,7 +53,7 @@ export const LANDING_PAGES: LandingRoute[] = [
     label: "Reels & Shorts Marketing",
     short: "Reels & Shorts",
     description:
-      "Short-form vertical video built to capture attention — ideation, hooks, scripts, production and platform optimisation.",
+      "Short-form vertical video built to capture attention through ideation, hooks, scripts, production and platform optimisation.",
   },
   {
     key: "video-editing",

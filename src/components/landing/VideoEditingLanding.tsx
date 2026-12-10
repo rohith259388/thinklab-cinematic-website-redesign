@@ -29,7 +29,7 @@ const projects = [
 const workflow = [
   { n: "01", t: "Receive Footage", d: "Secure transfer, organisation and review of every clip and asset.", tc: "00:00" },
   { n: "02", t: "Structure the Edit", d: "Assembly and rough cut that shapes the story and pacing.", tc: "00:15" },
-  { n: "03", t: "Refine the Details", d: "Colour, sound, graphics and captions — polished frame by frame.", tc: "00:30" },
+  { n: "03", t: "Refine the Details", d: "Colour, sound, graphics and captions, polished frame by frame.", tc: "00:30" },
   { n: "04", t: "Deliver the Final Cut", d: "Platform-ready exports, delivered in the formats you need.", tc: "00:45" },
 ];
 
@@ -164,15 +164,14 @@ export default function VideoEditingLanding() {
       </section>
 
       {/* 02 INTRO */}
-      <section className="relative">
+      <section className="relative pb-20 pt-14 md:pb-28 md:pt-20">
         <Reveal>
-          <div className="group relative h-[70vh] overflow-hidden md:h-[90vh]">
+          <div className="group relative mx-auto h-[60vh] w-[85%] overflow-hidden rounded-[28px] md:h-[76vh]">
             <img src={LANDING_IMG.editing.intro} alt="Editing suite in a dimly lit studio" className="lp-img-zoom h-full w-full object-cover" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#0b0810]/95 via-[#0b0810]/60 to-transparent" />
             <div className="absolute inset-0 mx-auto flex max-w-[1600px] items-center px-6 md:px-10">
               <div className="max-w-xl">
-                <Eyebrow className="text-lp-lav">02 — Introduction</Eyebrow>
-                <h2 className="mt-6 text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-8xl">The difference is in the details.</h2>
+                <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-8xl">The difference is in the details.</h2>
                 <p className="mt-8 text-lg leading-relaxed text-lp-cream/70">
                   A cut a few frames earlier. A colour that feels just right. Sound that sits perfectly under the story. These small decisions are what turn good footage into work people remember.
                 </p>
@@ -187,8 +186,7 @@ export default function VideoEditingLanding() {
         <div className="mx-auto max-w-[1600px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <Eyebrow className="text-lp-lav">03 — Our Capabilities</Eyebrow>
-              <h2 className="mt-6 text-5xl font-black tracking-[-0.045em] md:text-8xl">Every frame has a purpose.</h2>
+              <h2 className="text-5xl font-black tracking-[-0.045em] md:text-8xl">Every frame has a purpose.</h2>
             </div>
             <p className="max-w-sm font-mono text-xs leading-relaxed text-lp-cream/40">06 capabilities · one finishing pipeline · delivered in every format you need</p>
           </Reveal>
@@ -218,8 +216,7 @@ export default function VideoEditingLanding() {
       <section className="bg-lp-ink">
         <div className="mx-auto max-w-[1600px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="mb-14">
-            <Eyebrow className="text-lp-lav">04 — Showcase</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.045em] md:text-8xl">
+            <h2 className="text-5xl font-black tracking-[-0.045em] md:text-8xl">
               Raw moments. <span className="text-lp-lav">Refined stories.</span>
             </h2>
           </Reveal>
@@ -233,8 +230,7 @@ export default function VideoEditingLanding() {
       <section>
         <div className="mx-auto max-w-[1600px] px-6 py-28 md:px-10 md:py-40">
           <Reveal>
-            <Eyebrow className="text-lp-lav">05 — Editing Workflow</Eyebrow>
-            <h2 className="mt-6 max-w-5xl text-5xl font-black tracking-[-0.045em] md:text-8xl">Your vision. Our creative execution.</h2>
+            <h2 className="max-w-5xl text-5xl font-black tracking-[-0.045em] md:text-8xl">Your vision. Our creative execution.</h2>
           </Reveal>
           <Reveal className="mt-20" delay={100}>
             {/* ruler */}
@@ -265,8 +261,7 @@ export default function VideoEditingLanding() {
       <section className="bg-[#1b1229]">
         <div className="mx-auto grid max-w-[1600px] gap-12 px-6 py-28 md:px-10 md:py-36 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow className="text-lp-lav">06 — Testimonial</Eyebrow>
-            <h2 className="mt-6 text-4xl font-black tracking-[-0.04em] md:text-6xl">When every detail comes together.</h2>
+            <h2 className="text-4xl font-black tracking-[-0.04em] md:text-6xl">When every detail comes together.</h2>
           </Reveal>
           <Reveal className="border-l border-lp-lav/30 pl-8 lg:col-span-7 lg:col-start-6 md:pl-12" delay={100}>
             <blockquote className="text-2xl font-medium leading-[1.35] text-lp-cream/85 md:text-4xl">“{testimonial.quote}”</blockquote>
@@ -285,8 +280,7 @@ export default function VideoEditingLanding() {
       <section>
         <div className="mx-auto grid max-w-[1600px] gap-12 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow className="text-lp-lav">07 — FAQ</Eyebrow>
-            <h2 className="mt-6 text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
           </Reveal>
           <Reveal className="lg:col-span-8" delay={100}>
             <FAQ items={faqs} tone="dark" />
@@ -301,7 +295,7 @@ export default function VideoEditingLanding() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0810] via-transparent to-[#0b0810]" />
         <div className="relative mx-auto max-w-[1600px] px-6 py-36 md:px-10 md:py-56">
           <Reveal>
-            <p className="font-mono text-xs tracking-[0.2em] text-lp-lav">● FINAL CUT — READY TO EXPORT</p>
+            <p className="font-mono text-xs tracking-[0.2em] text-lp-lav">● FINAL CUT · READY TO EXPORT</p>
             <h2 className="mt-8 max-w-5xl text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[128px]">Let&apos;s make every frame count.</h2>
             <div className="mt-14">
               <Btn href="/contact">Edit With ThinkLab</Btn>
