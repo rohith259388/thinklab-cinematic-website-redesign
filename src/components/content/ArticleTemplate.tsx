@@ -13,7 +13,6 @@ import type { LiveEntry } from '@/lib/live';
 import type { RelatedLinks } from '@/lib/related';
 import RichContent from './RichContent';
 import ArticleTalkCta from './ArticleTalkCta';
-import ContentToc from './ContentToc';
 import ArticleFaqSection from './ArticleFaqSection';
 import { useDetailDoc } from './useDetailDoc';
 import { ReadingProgress, ShareRow, useBlockReveal } from './ReadKit';
@@ -25,7 +24,7 @@ import { ReadingProgress, ShareRow, useBlockReveal } from './ReadKit';
  * the article FAQ, a dark call-to-action card and "Keep reading".
  */
 export default function ArticleTemplate({ entry: original, related }: { entry: LiveEntry; related?: RelatedLinks }) {
-  const { entry, editing, html, doc, toc, faq, faqData, altText, minutes } = useDetailDoc(original);
+  const { entry, editing, html, doc, faq, faqData, altText, minutes } = useDetailDoc(original);
   const paper = useRef<HTMLDivElement>(null);
   useBlockReveal(paper, [entry.slug, doc], editing);
 
@@ -83,19 +82,8 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
           </figure>
         )}
 
-        <div className={`art-layout${toc.length ? '' : ' art-layout--solo'}`}>
-          {toc.length > 0 && (
-            <aside className="art-aside">
-              <ContentToc toc={toc} />
-              <div className="art-aside-share">
-                <span className="micro-label">Share this article</span>
-                <ShareRow title={entry.title} compact />
-              </div>
-            </aside>
-          )}
-
+        <div className="art-layout art-layout--solo">
           <article className="art-body">
-            {toc.length > 0 && <ContentToc toc={toc} mobile />}
             {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData }} />}
             {entry.summary && (
               <p data-cms-entry="summary" className="art-lead">

@@ -7,7 +7,6 @@ import { ensureGsap } from '@/lib/gsap';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
 import RichContent, { faqJsonLd, structureEntry } from './RichContent';
-import ContentToc from './ContentToc';
 import { type LiveEntry } from '@/lib/live';
 import type { PageKey } from '@/lib/motion';
 import { Reveal } from '@/components/ui/Reveal';
@@ -63,7 +62,6 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
     () => (editing ? structureEntry(blocks, sanitize ? html : undefined, sanitize ?? undefined) : structureEntry(blocks, html)),
     [blocks, html, editing, sanitize],
   );
-  const toc = doc.toc.length >= 3 ? doc.toc : [];
 
   // Case-study content rises into the expanded page block by block as it scrolls in.
   useEffect(() => {
@@ -132,7 +130,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
   ) : (
     <Reveal><h1 data-cms-entry="title">{entry.title}</h1><p className="micro-label">{entry.category}{entry.date && ` / ${entry.date}`}</p><p data-cms-entry="summary" className="detail-deck mt-7">{entry.summary}</p></Reveal>
   )}</header>}
-    <div className={`detail-layout${projectHero ? ' detail-layout--after-hero' : ''}${unifiedLayout ? ' detail-layout--centered' : ''}`}>{!unifiedLayout && <aside className="detail-aside">{toc.length > 0 ? <ContentToc toc={toc} /> : <><span className="micro-label">{label}</span><p>Ideas, expertise and a shared ambition.<br />Thinklab Digital Solutions.</p></>}<Link href={destination}>{cta}<ArrowUpRight size={16} /></Link><GalleryBackLink href={back}>Explore more<ArrowUpRight size={16} /></GalleryBackLink></aside>}<article>
+    <div className={`detail-layout${projectHero ? ' detail-layout--after-hero' : ''}${unifiedLayout ? ' detail-layout--centered' : ''}`}>{!unifiedLayout && <aside className="detail-aside"><span className="micro-label">{label}</span><p>Ideas, expertise and a shared ambition.<br />Thinklab Digital Solutions.</p><Link href={destination}>{cta}<ArrowUpRight size={16} /></Link><GalleryBackLink href={back}>Explore more<ArrowUpRight size={16} /></GalleryBackLink></aside>}<article>
       {entry.image && !projectHero && (
         <div data-cms-entry="image" className="detail-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,7 +146,6 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
       )}
       {metrics.length > 0 && <div className="project-metrics">{metrics.map(m => <div key={m.label}><strong>{m.value}</strong><span>{m.label}</span></div>)}</div>}
       {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData }} />}
-      {!unifiedLayout && toc.length > 0 && <ContentToc toc={toc} mobile />}
       {unifiedLayout && <DetailVisualCharts doc={doc} kind={chartKind} title={entry.title} category={entry.category} />}
       <RichContent doc={doc} editable={editing} html={html} cardProse={unifiedLayout} />
       {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}

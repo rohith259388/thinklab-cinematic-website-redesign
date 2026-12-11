@@ -53,6 +53,10 @@ async function staticNotFound(req: NextRequest): Promise<NextResponse | null> {
   if (req.headers.get('sec-fetch-dest') === 'document' || req.headers.get('rsc') === '1') {
     return null;
   }
+  // Admin Studio previews load inside an iframe (sec-fetch-dest: iframe), and a draft
+  // that was never published isn't a "known" slug yet, so it would be hard-404'd here
+  // before reaching the preview redirect. Previews always go down the React path.
+  if (req.nextUrl.searchParams.has('__cms_preview')) return null;
   const segments = req.nextUrl.pathname.slice(1).split('/').filter(Boolean);
 
   if (segments.length === 2 && segments[0] === 'services') {
@@ -127,9 +131,8 @@ export async function proxy(req: NextRequest) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
-  // A draft custom page being previewed (?__cms_preview=...) is always opened from a
-  // real browser, so the sec-fetch-dest/rsc gate inside staticNotFound() already sends
-  // it down the real React/notFound()-aware path instead of ever being hard-404'd here.
+  // A draft being previewed (?__cms_preview=...) is skipped inside staticNotFound(), so
+  // it goes down the real React/notFound()-aware path instead of being hard-404'd here.
   const notFound = await staticNotFound(req);
   if (notFound) return notFound;
 

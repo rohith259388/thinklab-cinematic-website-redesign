@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
 import RichContent, { type RichBlock } from '@/components/content/RichContent';
-import ContentToc from '@/components/content/ContentToc';
 import ArticleFaqSection from '@/components/content/ArticleFaqSection';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import ProjectsMarquee from '@/components/projects/ProjectsMarquee';
@@ -18,7 +17,6 @@ import type { ArticleFaqData } from '@/lib/cms/schema';
 import type { Section, StructuredDoc, TocEntry } from '@/lib/cms/structure';
 import type { RelatedLinks } from '@/lib/related';
 import CaseHero from './CaseHero';
-import CaseRail from './CaseRail';
 import CaseNext from './CaseNext';
 import './case-study.css';
 
@@ -236,7 +234,7 @@ export default function CaseStudy({
   }, [entry.title]);
 
   // The lead paragraph becomes the overview statement; numbered headings become chapters.
-  const { statement, storyDoc, toc, minutes } = useMemo(() => {
+  const { statement, storyDoc, minutes } = useMemo(() => {
     const sections = editing ? chapterize(doc.sections) : shapeStory(chapterize(doc.sections), name, descriptor);
     const leadAt = editing
       ? -1
@@ -250,14 +248,11 @@ export default function CaseStudy({
     return {
       statement: lead ?? entry.summary,
       storyDoc: { sections: rest, toc },
-      toc,
       minutes: Math.max(1, Math.round(words / 220)),
     };
   }, [doc, editing, entry.summary, name, descriptor]);
 
   useCaseReveal(root, editing, storyDoc);
-  // One chapter isn't worth a navigation rail: the story is then centred on its own.
-  const rail = toc.length >= 2;
 
   const lines = current?.lineLabels ?? NONE;
   const scope = current?.tags && !/^Design · Development · Strategy$/.test(current.tags) ? current.tags : undefined;
@@ -323,9 +318,7 @@ export default function CaseStudy({
               )}
               <div>
                 <dt>Read</dt>
-                <dd>
-                  {minutes} min{toc.length > 1 ? ` · ${toc.length} chapters` : ''}
-                </dd>
+                <dd>{minutes} min</dd>
               </div>
             </dl>
             <Link href="/contact" className="cs-facts-cta">
@@ -355,10 +348,8 @@ export default function CaseStudy({
         )}
 
         {/* ── Story ── */}
-        <section ref={story} id="story" className={`cs-story${rail ? '' : ' cs-story--solo'}`} aria-label="Case study">
-          <CaseRail toc={rail ? toc : []} story={story} />
+        <section ref={story} id="story" className="cs-story cs-story--solo" aria-label="Case study">
           <div className="cs-content">
-            {toc.length >= 3 && <ContentToc toc={toc} mobile />}
             <RichContent doc={storyDoc} editable={editing} html={html} />
             {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}
 
