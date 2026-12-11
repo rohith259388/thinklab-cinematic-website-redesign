@@ -2,8 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { SERVICES } from '@/lib/content';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
@@ -75,9 +76,9 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
           Thanks for <em className="not-italic text-[#c5b0ff]">saying hello.</em>
         </h3>
         <p className="mt-4 max-w-sm text-[14.5px] leading-relaxed text-[#9a97a8]">{doneMsg}</p>
-        <button onClick={() => setStatus('idle')} className="btn-ghost mt-8 px-6 py-3 text-[13px]">
+        <SecondaryButton onClick={() => setStatus('idle')} className="mt-8">
           Send another enquiry
-        </button>
+        </SecondaryButton>
       </div>
     );
   }
@@ -149,19 +150,13 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
       )}
 
       <div className="mt-7 flex flex-wrap items-center gap-5">
-        <button type="submit" disabled={status === 'sending'} className="btn-drop sheen px-7 py-3.5 text-sm font-medium disabled:opacity-70">
-          {status === 'sending' ? (
-            <>
-              Sending your message
-              <Loader2 className="h-4 w-4 animate-spin" />
-            </>
-          ) : (
-            <>
-              Send your enquiry
-              <ArrowUpRight className="h-4 w-4" />
-            </>
-          )}
-        </button>
+        <SecondaryButton
+          type="submit"
+          disabled={status === 'sending'}
+          icon={status === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : undefined}
+        >
+          {status === 'sending' ? 'Sending your message' : 'Send your enquiry'}
+        </SecondaryButton>
         <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.2em] text-[#545454] uppercase">Response within one business day</p>
       </div>
     </form>

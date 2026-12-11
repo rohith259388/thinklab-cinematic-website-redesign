@@ -223,7 +223,7 @@ export default function ServiceLanding({
               <div className="animate-lp-rise max-w-5xl">
                 {heading}
               </div>
-              <div className="mt-10 flex flex-col gap-8 border-t border-lp-cream/15 pt-8 md:flex-row md:items-center md:justify-between">
+              <div className="mt-10 flex flex-col items-start gap-8 border-t border-lp-cream/15 pt-8">
                 {deck("max-w-xl text-lg leading-relaxed text-lp-cream/80")}
                 <Btn href="/contact" className="w-fit shrink-0">Let&apos;s talk about your project</Btn>
               </div>
@@ -235,7 +235,7 @@ export default function ServiceLanding({
             <div className="relative mx-auto grid min-h-[85vh] max-w-[1440px] gap-12 px-6 pb-20 pt-28 md:px-10 md:pb-24 md:pt-32 lg:grid-cols-12 lg:items-center">
               <div className={`animate-lp-rise ${img ? "lg:col-span-7" : "lg:col-span-12"}`}>
                 {heading}
-                <div className="mt-9 grid gap-7 sm:grid-cols-[1fr_auto] sm:items-center">
+                <div className="mt-9 flex flex-col items-start gap-7">
                   {deck("max-w-lg text-lg leading-relaxed text-lp-cream/65")}
                   <Btn href="/contact" className="w-fit">Let&apos;s talk about your project</Btn>
                 </div>

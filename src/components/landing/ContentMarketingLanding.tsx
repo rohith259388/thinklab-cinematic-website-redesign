@@ -50,13 +50,11 @@ export default function ContentMarketingLanding() {
                   Don&apos;t just create content. <span className="font-lp-serif font-normal italic tracking-[-0.02em] text-[#7a5bc7]">Create a reason to remember.</span>
                 </h1>
               </div>
-              <div className="mt-14 grid gap-10 border-t border-lp-ink/15 pt-10 sm:grid-cols-2">
-                <p className="text-lg leading-relaxed text-lp-ink/65">
+              <div className="mt-14 flex flex-col items-start gap-8 border-t border-lp-ink/15 pt-10">
+                <p className="max-w-xl text-lg leading-relaxed text-lp-ink/65">
                   Good content gets attention. Great content builds trust. We develop meaningful content strategies that help your brand communicate, connect and stay relevant.
                 </p>
-                <div className="flex items-end sm:justify-end">
-                  <Btn variant="dark">Create With Us</Btn>
-                </div>
+                <Btn variant="dark">Create With Us</Btn>
               </div>
             </div>
             <div className="relative lg:col-span-5">

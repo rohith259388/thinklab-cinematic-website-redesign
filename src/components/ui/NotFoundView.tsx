@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, Compass } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 
 export default function NotFoundView({ standalone = false }: { standalone?: boolean }) {
   return (
@@ -33,12 +34,9 @@ export default function NotFoundView({ standalone = false }: { standalone?: bool
               className="h-8 sm:h-9 w-auto object-contain"
             />
           </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 rounded-full bg-white text-[#12101a] px-4 py-2 text-xs font-mono uppercase tracking-[0.12em] font-medium hover:bg-[#c5b0ff] transition-colors"
-          >
-            Let’s talk <ArrowUpRight size={14} />
-          </Link>
+          <SecondaryButton href="/contact" className="!px-5 !py-2.5 text-xs">
+            Let’s talk
+          </SecondaryButton>
         </header>
       )}
 
@@ -69,31 +67,18 @@ export default function NotFoundView({ standalone = false }: { standalone?: bool
         </p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 rounded-full bg-[#7e6ff0] hover:bg-[#9587ff] text-white px-6 py-3 text-xs font-mono uppercase tracking-[0.14em] font-medium shadow-[0_12px_32px_-8px_rgba(126,111,240,0.65)] transition-all"
-          >
-            <ArrowLeft size={15} />
+          <PrimaryButton href="/">
             Back to Home
-          </Link>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#c5b0ff]/60 text-white px-5 py-3 text-xs font-mono uppercase tracking-[0.14em] transition-all"
-          >
-            Projects <ArrowUpRight size={14} />
-          </Link>
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#c5b0ff]/60 text-white px-5 py-3 text-xs font-mono uppercase tracking-[0.14em] transition-all"
-          >
-            Insights <ArrowUpRight size={14} />
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-[#c5b0ff]/60 text-white px-5 py-3 text-xs font-mono uppercase tracking-[0.14em] transition-all"
-          >
-            Contact Us <ArrowUpRight size={14} />
-          </Link>
+          </PrimaryButton>
+          <SecondaryButton href="/projects">
+            Projects
+          </SecondaryButton>
+          <SecondaryButton href="/blog">
+            Insights
+          </SecondaryButton>
+          <SecondaryButton href="/contact">
+            Contact Us
+          </SecondaryButton>
         </div>
       </div>
     </section>

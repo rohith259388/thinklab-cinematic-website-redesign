@@ -1,8 +1,6 @@
 import CmsPage from '@/components/cms/Page';
 import { siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { HOME_FAQS } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
 import ServicesHero from '@/components/services/ServicesHero';
@@ -12,6 +10,7 @@ import ProcessStack from '@/components/services/ProcessStack';
 import WhyBento from '@/components/services/WhyBento';
 import Accordion from '@/components/ui/Accordion';
 import { CmsText } from '@/components/cms/Canvas';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import { pageMetadata } from '@/lib/seo';
 
 const defaultMetadata: Metadata = pageMetadata({
@@ -48,9 +47,9 @@ export default function ServicesPage() {
               <br />
               <span className="muted"><CmsText field="services.faq.accent">answered.</CmsText></span>
             </h2>
-            <Link href="/contact" className="text-link">
-              <CmsText field="services.faq.cta">Have another one?</CmsText> <ArrowUpRight size={17} />
-            </Link>
+            <SecondaryButton href="/contact">
+              <CmsText field="services.faq.cta">Have another one?</CmsText>
+            </SecondaryButton>
           </div>
           <Accordion items={HOME_FAQS} />
         </section>

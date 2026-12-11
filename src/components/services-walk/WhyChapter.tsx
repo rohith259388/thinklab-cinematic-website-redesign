@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import SectionIntro from '@/components/ui/SectionIntro';
 import Magnetic from '@/components/ui/Magnetic';
 import { walkEnabled, onGesture } from './director';
@@ -129,10 +128,9 @@ export default function WhyChapter({ items, cta, fallback }: { items: Item[]; ct
                   Let&apos;s build <em>what&apos;s next.</em>
                 </h3>
                 <Magnetic>
-                  <Link href="/contact" className="btn-drop sheen why-finale-btn px-8 py-4 text-sm font-medium">
+                  <SecondaryButton href="/contact" className="why-finale-btn">
                     <CmsText field="services.cta">{cta}</CmsText>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
+                  </SecondaryButton>
                 </Magnetic>
               </div>
             </div>

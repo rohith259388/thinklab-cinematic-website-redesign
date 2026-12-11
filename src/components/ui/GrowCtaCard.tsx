@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { PrimaryButton } from '@/components/ui/SiteButton';
 
 interface GrowCtaCardProps {
   className?: string;
@@ -111,20 +111,9 @@ export default function GrowCtaCard({
         >
           <div className="elementor-widget-container">
             <div className="elementor-button-wrapper">
-              <Link
-                href={buttonHref}
-                className="elementor-button elementor-button-link elementor-size-sm btn-drop px-6 py-3 text-[13px] font-medium tracking-wide uppercase inline-flex items-center gap-2 group/btn"
-              >
-                <span className="elementor-button-content-wrapper flex items-center gap-2">
-                  <span className="elementor-button-text font-mono font-medium tracking-wider">
-                    {buttonText}
-                  </span>
-                  <ArrowUpRight
-                    size={15}
-                    className="transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                  />
-                </span>
-              </Link>
+              <PrimaryButton href={buttonHref}>
+                {buttonText}
+              </PrimaryButton>
             </div>
           </div>
         </div>

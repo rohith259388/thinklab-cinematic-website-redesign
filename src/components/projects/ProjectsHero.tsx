@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
 import { CountUp } from '@/components/ui/Reveal';
 import { dims } from '@/lib/dims';
+import { isDarkLogoCard } from '@/components/transition/cardShader';
 import type { WorkItem } from './data';
 import './projects.css';
 
@@ -168,7 +169,7 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
                   {[0, 1, 2].map((run) =>
                     col.map((p, k) => (
                       <div key={`${run}-${k}`} className="pj-wall-tile">
-                        <span>
+                        <span className={p.cover ? 'is-cover' : isDarkLogoCard(p.slug) ? 'is-dark' : 'is-light'}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={p.image}

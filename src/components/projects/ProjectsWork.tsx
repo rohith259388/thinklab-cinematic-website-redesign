@@ -10,6 +10,7 @@ import { useIsoLayoutEffect } from '@/lib/useIsoLayoutEffect';
 import { watchInView } from '@/lib/inview';
 import { ScrollTrigger } from '@/lib/gsap';
 import { dims } from '@/lib/dims';
+import { isDarkLogoCard } from '@/components/transition/cardShader';
 import type { WorkFilter, WorkItem } from './data';
 import './projects.css';
 
@@ -336,7 +337,7 @@ function WorkCard({ p, i }: { p: WorkItem; i: number }) {
     // Straighten the card first so the morph starts from its true, untilted frame.
     cancelAnimationFrame(raf.current);
     tilt.current?.classList.add('is-flat');
-    pt.open(v, { slug: p.slug, href: p.href, image: p.image, bent: false, cover: p.cover });
+    pt.open(v, { slug: p.slug, href: p.href, image: p.image, bent: false, cover: p.cover, dark: isDarkLogoCard(p.slug) });
   };
 
   return (
@@ -355,9 +356,10 @@ function WorkCard({ p, i }: { p: WorkItem; i: number }) {
         <div ref={tilt} className="pj-card-tilt">
           <div
             ref={visual}
-            className={`pj-card-visual${p.cover ? ' is-cover' : ''}`}
+            className={`pj-card-visual${p.cover ? ' is-cover' : isDarkLogoCard(p.slug) ? ' is-dark' : ''}`}
             data-pt-card={p.slug}
             data-pt-cover={p.cover ? '1' : undefined}
+            data-pt-dark={isDarkLogoCard(p.slug) ? '1' : undefined}
           >
             {p.image ? (
               p.cover ? (

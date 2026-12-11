@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowUpRight, Mail, Phone, Star } from "lucide-react";
+import { SecondaryButton } from "@/components/ui/SiteButton";
 import {
   BRAND,
   SERVICES,
@@ -119,12 +120,9 @@ export default async function HomePage() {
                       Everything your brand needs, working together.
                     </CmsText>
                   </p>
-                  <Link href="/services" className="round-link">
-                    <CmsText field="home.services.cta">View All Services</CmsText>{" "}
-                    <span className="round-arrow">
-                      <ArrowUpRight size={18} />
-                    </span>
-                  </Link>
+                  <SecondaryButton href="/services">
+                    <CmsText field="home.services.cta">View All Services</CmsText>
+                  </SecondaryButton>
                   <div className="capability-mark" aria-hidden="true">
                     <i />
                     <i />
@@ -206,12 +204,9 @@ export default async function HomePage() {
                       find their next chapter.
                     </CmsText>
                   </p>
-                  <Link href="/projects" className="round-link">
-                    <CmsText field="home.projects.cta">View All Projects</CmsText>{" "}
-                    <span className="round-arrow">
-                      <ArrowUpRight size={18} />
-                    </span>
-                  </Link>
+                  <SecondaryButton href="/projects">
+                    <CmsText field="home.projects.cta">View All Projects</CmsText>
+                  </SecondaryButton>
                 </Reveal>
               </div>
               <ProjectBendGallery projects={projectCards.slice(0, 6)} pageBg="#f0f0e9" cardBg="#ffffff" />
@@ -235,12 +230,9 @@ export default async function HomePage() {
                       working with Thinklab.
                     </CmsText>
                   </p>
-                  <Link href="/reviews" className="round-link">
-                    <CmsText field="home.testimonials.cta">View All Reviews</CmsText>{" "}
-                    <span className="round-arrow">
-                      <ArrowUpRight size={18} />
-                    </span>
-                  </Link>
+                  <SecondaryButton href="/reviews">
+                    <CmsText field="home.testimonials.cta">View All Reviews</CmsText>
+                  </SecondaryButton>
                 </Reveal>
               </div>
 
@@ -287,12 +279,9 @@ export default async function HomePage() {
                       </div>
                     </Reveal>
                     <Reveal delay={0.15}>
-                      <Link href="/about" className="round-link">
-                        <CmsText field="home.intro.cta">Meet the minds</CmsText>{" "}
-                        <span className="round-arrow">
-                          <ArrowUpRight size={18} />
-                        </span>
-                      </Link>
+                      <SecondaryButton href="/about">
+                        <CmsText field="home.intro.cta">Meet the minds</CmsText>
+                      </SecondaryButton>
                     </Reveal>
                   </div>
                 </div>
@@ -307,9 +296,9 @@ export default async function HomePage() {
                   <br />
                   <span className="muted"><CmsText field="home.faq.accent">Questions.</CmsText></span>
                 </h2>
-                <Link href="/contact" className="text-link">
-                  <CmsText field="home.faq.cta">Have another one?</CmsText> <ArrowUpRight size={17} />
-                </Link>
+                <SecondaryButton href="/contact">
+                  <CmsText field="home.faq.cta">Have another one?</CmsText>
+                </SecondaryButton>
               </div>
               <Accordion items={HOME_FAQS} />
             </section>
@@ -330,12 +319,9 @@ export default async function HomePage() {
                       Strategic ideas, modern frameworks, and practical guides.
                     </CmsText>
                   </p>
-                  <Link href="/blog" className="round-link">
-                    <CmsText field="home.insights.cta">Read Blogs</CmsText>{" "}
-                    <span className="round-arrow">
-                      <ArrowUpRight size={18} />
-                    </span>
-                  </Link>
+                  <SecondaryButton href="/blog">
+                    <CmsText field="home.insights.cta">Read Blogs</CmsText>
+                  </SecondaryButton>
                 </Reveal>
               </div>
               <InsightsBento insights={homeInsights} />

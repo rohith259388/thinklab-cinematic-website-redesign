@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Pause, Play } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { SERVICES } from '@/lib/content';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import { ensureGsap } from '@/lib/gsap';
 import { CmsText } from '@/components/cms/Canvas';
 import { SplitWords } from '@/components/ui/Reveal';
@@ -125,12 +125,9 @@ export default function ServicesGallery() {
                     <li key={c}>{c}</li>
                   ))}
                 </ul>
-                <Link href={`/services/${s.id}`} className="round-link srv-card-link">
-                  Explore service{' '}
-                  <span className="round-arrow">
-                    <ArrowUpRight size={18} />
-                  </span>
-                </Link>
+                <SecondaryButton href={`/services/${s.id}`} className="srv-card-link">
+                  Explore service
+                </SecondaryButton>
               </div>
               <div className="srv-card-visual">
                 <img

@@ -3,8 +3,8 @@ import { Loader } from '@/components/ui/Loader';
 import CmsPage from '@/components/cms/Page';
 import { siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Image from 'next/image';
+import { PrimaryButton } from '@/components/ui/SiteButton';
 import { coverProps } from '@/lib/dims';
 import { team } from '@/lib/live';
 import { ArrowUpRight } from 'lucide-react';
@@ -148,10 +148,9 @@ export default function AboutPage() {
           <Accordion items={ABOUT_FAQS} />
         </div>
         <Reveal delay={0.2} className="mt-16 text-center">
-          <Link href="/contact" className="btn-drop sheen px-8 py-4 text-sm font-medium">
+          <PrimaryButton href="/contact">
             {CTA.contact}
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          </PrimaryButton>
         </Reveal>
       </section>
 

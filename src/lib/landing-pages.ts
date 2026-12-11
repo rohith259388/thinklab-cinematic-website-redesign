@@ -256,26 +256,26 @@ export const SERVICE_PROJECTS: Record<string, string[]> = {
  * project's own image; `null` shows the name (no logo on file, only a site screenshot).
  * Projects not listed here use their own image if it looks like a logo, else their name.
  */
-export const PROJECT_LOGO: Record<string, { dark?: boolean; cover?: boolean } | null> = {
-  hreemkarpapers: {},
+export const PROJECT_LOGO: Record<string, { dark?: boolean; cover?: boolean; logo?: string } | null> = {
+  hreemkarpapers: { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970631/9OzCOU8OyDs8HtnP9x5VLyaFopo_transparent.webp" },
   "elevex-rentals": {},
-  "geeta-home-appliances": {},
-  "sandhatri-amaraone": {},
-  "udyaan-projects": {},
+  "geeta-home-appliances": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970708/328V6xErk5LhjNrztZYCgjvA.jpg" },
+  "sandhatri-amaraone": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970770/channels4_profile.jpg" },
+  "udyaan-projects": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969455/uday_2_1_ycre1f.png" },
   "forge-arc-shopify-website-development": { dark: true },
-  "avocado-brownies": { dark: true },
+  "avocado-brownies": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969496/e2ca9a27-40c8-41c6-aa0c-a6074e8e7a95.png" },
   "bliss-valley": {},
   "bhaskara-homes-by-pvr-group": { dark: true },
   "reform-studios": {},
   impactgrad: {},
   "just-in-time-electricals": {},
-  "lcmb-electricals": {},
-  "urbanfit-gym": {},
+  "lcmb-electricals": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970238/images.jpg" },
+  "urbanfit-gym": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969284/a662e665-f0e3-4959-9d5d-d1eaf1736671.png" },
   "amigo-ai": { cover: true },
-  clarins: null,
-  "clarins-australia-seo-ads": null,
-  "all-aces-australia": null,
-  "s-b-legal-australia": null,
+  clarins: { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969258/3d3d55ce-f531-4eb3-aaca-3cde8fc90ee7.png" },
+  "clarins-australia-seo-ads": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969258/3d3d55ce-f531-4eb3-aaca-3cde8fc90ee7.png" },
+  "all-aces-australia": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970508/Mediamodifier-Design.svg" },
+  "s-b-legal-australia": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970580/ffaccafc-c04b-42c1-9ee1-56d05f0c40fa.png" },
 };
 
 export type ServiceProject = {

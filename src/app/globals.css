@@ -752,6 +752,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  width: fit-content;
+  max-width: 100%;
   padding: 6px 6px 6px 20px;
   border-radius: 999px;
   overflow: hidden;
@@ -764,6 +766,7 @@ button {
   font-weight: 500;
   letter-spacing: -.01em;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 /* Light orbiting the rim. */
@@ -865,6 +868,12 @@ button {
   }
 }
 
+
+.hero-cta:disabled,
+.hero-cta[aria-disabled="true"] {
+  opacity: 0.7;
+  pointer-events: none;
+}
 
 @media (max-width: 700px) {
   .hero-cta {
@@ -2910,9 +2919,15 @@ button {
 }
 
 .btn-drop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 999px;
   background: #c5b0ff;
   color: #241c35;
   box-shadow: none;
+  cursor: pointer;
 }
 
 .btn-drop::before {
@@ -2922,6 +2937,11 @@ button {
 .btn-drop:hover {
   box-shadow: none;
   background: #dacbff;
+}
+
+.btn-drop:focus-visible {
+  outline: 2px solid #c5b0ff;
+  outline-offset: 3px;
 }
 
 .font-display em {
@@ -3792,7 +3812,7 @@ button {
   margin: 15px 0 25px;
 }
 
-.detail-aside a {
+.detail-aside a:not(.hero-cta):not(.btn-drop) {
   font-size: 12px;
   display: flex;
   align-items: center;
@@ -4576,7 +4596,7 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   color: #20211f;
 }
 
-.project-detail-body .rich-copy a:not(.btn-drop) {
+.project-detail-body .rich-copy a:not(.btn-drop):not(.hero-cta) {
   color: #20211f;
   text-decoration-color: #7e6ff0;
 }
@@ -4672,8 +4692,30 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
 }
 
-.project-hero.project-hero--cover .ph-summary {
+.project-hero.project-hero--cover .ph-summary,
+.project-hero.project-hero--dark .ph-summary {
   color: rgba(242, 239, 255, 0.88);
+}
+
+/* Dark-surface hero variant for white/light-on-dark logo marks */
+.project-hero.project-hero--dark,
+.project-hero.project-hero--dark .ph-frame {
+  background: #120d21;
+  color: #fcfcf7;
+}
+
+.project-hero.project-hero--dark .ph-back,
+.project-hero.project-hero--dark .micro-label,
+.project-hero.project-hero--dark .ph-scroll {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.project-hero.project-hero--dark .ph-back:hover {
+  color: #ffffff;
+}
+
+.project-hero.project-hero--dark h1 {
+  color: #ffffff;
 }
 
 /* ——— Article FAQ (blog): clean smoked-glass card, lavender accent ——— */
@@ -8177,7 +8219,7 @@ html.js .intro-overlay {
   letter-spacing: -.045em;
 }
 
-.read-paper .rich-copy a:not(.btn-drop):not(.rx-callout-cta) {
+.read-paper .rich-copy a:not(.btn-drop):not(.hero-cta):not(.rx-callout-cta) {
   color: #20211f;
   text-decoration-color: #7e6ff0;
 }
@@ -8211,6 +8253,10 @@ html.js .intro-overlay {
 .read-paper .btn-drop {
   background: #20211f;
   color: #ffffff;
+}
+
+.read-paper .btn-drop:hover {
+  background: #3a3b37;
 }
 
 /* Inline tag chips on paper. */
@@ -9043,8 +9089,12 @@ html.js .intro-overlay {
   margin-top: clamp(16px, 2.6vh, 26px);
 }
 
-/* The glass pill reads as grey on light surfaces (projects index, logo project heroes); give it a solid fill there. */
+/* The glass pill reads as grey on light surfaces (projects index, paper bands, logo heroes); give it a solid fill there. */
 .project-index-surface .hero-cta,
-.project-hero:not(.project-hero--cover) .ph-cta {
+.project-hero:not(.project-hero--cover) .ph-cta,
+.studio-content .hero-cta,
+.read-paper .hero-cta,
+[data-light-surface] .hero-cta {
   background: #1c1826;
+  color: #f4f1ff;
 }

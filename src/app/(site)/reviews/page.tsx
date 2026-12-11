@@ -10,6 +10,7 @@ import StageSetter from '@/components/experience/StageSetter';
 import PageHero, { HeroContact } from '@/components/ui/PageHero';
 import Marquee from '@/components/ui/Marquee';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import { siteContent } from '@/lib/cms/public';
 import { TESTIMONIALS } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
@@ -279,16 +280,12 @@ export default function ReviewsPage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3.5 shrink-0">
-                    <Link className="btn-drop px-7 py-4" href="/contact">
-                      <CmsText field="reviews.cta">Let’s build something together</CmsText>{' '}
-                      <ArrowUpRight size={18} />
-                    </Link>
-                    <Link
-                      href="/projects"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-6 py-4 text-[13px] font-medium text-[#fcfcf7] transition-colors hover:border-[#d6c9ff]/70 hover:bg-white/[0.14]"
-                    >
-                      View our work <ArrowUpRight size={16} />
-                    </Link>
+                    <PrimaryButton href="/contact">
+                      <CmsText field="reviews.cta">Let’s build something together</CmsText>
+                    </PrimaryButton>
+                    <SecondaryButton href="/projects">
+                      View our work
+                    </SecondaryButton>
                   </div>
                 </div>
               </Glass>

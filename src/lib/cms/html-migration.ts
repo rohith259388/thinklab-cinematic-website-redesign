@@ -40,7 +40,7 @@ export function blocksToHtml(blocks: Block[]): string {
       if (b.text) {
         const href = b.extra || '/contact';
         htmlParts.push(
-          `<p><a href="${escapeHtml(href)}" class="btn-drop px-7 py-4">${escapeHtml(b.text)}</a></p>`
+          `<p><a href="${escapeHtml(href)}" class="btn-drop sheen px-7 py-3.5 text-sm font-medium">${escapeHtml(b.text)}</a></p>`
         );
       }
     } else if (b.type === 'faq' || b.type === 'faqs') {

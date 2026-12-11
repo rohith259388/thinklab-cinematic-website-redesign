@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import GrowCtaCard from '@/components/ui/GrowCtaCard';
 import { dims } from '@/lib/dims';
 import type { LiveEntry } from '@/lib/live';
@@ -133,13 +134,9 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
             </h2>
             <p>Tell us where your business is today. We’ll come back with a clear, honest growth plan.</p>
           </div>
-          <Link href="/contact" className="hero-cta">
-            <span className="hero-cta-spark" aria-hidden="true" />
-            <span className="hero-cta-label">Get Your Growth Plan</span>
-            <span className="hero-cta-icon" aria-hidden="true">
-              <ArrowUpRight size={18} />
-            </span>
-          </Link>
+          <PrimaryButton href="/contact">
+            Get Your Growth Plan
+          </PrimaryButton>
         </section>
 
         {related && related.posts.length > 0 && (
@@ -148,12 +145,9 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
               <h2>
                 Keep <span className="muted">reading.</span>
               </h2>
-              <Link href="/blog" className="round-link">
-                All insights{' '}
-                <span className="round-arrow">
-                  <ArrowUpRight size={18} />
-                </span>
-              </Link>
+              <SecondaryButton href="/blog">
+                All insights
+              </SecondaryButton>
             </div>
             <ul>
               {related.posts.map((p, n) => (

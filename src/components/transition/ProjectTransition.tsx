@@ -40,10 +40,11 @@ import {
   CARD_RADIUS,
   CARD_VERT,
   bendRange,
+  isDarkLogoCard,
   isProjectCover,
 } from './cardShader';
 
-type OpenPayload = { slug: string; href: string; image?: string; bent?: boolean; cover?: boolean };
+type OpenPayload = { slug: string; href: string; image?: string; bent?: boolean; cover?: boolean; dark?: boolean };
 type Api = {
   open: (el: HTMLElement, p: OpenPayload) => void;
   back: () => void;
@@ -54,7 +55,7 @@ type Box = { x: number; y: number; w: number; h: number };
 type Insets = { top: number; right: number; bottom: number; left: number };
 type Logo = { src: string; aspect: number; tex: THREE_NS.Texture | null } | null;
 /** Everything one morph needs. */
-type Morph = { card: Box; logo: Logo; bent: boolean; logoScale: number; inset: Insets; radius: number; cover: boolean };
+type Morph = { card: Box; logo: Logo; bent: boolean; logoScale: number; inset: Insets; radius: number; cover: boolean; dark?: boolean };
 type GL = {
   THREE: typeof THREE_NS;
   renderer: THREE_NS.WebGLRenderer;
@@ -357,7 +358,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
     u.uBorder.value = 1 - t;
     u.uCover.value = m.cover ? 1 : 0;
     u.uScrim.value = m.cover ? t : 0;
-    (u.uBg.value as THREE_NS.Color).set(m.cover ? '#120d21' : '#ffffff');
+    (u.uBg.value as THREE_NS.Color).set(m.cover || m.dark ? '#120d21' : '#ffffff');
     u.uScale.value = lerp(m.logoScale, 1, t);
     (u.uMesh.value as THREE_NS.Vector2).set(w, h);
     const ins = lerpInsets(m.inset, heroInset(m.cover), t);
@@ -378,7 +379,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
     const node = panel.current;
     const img = logoImg.current;
     if (!node) return;
-    node.style.background = m.cover ? '#0a0714' : '#ffffff';
+    node.style.background = m.cover ? '#0a0714' : m.dark ? '#120d21' : '#ffffff';
     const { card } = m;
     const vp = viewport();
     const x = lerp(card.x, 0, t);
@@ -480,6 +481,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
       window.__lenis?.stop();
 
       const isCover = Boolean(p.cover ?? (el.dataset.ptCover === '1' || isProjectCover(p.image, p.slug)));
+      const isDark = Boolean(p.dark ?? (el.dataset.ptDark === '1' || isDarkLogoCard(p.slug)));
       const shape = measureCard(el);
       const gl = await ensureGL();
       const logo = await prepareLogo(p.image, gl);
@@ -492,6 +494,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
         bent: Boolean(p.bent),
         logoScale: p.bent !== undefined && hovered ? 1.05 : 1,
         cover: isCover,
+        dark: isDark,
       };
       const layer = layerFor(gl);
       layer.paint(m, 0);
@@ -543,6 +546,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
       if (!returning) prefetch(to);
       const src = hero?.querySelector('img')?.getAttribute('src') || record?.image;
       const isCover = hero?.dataset.projectCover === '1' || Boolean(record?.cover) || isProjectCover(src, slug);
+      const isDark = hero?.dataset.projectDark === '1' || Boolean(record?.dark) || isDarkLogoCard(slug);
 
       // 1) Cover at once with the DOM panel showing the hero's exact resting frame.
       const cover = await prepareLogo(src, null);
@@ -555,6 +559,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
           inset: isCover ? ZERO_INSET : CARD_INSET,
           radius: 0,
           cover: isCover,
+          dark: isDark,
         },
         1,
       );
@@ -627,6 +632,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
         bent,
         logoScale: 1,
         cover: cardCover,
+        dark: isDark || cardEl.dataset.ptDark === '1',
       };
       const layer = layerFor(gl);
       if (layer.el !== node) {

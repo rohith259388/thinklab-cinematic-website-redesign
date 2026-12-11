@@ -5,6 +5,7 @@ import { useMemo, useRef } from 'react';
 import { ArrowLeft, ArrowUpRight, Mail } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import CareerApplyForm from '@/components/ui/CareerApplyForm';
 import { BRAND } from '@/lib/content';
 import type { LiveEntry } from '@/lib/live';
@@ -76,13 +77,9 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
         )}
 
         <div className="job-actions">
-          <a href="#apply" className="hero-cta">
-            <span className="hero-cta-spark" aria-hidden="true" />
-            <span className="hero-cta-label">Apply for this role</span>
-            <span className="hero-cta-icon" aria-hidden="true">
-              <ArrowUpRight size={18} />
-            </span>
-          </a>
+          <PrimaryButton href="#apply">
+            Apply for this role
+          </PrimaryButton>
           <ShareRow title={`${entry.title} at ${BRAND.name}`} />
         </div>
       </header>
@@ -107,9 +104,9 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
                   ))}
                 </dl>
               )}
-              <a href="#apply" className="job-card-apply">
-                Apply now <ArrowUpRight size={16} />
-              </a>
+              <SecondaryButton href="#apply" className="mt-4 w-full">
+                Apply now
+              </SecondaryButton>
               <a href={`mailto:${BRAND.email}?subject=${encodeURIComponent(`Question about: ${entry.title}`)}`} className="job-card-mail">
                 <Mail size={14} /> Questions? Email us
               </a>
@@ -138,12 +135,9 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
               <h2>
                 Other open <span className="muted">roles.</span>
               </h2>
-              <Link href="/careers" className="round-link">
-                All roles{' '}
-                <span className="round-arrow">
-                  <ArrowUpRight size={18} />
-                </span>
-              </Link>
+              <SecondaryButton href="/careers">
+                All roles
+              </SecondaryButton>
             </div>
             <ul>
               {others.map((r, n) => (

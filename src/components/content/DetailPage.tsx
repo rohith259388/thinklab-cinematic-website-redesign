@@ -21,6 +21,7 @@ import type { ArticleFaqData } from '@/lib/cms/schema';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import type { RelatedLinks } from '@/lib/related';
 import CaseStudy, { type CaseProject } from '@/components/case-study/CaseStudy';
+import { PrimaryButton } from '@/components/ui/SiteButton';
 
 export default function DetailPage({ entry: originalEntry, page, back, label, related, project }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks; project?: CaseProject }) {
   const canvas=useCanvasContent();
@@ -112,9 +113,9 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
           <p data-cms-entry="summary" className="detail-deck mt-7">{entry.summary}</p>
           {isJob && (
             <div className="mt-7">
-              <a href="#apply" className="btn-drop px-6 py-3 text-[13px] font-medium tracking-wide uppercase inline-flex items-center gap-2">
-                {cta} <ArrowUpRight size={15} />
-              </a>
+              <PrimaryButton href="#apply">
+                {cta}
+              </PrimaryButton>
             </div>
           )}
         </Reveal>
@@ -182,6 +183,6 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
           )}
         </nav>
       )}
-      <div className="detail-end">{!isJob && <><Link href={destination} className="btn-drop px-7 py-4">{cta}<ArrowUpRight size={18} /></Link><p className="mt-6 text-xs text-[#aaa6b2]">Have a different challenge in mind? We’d love to hear it.</p></>}<GalleryBackLink href={back} className="text-link mt-7"><ArrowLeft size={15} /> Back to {label.toLowerCase()}</GalleryBackLink></div>
+      <div className="detail-end">{!isJob && <><PrimaryButton href={destination}>{cta}</PrimaryButton><p className="mt-6 text-xs text-[#aaa6b2]">Have a different challenge in mind? We’d love to hear it.</p></>}<GalleryBackLink href={back} className="text-link mt-7"><ArrowLeft size={15} /> Back to {label.toLowerCase()}</GalleryBackLink></div>
     </article></div></div></>;
 }

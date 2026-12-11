@@ -50,7 +50,7 @@ export default function AgencyLanding() {
               Your brand deserves more than just another post.
             </h1>
           </div>
-          <div className="mt-10 flex flex-col gap-8 border-t border-lp-cream/15 pt-8 md:flex-row md:items-center md:justify-between">
+          <div className="mt-10 flex flex-col items-start gap-8 border-t border-lp-cream/15 pt-8">
             <p className="max-w-xl text-lg leading-relaxed text-lp-cream/75">
               It deserves a presence people recognise, content people engage with and a strategy that moves your business forward.
             </p>

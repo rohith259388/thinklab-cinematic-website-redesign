@@ -18,13 +18,26 @@ export const CARD_PAD = 0.18; // logo box inset on a card (the original 0.36 tot
 export const bendRange = (H: number): [number, number] => [H * 0.05, H * 0.6];
 
 /**
- * Full-bleed banner/artwork projects fill the entire card and enlarge to fill the entire
- * hero viewport background; transparent brand marks sit centered inside a white card sheet.
+ * Only explicit full-bleed campaign banners fill the entire card edge-to-edge;
+ * every client mark/logo renders contained with CARD_PAD inset so it never overflows.
  */
 export function isProjectCover(src?: string, slug?: string): boolean {
-  if (slug === 'amigo-ai') return true;
-  if (!src) return false;
-  return /\.(jpe?g|webp|avif)(\?|$)/i.test(src);
+  return slug === 'amigo-ai' || Boolean(src && /amigo-ai-banner/i.test(src));
+}
+
+const DARK_LOGO_SLUGS = new Set([
+  'forge-arc-shopify-website-development',
+  'bhaskara-homes-by-pvr-group',
+  'avocado-brownies',
+  'urbanfit-gym',
+  's-b-legal-australia',
+  'sell-buy-legal',
+  'sandhatri-amaraone',
+]);
+
+/** True for white/light-on-transparent marks and dark-backed badges that sit on dark card surfaces. */
+export function isDarkLogoCard(slug?: string): boolean {
+  return Boolean(slug && DARK_LOGO_SLUGS.has(slug));
 }
 
 export const CARD_VERT = /* glsl */ `

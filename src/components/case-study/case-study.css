@@ -101,13 +101,15 @@
   transform: translateX(-3px);
 }
 
-.project-hero--cover .cs-back {
+.project-hero--cover .cs-back,
+.project-hero--dark .cs-back {
   border-color: rgba(255, 255, 255, .24);
   background: rgba(255, 255, 255, .08);
   color: #fff;
 }
 
-.project-hero--cover .cs-back:hover {
+.project-hero--cover .cs-back:hover,
+.project-hero--dark .cs-back:hover {
   background: #fff;
   border-color: #fff;
   color: #120d21;
@@ -137,7 +139,8 @@
   text-transform: uppercase;
 }
 
-.project-hero--cover .cs-hero-lines span {
+.project-hero--cover .cs-hero-lines span,
+.project-hero--dark .cs-hero-lines span {
   border-color: rgba(197, 176, 255, .38);
   background: rgba(18, 13, 33, .28);
   color: #ddd2ff;
@@ -170,7 +173,8 @@
   text-shadow: none;
 }
 
-.project-hero--cover .cs-title-desc {
+.project-hero--cover .cs-title-desc,
+.project-hero--dark .cs-title-desc {
   color: var(--cs-lav);
 }
 
@@ -210,11 +214,13 @@
   animation: cs-nudge 2.4s var(--cs-ease) infinite;
 }
 
-.project-hero--cover .cs-hero-link {
+.project-hero--cover .cs-hero-link,
+.project-hero--dark .cs-hero-link {
   color: rgba(255, 255, 255, .82);
 }
 
-.project-hero--cover .cs-hero-link:hover {
+.project-hero--cover .cs-hero-link:hover,
+.project-hero--dark .cs-hero-link:hover {
   color: #fff;
 }
 
@@ -258,16 +264,19 @@
   line-height: 1.35;
 }
 
-.project-hero--cover .cs-hero-metrics li {
+.project-hero--cover .cs-hero-metrics li,
+.project-hero--dark .cs-hero-metrics li {
   border-color: rgba(255, 255, 255, .14);
   background: rgba(18, 13, 33, .42);
 }
 
-.project-hero--cover .cs-hero-metrics strong {
+.project-hero--cover .cs-hero-metrics strong,
+.project-hero--dark .cs-hero-metrics strong {
   color: #fff;
 }
 
-.project-hero--cover .cs-hero-metrics span {
+.project-hero--cover .cs-hero-metrics span,
+.project-hero--dark .cs-hero-metrics span {
   color: rgba(242, 239, 255, .72);
 }
 
@@ -567,7 +576,7 @@
   color: var(--rx-head);
 }
 
-.cs-content .rich-copy a:not(.btn-drop) {
+.cs-content .rich-copy a:not(.btn-drop):not(.hero-cta) {
   color: var(--rx-head);
   text-decoration-color: #7e6ff0;
 }
@@ -1019,7 +1028,8 @@ html[data-pt] .cs-progress {
   box-shadow: 0 40px 80px -46px rgba(32, 33, 31, .55), inset 0 0 0 1px #30332612;
 }
 
-.cs-next-visual.is-cover {
+.cs-next-visual.is-cover,
+.cs-next-visual.is-dark {
   background: #120d21;
 }
 

@@ -18,7 +18,7 @@
 .cms-s-lead { max-width: 720px; margin-top: 26px; color: #c8c4d4; font-size: clamp(16px, calc(1.5 * var(--vw)), 21px); line-height: 1.6; }
 .cms-s-copy { max-width: 760px; color: #c6c2d2; font-size: 16px; line-height: 1.85; }
 .cms-s-lead p + p, .cms-s-copy p + p { margin-top: 18px; }
-.cms-s-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 34px; padding: 16px 28px; }
+.cms-s-btn { margin-top: 34px; }
 .cms-s-placeholder { display: grid; place-items: center; min-height: 220px; width: 100%; border: 1px dashed #c5b0ff66; border-radius: 16px; color: #a49cc0; font-size: 14px; background: #ffffff06; }
 .cms-s-figure img { width: 100%; height: auto; border-radius: 18px; display: block; }
 .cms-s-figure figcaption { margin-top: 18px; color: #b4b0c0; font-size: 14px; }

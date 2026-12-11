@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ensureGsap } from '@/lib/gsap';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
-import { isProjectCover } from '@/components/transition/cardShader';
+import { isDarkLogoCard, isProjectCover } from '@/components/transition/cardShader';
 import { dims } from '@/lib/dims';
 
 /**
@@ -42,6 +42,7 @@ export default function ProjectHero({
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const isCover = isProjectCover(image, slug);
+  const isDark = !isCover && isDarkLogoCard(slug);
 
   useEffect(() => {
     const el = hero.current;
@@ -78,10 +79,11 @@ export default function ProjectHero({
     <div ref={root}>
       <section
         ref={hero}
-        className={`project-hero${isCover ? ' project-hero--cover' : ''}`}
+        className={`project-hero${isCover ? ' project-hero--cover' : ''}${isDark ? ' project-hero--dark' : ''}`}
         data-project-hero={slug}
         data-project-cover={isCover ? '1' : undefined}
-        {...(!isCover ? { 'data-light-surface': '' } : {})}
+        data-project-dark={isDark ? '1' : undefined}
+        {...(!isCover && !isDark ? { 'data-light-surface': '' } : {})}
       >
         <div className="ph-frame">
           <div className="ph-logo" data-cms-entry="image">

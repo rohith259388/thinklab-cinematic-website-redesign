@@ -41,7 +41,7 @@ export default function DigitalMarketingLanding() {
             <h1 className="mt-6 text-[12.5vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[112px]">
               Turn your digital presence into your next <span className="text-lp-lav">advantage.</span>
             </h1>
-            <div className="mt-9 grid gap-7 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div className="mt-9 flex flex-col items-start gap-7">
               <p className="max-w-lg text-lg leading-relaxed text-lp-cream/65">
                 Your audience is online. Your competitors are online. Your next opportunity is online too. We bring creativity, strategy and digital expertise together to help your business build a stronger presence.
               </p>

@@ -11,6 +11,7 @@ import PageHero from '@/components/ui/PageHero';
 import Magnetic from '@/components/ui/Magnetic';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
 import { CmsText } from '@/components/cms/Canvas';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import { pageMetadata } from '@/lib/seo';
 
 const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
@@ -117,9 +118,9 @@ export default function ContactPage() {
         </h2>
         <Reveal delay={0.3} className="mt-12">
           <Magnetic>
-            <a href={`tel:${BRAND.phones[0].href.replace('tel:', '')}`} className="btn-ghost sheen px-8 py-4 text-sm">
+            <SecondaryButton href={`tel:${BRAND.phones[0].href.replace('tel:', '')}`}>
               Call Thinklab · {BRAND.phones[0].label}
-            </a>
+            </SecondaryButton>
           </Magnetic>
         </Reveal>
       </section>

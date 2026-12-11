@@ -16,6 +16,7 @@ import {
   CARD_PAD,
   CARD_RADIUS,
   bendRange,
+  isDarkLogoCard,
   isProjectCover,
 } from '@/components/transition/cardShader';
 
@@ -134,6 +135,7 @@ export default function ProjectBendGallery({
     visualRefs.current.forEach((el, i) => {
       if (!el) return;
       const isCover = isProjectCover(projects[i]?.image, projects[i]?.slug);
+      const isDark = isDarkLogoCard(projects[i]?.slug);
       const mat = new THREE.ShaderMaterial({
         vertexShader: CARD_VERT,
         fragmentShader: CARD_FRAG,
@@ -157,7 +159,7 @@ export default function ProjectBendGallery({
           uVel: { value: 0 },
           uTime: { value: 0 },
           uBend: { value: bend },
-          uBg: { value: new THREE.Color(isCover ? '#120d21' : cardBg) },
+          uBg: { value: new THREE.Color(isCover || isDark ? '#120d21' : cardBg) },
           uFog: { value: new THREE.Color(pageBg) },
           uScrimColor: { value: new THREE.Color('#0a0714') },
         },
@@ -355,6 +357,7 @@ export default function ProjectBendGallery({
       <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-x-6 gap-y-14 px-5 py-10 md:grid-cols-2">
         {projects.map((p, i) => {
           const isCover = isProjectCover(p.image, p.slug);
+          const isDark = isDarkLogoCard(p.slug);
           return (
           <Link
             key={p.slug}
@@ -385,6 +388,7 @@ export default function ProjectBendGallery({
                 image: p.image,
                 bent: gl,
                 cover: isCover,
+                dark: isDark,
               });
             }}
             aria-label={`${p.title} — view project`}
@@ -396,10 +400,11 @@ export default function ProjectBendGallery({
               }}
               data-pt-card={p.slug}
               data-pt-cover={isCover ? '1' : undefined}
+              data-pt-dark={isDark ? '1' : undefined}
               className={`relative aspect-[820/430] w-full overflow-hidden rounded-3xl transition-colors duration-300 ${
                 gl
                   ? 'bg-transparent'
-                  : isCover
+                  : isCover || isDark
                     ? 'bg-[#120d21] shadow-[0_20px_45px_-12px_rgba(0,0,0,0.18)]'
                     : 'bg-white shadow-[0_20px_45px_-12px_rgba(0,0,0,0.08)]'
               }`}

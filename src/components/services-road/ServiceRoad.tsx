@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SERVICES, CTA } from '@/lib/content';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import ServiceExplorer from '@/components/ui/ServiceExplorer';
 import { walk, walkEnabled, onGesture } from '@/components/services-walk/director';
 import { chapterRange, hiddenWindow } from '@/components/services-walk/choreo';
@@ -253,10 +253,9 @@ export default function ServiceRoad() {
                     </div>
                     <h3>{s.title}</h3>
                     <p>{s.summary}</p>
-                    <Link href={`/services/${s.id}`} className="road-board-link">
+                    <SecondaryButton href={`/services/${s.id}`} className="mt-3">
                       Explore <span className="sr-only">{s.title}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+                    </SecondaryButton>
                   </div>
                 </article>
               </div>
@@ -271,10 +270,9 @@ export default function ServiceRoad() {
               <h3>
                 The start <em>of yours.</em>
               </h3>
-              <Link href="/contact" className="btn-drop sheen px-7 py-3.5 text-sm font-medium">
+              <SecondaryButton href="/contact">
                 {CTA.contact}
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              </SecondaryButton>
             </div>
           </li>
         </ol>

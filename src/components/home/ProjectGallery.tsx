@@ -4,6 +4,7 @@ import { useEffect, useRef, useId, type CSSProperties, type MouseEvent, type Poi
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createProjectBendMap, easeProjectBend, nextProjectScroll } from '@/lib/project-bend';
@@ -211,16 +212,9 @@ function StackedProjectCard({
 
         {/* Bottom Bar: Action link & indicator */}
         <div className="flex items-center justify-between border-t border-[#20211f]/10 pt-4 md:pt-5">
-          <Link
-            href={project.href}
-            onClick={openProject}
-            className="inline-flex items-center gap-3 text-xs sm:text-sm font-mono uppercase tracking-wider text-[#20211f] hover:text-[#e11d48] transition-all group/btn"
-          >
-            <span className="font-semibold">Explore Case Study</span>
-            <span className="w-8 h-8 rounded-full bg-[#20211f] text-white group-hover/btn:bg-[#e11d48] flex items-center justify-center transition-all duration-300 transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-0.5 shadow-sm">
-              <ArrowUpRight size={16} />
-            </span>
-          </Link>
+          <SecondaryButton href={project.href} onClick={openProject}>
+            Explore Case Study
+          </SecondaryButton>
 
           <span className="text-[length:max(var(--fs-floor),11px)] font-mono tracking-widest text-[#8e9086]">
             [ 0{index + 1} ]

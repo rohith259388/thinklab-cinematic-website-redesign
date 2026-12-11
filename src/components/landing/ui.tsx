@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 
 import Link from "next/link";
 import { TESTIMONIALS } from "@/lib/content";
 import { LANDING_PAGES, type LandingKey } from "@/lib/landing-pages";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/SiteButton";
 import "./landing.css";
 
 function cn(...parts: (string | false | null | undefined)[]) {
@@ -79,31 +80,25 @@ export function Btn({
   className?: string;
   arrow?: boolean;
 }) {
-  const styles: Record<BtnVariant, string> = {
-    lav: "bg-lp-lav text-lp-ink hover:bg-white",
-    dark: "bg-lp-ink text-lp-cream hover:bg-lp-ink-3",
-    light: "bg-lp-cream text-lp-ink hover:bg-lp-lav",
-    "ghost-light": "border border-lp-cream/25 text-lp-cream hover:border-lp-lav hover:text-lp-lav",
-    "ghost-dark": "border border-lp-ink/20 text-lp-ink hover:border-lp-ink hover:bg-lp-ink hover:text-lp-cream",
-  };
-  const cls = cn(
-    "group inline-flex items-center gap-3 rounded-full px-7 py-4 text-sm font-bold tracking-wide transition-all duration-300",
-    styles[variant],
-    className
-  );
-  if (href.startsWith("/")) {
+  if (variant === "ghost-light" || variant === "ghost-dark") {
     return (
-      <Link href={href} className={cls}>
+      <SecondaryButton
+        href={href}
+        className={className}
+        icon={arrow ? undefined : null}
+      >
         {children}
-        {arrow && <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />}
-      </Link>
+      </SecondaryButton>
     );
   }
   return (
-    <a href={href} className={cls}>
+    <PrimaryButton
+      href={href}
+      className={className}
+      icon={arrow ? undefined : null}
+    >
       {children}
-      {arrow && <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />}
-    </a>
+    </PrimaryButton>
   );
 }
 

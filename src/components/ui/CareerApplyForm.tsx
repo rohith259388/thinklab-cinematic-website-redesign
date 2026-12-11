@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
@@ -119,13 +120,13 @@ export default function CareerApplyForm({ role, roleSlug }: { role: string; role
       )}
 
       <div className="mt-7">
-        <button type="submit" disabled={status === 'sending'} className="btn-drop sheen px-7 py-3.5 text-sm font-medium disabled:opacity-70">
-          {status === 'sending' ? (
-            <>Sending your application <Loader2 className="h-4 w-4 animate-spin" /></>
-          ) : (
-            <>Submit application <ArrowUpRight className="h-4 w-4" /></>
-          )}
-        </button>
+        <SecondaryButton
+          type="submit"
+          disabled={status === 'sending'}
+          icon={status === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : undefined}
+        >
+          {status === 'sending' ? 'Sending your application' : 'Submit application'}
+        </SecondaryButton>
       </div>
     </form>
   );

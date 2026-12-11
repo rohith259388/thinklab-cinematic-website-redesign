@@ -36,7 +36,7 @@ async function serviceProjects(slug: string): Promise<{ matched: boolean; items:
       const generic = c.tags === 'Design · Development · Strategy' && c.category && c.category !== 'Selected work';
       const card: ServiceProject = { slug: c.slug, title: c.title, href: c.href, tags: generic ? c.category : c.tags };
       if (known?.cover) return { ...card, logo: c.image, cover: true };
-      if (known) return { ...card, logo: `/images/live/${c.slug}_logo.webp`, dark: known.dark };
+      if (known) return { ...card, logo: c.image.startsWith('http') ? c.image : (known.logo ?? `/images/live/${c.slug}_logo.webp`), dark: known.dark };
       // A project added later in the CMS: its image is shown if it looks like a logo.
       if (known === undefined && /(_transparent\.(png|webp)|\.(png|svg))$/i.test(c.image)) return { ...card, logo: c.image };
       return card;

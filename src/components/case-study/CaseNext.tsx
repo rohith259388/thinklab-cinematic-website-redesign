@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { secondaryButtonClass } from '@/components/ui/SiteButton';
 import { ensureGsap } from '@/lib/gsap';
 import { useProjectTransition } from '@/components/transition/ProjectTransition';
+import { isDarkLogoCard } from '@/components/transition/cardShader';
 import { dims } from '@/lib/dims';
 import type { WorkItem } from '@/components/projects/data';
 
@@ -70,7 +72,7 @@ export default function CaseNext({ next, position, total }: { next: WorkItem; po
     e.preventDefault();
     cancelAnimationFrame(raf.current);
     tilt.current?.classList.add('is-flat');
-    pt.open(v, { slug: next.slug, href: next.href, image: next.image, bent: false, cover: next.cover });
+    pt.open(v, { slug: next.slug, href: next.href, image: next.image, bent: false, cover: next.cover, dark: isDarkLogoCard(next.slug) });
   };
 
   return (
@@ -105,20 +107,19 @@ export default function CaseNext({ next, position, total }: { next: WorkItem; po
               ))}
             </ul>
           )}
-          <span className="round-link cs-next-go">
+          <span className={secondaryButtonClass('cs-next-go')}>
             View case study
-            <span className="round-arrow">
-              <ArrowUpRight size={18} />
-            </span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
         <div className="cs-next-frame">
           <div ref={tilt} className="cs-next-tilt">
             <div
               ref={visual}
-              className={`cs-next-visual${next.cover ? ' is-cover' : ''}`}
+              className={`cs-next-visual${next.cover ? ' is-cover' : isDarkLogoCard(next.slug) ? ' is-dark' : ''}`}
               data-pt-card={next.slug}
               data-pt-cover={next.cover ? '1' : undefined}
+              data-pt-dark={isDarkLogoCard(next.slug) ? '1' : undefined}
             >
               {next.cover ? (
                 /* eslint-disable-next-line @next/next/no-img-element */

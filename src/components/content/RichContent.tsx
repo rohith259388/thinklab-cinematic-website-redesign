@@ -3,7 +3,8 @@
 
 import { Fragment, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Check, ChevronDown, Lightbulb, Quote } from 'lucide-react';
+import { Check, ChevronDown, Lightbulb, Quote } from 'lucide-react';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import type { ContentBlock } from '@/lib/live';
 import { dims } from '@/lib/dims';
 import type { SectionItem } from '@/lib/cms/schema';
@@ -223,7 +224,7 @@ export default function RichContent({
           <aside key={n} className="rx-callout">
             {t(s.title, 'h3')}
             {s.body && t(s.body, 'p')}
-            <Link href="/contact" className="rx-callout-cta">Talk to our team <ArrowUpRight size={17} /></Link>
+            <PrimaryButton href="/contact" className="mt-5">Talk to our team</PrimaryButton>
           </aside>
         );
       case 'raw':
@@ -349,9 +350,22 @@ function Checklist({
         })}
       </ul>
       {long && (
-        <button type="button" className="rx-more" data-cms-toggle="" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? 'Show less' : `Show all ${items.length}`} <ChevronDown size={16} aria-hidden="true" />
-        </button>
+        <SecondaryButton
+          type="button"
+          data-cms-toggle=""
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="mt-4 !px-5 !py-2.5 text-xs"
+          icon={
+            <ChevronDown
+              size={15}
+              className={all ? 'rotate-180 transition-transform' : 'transition-transform'}
+              aria-hidden="true"
+            />
+          }
+        >
+          {all ? 'Show less' : `Show all ${items.length}`}
+        </SecondaryButton>
       )}
     </div>
   );
@@ -399,9 +413,9 @@ function renderBlock(b: RichBlock, n: number, editable: boolean): ReactNode {
       const href = b.extra || '/contact';
       return (
         <p>
-          {/^https?:/.test(href)
-            ? <a href={href} className="btn-drop px-7 py-4" target="_blank" rel="noreferrer" {...edit()}>{b.text} <ArrowUpRight size={17} /></a>
-            : <Link href={href} className="btn-drop px-7 py-4" {...edit()}>{b.text} <ArrowUpRight size={17} /></Link>}
+          <SecondaryButton href={href} {...edit()}>
+            {b.text}
+          </SecondaryButton>
         </p>
       );
     }

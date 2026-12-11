@@ -66,12 +66,13 @@ const CmsButton = Node.create({
         getAttrs: (el) => {
           const dom = el as HTMLElement;
           const a = dom.querySelector('a') || dom;
+          const label = dom.querySelector('.hero-cta-label')?.textContent || a.textContent || 'Learn More';
           return {
             href: a.getAttribute('href') || '/contact',
-            text: a.textContent || 'Learn More',
+            text: label,
             variant:
               a.getAttribute('data-variant') ||
-              (a.className.includes('round-link') ? 'round-link' : 'btn-drop'),
+              (a.className.includes('hero-cta') ? 'hero-cta' : 'btn-drop'),
             target: a.getAttribute('target') || '_self',
           };
         },
@@ -80,12 +81,13 @@ const CmsButton = Node.create({
         tag: 'a[data-type="cms-button"]',
         getAttrs: (el) => {
           const a = el as HTMLElement;
+          const label = a.querySelector('.hero-cta-label')?.textContent || a.textContent || 'Learn More';
           return {
             href: a.getAttribute('href') || '/contact',
-            text: a.textContent || 'Learn More',
+            text: label,
             variant:
               a.getAttribute('data-variant') ||
-              (a.className.includes('round-link') ? 'round-link' : 'btn-drop'),
+              (a.className.includes('hero-cta') ? 'hero-cta' : 'btn-drop'),
             target: a.getAttribute('target') || '_self',
           };
         },
@@ -94,26 +96,31 @@ const CmsButton = Node.create({
   },
 
   renderHTML({ HTMLAttributes }) {
-    const isRound = HTMLAttributes.variant === 'round-link';
-    const classes = isRound
-      ? 'round-link inline-flex items-center gap-2'
-      : 'btn-drop px-7 py-4 inline-flex items-center gap-2';
+    const isPrimary = HTMLAttributes.variant === 'hero-cta';
+    const attrs = mergeAttributes(HTMLAttributes, {
+      href: HTMLAttributes.href || '/contact',
+      class: isPrimary
+        ? 'hero-cta'
+        : 'btn-drop sheen px-7 py-3.5 text-sm font-medium',
+      target: HTMLAttributes.target || '_self',
+      rel: HTMLAttributes.target === '_blank' ? 'noopener noreferrer' : undefined,
+      'data-type': 'cms-button',
+      'data-variant': isPrimary ? 'hero-cta' : 'btn-drop',
+    });
+    const text = HTMLAttributes.text || 'Learn More';
 
     return [
       'div',
       { class: 'cms-button-block my-4', 'data-type': 'cms-button' },
-      [
-        'a',
-        mergeAttributes(HTMLAttributes, {
-          href: HTMLAttributes.href || '/contact',
-          class: classes,
-          target: HTMLAttributes.target || '_self',
-          rel: HTMLAttributes.target === '_blank' ? 'noopener noreferrer' : undefined,
-          'data-type': 'cms-button',
-          'data-variant': HTMLAttributes.variant,
-        }),
-        HTMLAttributes.text || 'Learn More',
-      ],
+      isPrimary
+        ? [
+            'a',
+            attrs,
+            ['span', { class: 'hero-cta-spark', 'aria-hidden': 'true' }],
+            ['span', { class: 'hero-cta-label' }, text],
+            ['span', { class: 'hero-cta-icon', 'aria-hidden': 'true' }, '↗'],
+          ]
+        : ['a', attrs, text],
     ];
   },
 });
@@ -742,8 +749,8 @@ export default function InsightRichEditor({
                   onChange={(e) => setBtnVariant(e.target.value)}
                   className="w-full bg-[#1b1929] border border-white/15 rounded px-3 py-2 text-white focus:outline-none focus:border-[#7e6ff0]"
                 >
-                  <option value="btn-drop">Primary Drop Pill (Purple Glow)</option>
-                  <option value="round-link">Minimalist Round Arrow Link</option>
+                  <option value="hero-cta">Primary Button (Spark Capsule)</option>
+                  <option value="btn-drop">Secondary Button (Droplet Sheen)</option>
                 </select>
               </div>
               <div className="flex items-center gap-2">

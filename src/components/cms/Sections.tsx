@@ -4,6 +4,7 @@ import { Suspense, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import LeadForm from '@/components/ui/LeadForm';
+import { PrimaryButton } from '@/components/ui/SiteButton';
 import type { Section } from '@/lib/cms/schema';
 import { faqGroups, videoEmbed, type FaqGroup } from '@/lib/cms/blocks';
 import { dims } from '@/lib/dims';
@@ -28,15 +29,10 @@ export function Paragraphs({ text, className, edit }: { text: string; className?
 
 function Button({ href, label }: { href: string; label: string }) {
   if (!label || !href) return null;
-  const external = /^https?:/.test(href);
-  return external ? (
-    <a href={href} className="btn-drop cms-s-btn" target="_blank" rel="noreferrer">
-      {label} <ArrowUpRight size={17} />
-    </a>
-  ) : (
-    <Link href={href} className="btn-drop cms-s-btn">
-      {label} <ArrowUpRight size={17} />
-    </Link>
+  return (
+    <PrimaryButton href={href} className="cms-s-btn">
+      {label}
+    </PrimaryButton>
   );
 }
 
