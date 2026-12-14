@@ -157,50 +157,15 @@ export const LANDING_IMG = {
   },
 };
 
-/** Photos for the /services/[slug] pages, keyed by service slug (see ServiceLanding). */
-export const SERVICE_IMG: Record<string, { hero: string; heroAlt: string; band: string; bandAlt: string }> = {
-  "digital-marketing": {
-    hero: "/images/landing/digital-hero.jpg",
-    heroAlt: "Creative agency team planning a campaign in a modern studio",
-    band: px(15141512, 2000),
-    bandAlt: "Team presenting campaign ideas on a screen in a meeting room",
-  },
-  "website-development": {
-    hero: px(6803525, 2400),
-    heroAlt: "Web team working at computers in a modern office",
-    band: px(29940157, 2000),
-    bandAlt: "Designer sketching an interface with a stylus on a tablet",
-  },
-  "brand-strategy": {
-    hero: px(39204845, 1400),
-    heroAlt: "Team mapping brand ideas with sticky notes on a glass wall",
-    band: px(8085942, 2000),
-    bandAlt: "Workspace covered with printed layouts, notes and a laptop",
-  },
-  "workflow-automation": {
-    hero: px(39219855, 2400),
-    heroAlt: "Two colleagues mapping a workflow with sticky notes on a wall",
-    band: px(6592358, 2000),
-    bandAlt: "Hand placing a sticky note on a planning board",
-  },
-  "crm-services": {
-    hero: px(7731372, 1400),
-    heroAlt: "Two colleagues reviewing work together on a laptop",
-    band: px(8301225, 2000),
-    bandAlt: "Team meeting around a table in a bright office",
-  },
-  "strategic-planning": {
-    hero: px(39219951, 2400),
-    heroAlt: "Strategist reviewing a wall of planning notes",
-    band: px(7583440, 2000),
-    bandAlt: "Desk with a laptop, notebooks and planning tabs",
-  },
-  "pr-events": {
-    hero: px(2510430, 1400),
-    heroAlt: "Crew filming guests at a live event venue",
-    band: px(6883801, 2000),
-    bandAlt: "Event team reviewing footage together on a monitor",
-  },
+/** Illustration of the work itself on each /services/[slug] page (its hero uses the service's own image). */
+export const SERVICE_WORK_ALT: Record<string, string> = {
+  "digital-marketing": "Search growth chart, channel mix and a top search result for a business",
+  "website-development": "A business website shown on desktop and on a phone",
+  "brand-strategy": "Brand system with logo, typography, colour palette, business card and tone of voice",
+  "workflow-automation": "Enquiries from forms, chat and email routed by an AI assistant to the CRM, team and customer",
+  "crm-services": "Sales pipeline board with leads moving from new to won",
+  "strategic-planning": "Yearly growth roadmap with five workstreams across four quarters",
+  "pr-events": "Event seating plan, invitation with check-in code and promotion channels",
 };
 
 /**
@@ -253,37 +218,50 @@ export const SERVICE_PROJECTS: Record<string, string[]> = {
 /**
  * How a client shows in the strip. Default: `/images/live/<slug>_logo.webp`, a copy of the
  * logo cropped to the mark; `dark` for light-on-dark artwork; `cover` fills the card with the
- * project's own image; `null` shows the name (no logo on file, only a site screenshot).
+ * project's own image; `badge` marks artwork with its own solid backdrop, which needs no extra
+ * padding; `null` shows the name (no logo on file, only a site screenshot).
  * Projects not listed here use their own image if it looks like a logo, else their name.
  */
-export const PROJECT_LOGO: Record<string, { dark?: boolean; cover?: boolean; logo?: string } | null> = {
+export const PROJECT_LOGO: Record<string, { dark?: boolean; cover?: boolean; badge?: boolean; logo?: string } | null> = {
   hreemkarpapers: { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970631/9OzCOU8OyDs8HtnP9x5VLyaFopo_transparent.webp" },
   "elevex-rentals": {},
   "geeta-home-appliances": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970708/328V6xErk5LhjNrztZYCgjvA.jpg" },
-  "sandhatri-amaraone": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970770/channels4_profile.jpg" },
+  "sandhatri-amaraone": { dark: true, badge: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970770/channels4_profile.jpg" },
   "udyaan-projects": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969455/uday_2_1_ycre1f.png" },
   "forge-arc-shopify-website-development": { dark: true },
-  "avocado-brownies": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969496/e2ca9a27-40c8-41c6-aa0c-a6074e8e7a95.png" },
+  "avocado-brownies": { dark: true, badge: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969496/e2ca9a27-40c8-41c6-aa0c-a6074e8e7a95.png" },
   "bliss-valley": {},
   "bhaskara-homes-by-pvr-group": { dark: true },
   "reform-studios": {},
   impactgrad: {},
   "just-in-time-electricals": {},
   "lcmb-electricals": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970238/images.jpg" },
-  "urbanfit-gym": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969284/a662e665-f0e3-4959-9d5d-d1eaf1736671.png" },
+  "urbanfit-gym": { dark: true, badge: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969284/a662e665-f0e3-4959-9d5d-d1eaf1736671.png" },
   "amigo-ai": { cover: true },
   clarins: { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969258/3d3d55ce-f531-4eb3-aaca-3cde8fc90ee7.png" },
   "clarins-australia-seo-ads": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796969258/3d3d55ce-f531-4eb3-aaca-3cde8fc90ee7.png" },
   "all-aces-australia": { logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970508/Mediamodifier-Design.svg" },
-  "s-b-legal-australia": { dark: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970580/ffaccafc-c04b-42c1-9ee1-56d05f0c40fa.png" },
+  "s-b-legal-australia": { dark: true, badge: true, logo: "https://res.cloudinary.com/qpzb8qxx/image/upload/v1796970580/ffaccafc-c04b-42c1-9ee1-56d05f0c40fa.png" },
 };
 
-export type ServiceProject = {
+export type ClientLogo = { logo?: string; dark?: boolean; cover?: boolean; badge?: boolean };
+
+export type ServiceProject = ClientLogo & {
   slug: string;
   title: string;
   href: string;
   tags: string;
-  logo?: string;
-  dark?: boolean;
-  cover?: boolean;
 };
+
+/** The logo to show for a project, and how (see PROJECT_LOGO); empty when there is none. */
+export function clientLogo(slug: string, image: string): ClientLogo {
+  const known = PROJECT_LOGO[slug];
+  if (known?.cover) return { logo: image, cover: true };
+  if (known) {
+    const logo = image.startsWith("http") ? image : (known.logo ?? `/images/live/${slug}_logo.webp`);
+    return { logo, dark: known.dark, badge: known.badge };
+  }
+  // A project added later in the CMS: its image is shown if it looks like a logo.
+  if (known === undefined && /(_transparent\.(png|webp)|\.(png|svg))$/i.test(image)) return { logo: image };
+  return {};
+}

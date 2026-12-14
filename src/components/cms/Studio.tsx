@@ -20,6 +20,7 @@ import { compressImageForUpload } from "@/lib/image-compress";
 import "./studio.css";
 import "./builder/builder.css";
 type Field = { key: string; value: string; global: boolean };
+const AUTOSAVE_ERROR = "Your latest changes are not saved. ";
 
 /** Applies an inline edit made in the preview (see Canvas.tsx readPath for the path format). */
 function applyPath(c: Content, path: string, value: string): Content | null {
@@ -137,7 +138,7 @@ const DEFAULT_PAGE_FIELDS: Record<string, { key: string; label: string; defaultV
     { key: "home.services.accent", label: "Services Accent", defaultValue: "One big picture." },
     { key: "home.services.cta", label: "Services CTA Button", defaultValue: "View All Services" },
     { key: "home.process.title", label: "Process Title", defaultValue: "Great work. No guesswork." },
-    { key: "hero.finale.title", label: "Journey Finale Title", defaultValue: "This is Thinklab" },
+    { key: "hero.finale.title", label: "Journey Finale Title", defaultValue: "This is Thinklab Digital Solutions" },
     { key: "hero.service.0.summary", label: "Journey Service 1 Summary", defaultValue: "SEO, paid ads and social campaigns that bring in consistent, qualified leads." },
     { key: "hero.service.1.summary", label: "Journey Service 2 Summary", defaultValue: "Fast, responsive websites and stores built to turn visitors into customers." },
     { key: "hero.service.2.summary", label: "Journey Service 3 Summary", defaultValue: "Positioning, identity and messaging that make your business instantly recognisable." },
@@ -259,7 +260,11 @@ export default function Studio({
   const frame = useRef<HTMLIFrameElement>(null),
     past = useRef<Content[]>([]),
     future = useRef<Content[]>([]),
-    latest = useRef(draft);
+    latest = useRef(draft),
+    // The document as last confirmed by the server, readable from a save that started earlier.
+    docRef = useRef(doc),
+    // Saves run one at a time: two at once would send the same revision and conflict.
+    saving = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -275,6 +280,9 @@ export default function Studio({
   useEffect(() => {
     latest.current = draft;
   }, [draft]);
+  useEffect(() => {
+    docRef.current = doc;
+  }, [doc]);
   const refresh = useCallback(async () => {
     const list = await api("documents");
     setDocs(list);
@@ -405,7 +413,10 @@ export default function Studio({
   useEffect(() => {
     if (status !== "Unsaved changes" || busy || !doc || !draft) return;
     const timer = setTimeout(() => {
-      save().catch((err) => console.warn("[Autosave] background save failed:", err));
+      save().then(
+        () => setError((e) => (e.startsWith(AUTOSAVE_ERROR) ? "" : e)),
+        (err) => setError(AUTOSAVE_ERROR + (err instanceof Error ? err.message : "Request failed")),
+      );
     }, 2500);
     return () => clearTimeout(timer);
   }, [draft, status, busy, doc]);
@@ -421,25 +432,46 @@ export default function Studio({
       setBusy(false);
     }
   };
-  const save = async (contentOverride?: Content) => {
-    const toSave = contentOverride || latest.current;
-    if (!doc || !toSave) return;
-    const updated = await api("save", {
-      id: doc.id,
-      revision: doc.revision,
-      content: toSave,
-    });
-    setDoc(updated);
-    setDraft(updated.draft);
-    setStatus("Saved");
+  /**
+   * Shows what the server stored. If the draft was edited while the request was running,
+   * those edits are newer than the response, so they stay and are saved next.
+   */
+  const accept = (updated: Document, sent: Content | null, savedStatus: string) => {
     setDocs((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-    return updated as Document;
+    if (docRef.current?.id !== updated.id) return; // another entry was opened meanwhile
+    docRef.current = updated;
+    setDoc(updated);
+    if (latest.current === sent) {
+      latest.current = updated.draft;
+      setDraft(updated.draft);
+      setStatus(savedStatus);
+    } else setStatus("Unsaved changes");
+  };
+  const save = (contentOverride?: Content): Promise<Document | undefined> => {
+    const id = doc?.id;
+    const next = saving.current.then(async () => {
+      const current = docRef.current;
+      const editing = latest.current;
+      const toSave = contentOverride || editing;
+      if (!current || current.id !== id || !toSave) return;
+      const updated: Document = await api("save", {
+        id: current.id,
+        revision: current.revision,
+        content: toSave,
+      });
+      accept(updated, editing, "Saved");
+      return updated;
+    });
+    saving.current = next.catch(() => {});
+    return next;
   };
   const operation = async (action: string, extra: object = {}) => {
-    if (!doc) return;
+    await saving.current;
+    const current = docRef.current;
+    if (!current) return;
     const updated = await api(action, {
-      id: doc.id,
-      revision: doc.revision,
+      id: current.id,
+      revision: current.revision,
       ...extra,
     });
     let nextDraft = updated.deleted ? null : updated.draft;
@@ -895,14 +927,12 @@ export default function Studio({
             void run(async () => {
               const d = await save();
               if (d) {
-                const updated = await api("publish", {
-                  id: d.id,
-                  revision: d.revision,
-                });
-                setDoc(updated);
-                setDraft(updated.draft);
-                setStatus("Published");
-                setDocs((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+                const sent = latest.current;
+                accept(
+                  await api("publish", { id: d.id, revision: d.revision }),
+                  sent,
+                  "Published",
+                );
                 setFrameVersion((v) => v + 1);
               }
             })

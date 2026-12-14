@@ -1,5 +1,6 @@
 import { emptyContent, type Content } from './schema';
 import { blocksToHtml } from './html-migration';
+import { plain } from './structure';
 
 export interface ProjectTemplateInput {
   title: string;
@@ -31,7 +32,7 @@ export interface BlogTemplateInput {
   mainBody?: string;
   keyTakeaways?: string;
   conclusion?: string;
-  /** Single free-form article body. When provided, it replaces intro/mainBody/keyTakeaways/conclusion. */
+  /** Single free-form article body, as the rich editor's HTML. When provided, it replaces intro/mainBody/keyTakeaways/conclusion. */
   body?: string;
 }
 
@@ -222,9 +223,9 @@ export function buildBlogContent(input: BlogTemplateInput): Content {
 /** Builds an article from one content box + optional dedicated intro summary. */
 function buildBlogFromBody(input: BlogTemplateInput): Content {
   const content = emptyContent(input.title);
-  const blocks = parseTextToBlocks(input.body || '');
+  const html = input.body || '';
   const trimmedSummary = input.summary?.trim() || '';
-  const firstPara = blocks.find((b) => b.type === 'p')?.text || '';
+  const firstPara = (html.match(/<p\b[^>]*>[\s\S]*?<\/p>/g) ?? []).map(plain).find(Boolean) || '';
   const summary =
     trimmedSummary ||
     (firstPara.length > 220 ? `${firstPara.slice(0, 217).trimEnd()}…` : firstPara) ||
@@ -237,8 +238,7 @@ function buildBlogFromBody(input: BlogTemplateInput): Content {
   content.alt = input.alt || input.title;
   content.seoTitle = input.title;
   content.seoDescription = summary.slice(0, 155);
-  content.blocks = blocks;
-  content.html = blocksToHtml(blocks);
+  content.html = html;
   return content;
 }
 

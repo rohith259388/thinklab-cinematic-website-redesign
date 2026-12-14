@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ensureGsap } from '@/lib/gsap';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import { isDarkLogoCard, isProjectCover } from '@/components/transition/cardShader';
 import { dims } from '@/lib/dims';
@@ -141,9 +142,9 @@ export default function CaseHero({
                 <ArrowUpRight size={18} />
               </span>
             </Link>
-            <a href="#story" className="cs-hero-link">
-              Read the case study <ArrowDown size={15} aria-hidden="true" />
-            </a>
+            <SecondaryButton href="#story" icon={<ArrowDown className="h-4 w-4" aria-hidden="true" />}>
+              Read the case study
+            </SecondaryButton>
           </div>
         </div>
 

@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
 import Magnetic from '@/components/ui/Magnetic';
 import { SplitWords } from '@/components/ui/Reveal';
-import { dims } from '@/lib/dims';
+import { SecondaryButton } from '@/components/ui/SiteButton';
+import ClientOrbit from '@/components/ui/ClientOrbit';
+import { clientLogo } from '@/lib/landing-pages';
 import type { WorkItem } from './data';
 import './projects.css';
 
@@ -28,7 +30,6 @@ function Copy({ cms, field, split, children }: { cms: boolean; field: string; sp
 export default function ProjectsCta({ items, cms = true }: { items: WorkItem[]; cms?: boolean }) {
   const card = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
-  const orbit = items.filter((p) => p.image).slice(0, 6);
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
@@ -83,33 +84,13 @@ export default function ProjectsCta({ items, cms = true }: { items: WorkItem[]; 
                 </span>
               </Link>
             </Magnetic>
-            <Link href="/services" className="pj-cta-link">
+            <SecondaryButton href="/services">
               <Copy cms={cms} field="projects.cta.secondary">Explore our services</Copy>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
+            </SecondaryButton>
           </div>
         </div>
 
-        <div className="pj-orbit" aria-hidden="true">
-          <span className="pj-orbit-ring" />
-          <span className="pj-orbit-ring pj-orbit-ring--inner" />
-          <span className="pj-orbit-ring pj-orbit-ring--glow" />
-          <span className="pj-orbit-core" />
-          <div className="pj-orbit-spin">
-            {orbit.map((p, k) => (
-              <span
-                key={p.slug}
-                className="pj-orbit-item"
-                style={{ '--a': `${(360 / orbit.length) * k}deg` } as CSSProperties}
-              >
-                <span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.image} alt="" {...dims(p.imageSize)} loading="lazy" decoding="async" />
-                </span>
-              </span>
-            ))}
-          </div>
-        </div>
+        <ClientOrbit className="pj-orbit" logos={items.map((p) => clientLogo(p.slug, p.image))} />
       </div>
     </section>
   );

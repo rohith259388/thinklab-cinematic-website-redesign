@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { CmsText } from '@/components/cms/Canvas';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import { ArrowUpRight } from 'lucide-react';
 import { ensureGsap } from '@/lib/gsap';
 import { motion, sampleHomeJourney, type SceneState } from '@/lib/motion';
@@ -302,11 +303,6 @@ export default function HomeJourney() {
               </span>
             </Link>
           </div>
-          <div data-hero-ui className="hero-coordinate">
-            <span>
-              <CmsText field="hero.locations">INDIA ↔ AUSTRALIA</CmsText>
-            </span>
-          </div>
         </div>
 
 
@@ -412,12 +408,11 @@ export default function HomeJourney() {
             <CmsText field="hero.finale.kicker">ONE IDEA. INFINITE POSSIBILITIES.</CmsText>
           </span>
           <p>
-            <CmsText field="hero.finale.title">This is Thinklab</CmsText>
-            <span className="journey-finale-badge">®</span>
+            <CmsText field="hero.finale.title">This is<br />Thinklab Digital Solutions</CmsText>
           </p>
-          <Link href="/services" className="journey-finale-cta">
-            <CmsText field="hero.finale.cta">View all services</CmsText> <ArrowUpRight size={15} />
-          </Link>
+          <SecondaryButton href="/services" className="journey-finale-cta">
+            <CmsText field="hero.finale.cta">View all services</CmsText>
+          </SecondaryButton>
         </div>
         <div className="journey-progress">
           <div ref={prog} className="energy-line h-full origin-left scale-x-0" />

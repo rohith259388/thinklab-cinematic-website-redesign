@@ -12,6 +12,8 @@ interface GrowCtaCardProps {
   subtitle?: string;
   buttonText?: string;
   buttonHref?: string;
+  /** The card is below the first screen: load its photo only when it gets close. */
+  lazy?: boolean;
 }
 
 export default function GrowCtaCard({
@@ -21,6 +23,7 @@ export default function GrowCtaCard({
   subtitle = 'Book A session with the team.',
   buttonText = 'Book Now',
   buttonHref = '/contact',
+  lazy = false,
 }: GrowCtaCardProps) {
   return (
     <div
@@ -44,9 +47,9 @@ export default function GrowCtaCard({
           alt="Thinklab Team Spokesperson"
           width={579}
           height={1000}
-          // Sits in the first screen wherever it's used (blog index and article pages), and
-          // is often the largest element there on phones, so it must not be lazy-loaded.
-          loading="eager"
+          // In the first screen on the blog index and article pages, where it's often the
+          // largest element on phones, so there it must not be lazy-loaded.
+          loading={lazy ? 'lazy' : 'eager'}
           // Shown at roughly 45% of a ~460px card: without sizes Next.js assumed full width
           // and sent the 1200px file to phones.
           sizes="(max-width: 640px) 45vw, 260px"

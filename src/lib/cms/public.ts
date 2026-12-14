@@ -162,7 +162,7 @@ export async function publicDocuments(kind: Kind) {
  * refreshes in the background). A page published moments ago must never 404 just
  * because this isolate's snapshot hasn't caught up yet.
  */
-async function publishedDocumentsFresh(): Promise<Document[] | null> {
+const publishedDocumentsFresh = cache(async (): Promise<Document[] | null> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return null;
   const current = snap.__cmsPublished;
@@ -174,7 +174,7 @@ async function publishedDocumentsFresh(): Promise<Document[] | null> {
   } catch {
     return current ? current.docs : null;
   }
-}
+});
 
 /**
  * Published documents for rendering a page. When a database is configured but didn't
@@ -183,9 +183,14 @@ async function publishedDocumentsFresh(): Promise<Document[] | null> {
  * makes Next.js keep serving the last good cached page, whereas a fallback render would
  * be cached and shown in place of the real CMS content until the next refresh.
  * Without a configured database (local dev, the CI build) the bundled content is used.
+ *
+ * Reads past the snapshot's TTL: what is rendered here gets cached, so rendering from an
+ * expired snapshot would put the old text back on the page after a publish. Visitors don't
+ * wait for it, they get the cached page. The build is the exception: ~100 pages at once.
  */
 async function documentsForRender(): Promise<Document[] | null> {
-  const docs = await publishedDocuments();
+  const building = process.env.NEXT_PHASE === 'phase-production-build';
+  const docs = await (building ? publishedDocuments() : publishedDocumentsFresh());
   if (docs === null && (process.env.MONGODB_URI || process.env.DATABASE_URL)) {
     throw new Error('Content temporarily unavailable');
   }

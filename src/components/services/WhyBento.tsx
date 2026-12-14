@@ -148,7 +148,6 @@ export default function WhyBento() {
             <p>
               <CmsText field="services.why.body">Six reasons clients keep building with us, year after year.</CmsText>
             </p>
-            <span className="wb-pill">India ↔ Australia</span>
           </div>
         </div>
 

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { countWords, MAX_BLOG_WORDS, type Kind, type Content } from '@/lib/cms/schema';
 import ImageField from './ImageField';
+import InsightRichEditor from './InsightRichEditor';
 import {
   buildProjectContent,
   buildBlogContent,
@@ -376,34 +377,8 @@ export default function TemplateModal({
                 />
 
                 <div className="cms-form-group full">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <label style={{ margin: 0 }}>Content</label>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontFamily: 'monospace',
-                        color:
-                          countWords(body) > MAX_BLOG_WORDS
-                            ? '#ff8a8a'
-                            : countWords(body) > MAX_BLOG_WORDS - 150
-                              ? '#fcd34d'
-                              : '#c5b0ff',
-                      }}
-                    >
-                      {countWords(body).toLocaleString()} / {MAX_BLOG_WORDS.toLocaleString()} words
-                    </span>
-                  </div>
-                  <textarea
-                    rows={14}
-                    style={{ minHeight: 280 }}
-                    placeholder={[
-                      'Write or paste your full article here (up to 2,000 words).',
-                      '',
-                      'Leave a blank line between paragraphs. Start a line with ## for a subheading, or - for a bullet point.',
-                    ].join('\n')}
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                  />
+                  <label>Content (up to {MAX_BLOG_WORDS.toLocaleString()} words)</label>
+                  <InsightRichEditor initialHtml="" onChange={setBody} assets={assets} disabled={busy} />
                 </div>
               </>
             )}

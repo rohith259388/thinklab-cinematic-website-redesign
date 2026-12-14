@@ -146,7 +146,7 @@ export function safeUrl(value: string, image = false) {
     /^(mailto:|tel:)[^\s<>]+$/.test(value)
   );
 }
-export const MAX_BLOG_WORDS = 2000;
+export const MAX_BLOG_WORDS = 10000;
 
 export function countWords(raw: string): number {
   if (!raw || typeof raw !== 'string') return 0;

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import StageSetter from "@/components/experience/StageSetter";
 import DigitalMarketingLanding from "@/components/landing/DigitalMarketingLanding";
+import { entries } from "@/lib/cms/public";
+import { clientLogo } from "@/lib/landing-pages";
 
 export const metadata: Metadata = {
   title: "Digital Marketing Agency",
@@ -9,11 +11,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/digital-marketing-agency" },
 };
 
-export default function DigitalMarketingAgencyPage() {
+export default async function DigitalMarketingAgencyPage() {
+  const logos = (await entries("projects")).filter((p) => !p.archive).map((p) => clientLogo(p.slug, p.image));
   return (
     <>
       <StageSetter page="services" />
-      <DigitalMarketingLanding />
+      <DigitalMarketingLanding logos={logos} />
     </>
   );
 }

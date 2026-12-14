@@ -62,7 +62,11 @@ export default function Nav() {
   // on any navigation (link, back button) without an effect.
   const [dropAt, setDropAt] = useState<string | null>(null);
   const drop = dropAt === pathname;
-  const setDrop = (open: boolean) => setDropAt(open ? pathname : null);
+  const [dropSeen, setDropSeen] = useState(false);
+  const setDrop = (open: boolean) => {
+    setDropAt(open ? pathname : null);
+    if (open) setDropSeen(true);
+  };
 
   // Desktop bar: Home is the logo and Contact is "Let's talk", so the bar
   // carries the rest plus any pages added to the menu from the CMS.
@@ -218,27 +222,33 @@ export default function Nav() {
                 >
                   {link}
                   <div className="bar-drop-panel" aria-label="Services">
-                    {SERVICES.map((s) => (
-                      <Link
-                        key={s.id}
-                        href={`/services/${s.id}`}
-                        className="bar-drop-item"
-                        aria-current={pathname === `/services/${s.id}` ? 'page' : undefined}
-                        onClick={() => setDrop(false)}
-                      >
-                        <span className="bar-drop-index">{s.index}</span>
-                        <span className="bar-drop-text">
-                          <strong>{s.title}</strong>
+                    <div className="bar-drop-cards">
+                      {SERVICES.map((s) => (
+                        <Link
+                          key={s.id}
+                          href={`/services/${s.id}`}
+                          className="bar-drop-card"
+                          aria-current={pathname === `/services/${s.id}` ? 'page' : undefined}
+                          onClick={() => setDrop(false)}
+                        >
+                          <span className="bar-drop-thumb">
+                            {/* Loaded when the menu is first opened, so a closed menu costs nothing. */}
+                            {dropSeen && <Image src={s.image} alt="" width={1600} height={1200} sizes="128px" />}
+                          </span>
+                          <span>
+                            <strong>{s.title}</strong>
+                            <small>{s.tagline}</small>
+                          </span>
+                        </Link>
+                      ))}
+                      <Link href="/contact" className="bar-drop-card bar-drop-card--help" onClick={() => setDrop(false)}>
+                        <span className="bar-drop-thumb"><ArrowUpRight size={24} aria-hidden="true" /></span>
+                        <span>
+                          <strong>Book a strategy call</strong>
+                          <small>Not sure where to start?</small>
                         </span>
-                        <ArrowUpRight size={14} className="bar-drop-arrow" aria-hidden="true" />
                       </Link>
-                    ))}
-                    <Link href="/services" className="bar-drop-item bar-drop-all" onClick={() => setDrop(false)}>
-                      <span className="bar-drop-text">
-                        <strong>All services</strong>
-                      </span>
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
+                    </div>
                   </div>
                 </div>
               );
@@ -275,9 +285,6 @@ export default function Nav() {
                 A little curiosity.<br />A whole new possibility.
               </CmsText>
             </p>
-            <span className="micro-label">
-              <CmsText global field="menu.kicker">INDIA ↔ AUSTRALIA</CmsText>
-            </span>
           </div>
           <nav aria-label="Main navigation">{NAV.map((item, i) => <Fragment key={item.href}><CmsLink global field={`nav.${i}`} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${i * 45}ms` }}><span className="micro-label">0{i + 1}</span><span><CmsText global field={`nav.${i}.label`}>{item.label}</CmsText></span><ArrowUpRight /></CmsLink>{item.href === '/services' && <div className="menu-sub" style={{ animationDelay: `${i * 45 + 20}ms` }}>{SERVICES.map((s) => <Link key={s.id} href={`/services/${s.id}`} className="menu-sub-link" aria-current={pathname === `/services/${s.id}` ? 'page' : undefined} onClick={() => setOpen(false)}>{s.title}</Link>)}</div>}</Fragment>)}{(menu ?? []).map((item, j) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${(NAV.length + j) * 45}ms` }}><span className="micro-label">{String(NAV.length + j + 1).padStart(2, '0')}</span><span>{item.title}</span><ArrowUpRight /></Link>)}</nav>
         </div>

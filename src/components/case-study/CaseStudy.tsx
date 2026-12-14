@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
 import RichContent, { type RichBlock } from '@/components/content/RichContent';
 import ArticleFaqSection from '@/components/content/ArticleFaqSection';
+import { PrimaryButton } from '@/components/ui/SiteButton';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import ProjectsMarquee from '@/components/projects/ProjectsMarquee';
 import ProjectsCta from '@/components/projects/ProjectsCta';
@@ -321,9 +322,7 @@ export default function CaseStudy({
                 <dd>{minutes} min</dd>
               </div>
             </dl>
-            <Link href="/contact" className="cs-facts-cta">
-              Start a similar project <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
+            <PrimaryButton href="/contact" className="mt-6">Start a similar project</PrimaryButton>
           </aside>
         </section>
 

@@ -10,6 +10,8 @@
  * in the browser. Nothing is invented — every word on the page is the editor's own.
  */
 
+import { inlineMarkdown } from './markdown';
+
 /** A piece of editor text. `html` (already sanitized) keeps inline links/bold; `src` is the block index for click-to-edit. */
 export type Inline = { text: string; html?: string; src?: number };
 export type CardItem = { title: Inline; body?: Inline };
@@ -456,6 +458,7 @@ export function structureNodes<B>(nodes: Node<B>[]): StructuredDoc<B> {
 
 /** Structure the editor's HTML (preferred) or the legacy block list. */
 export function structureContent<B extends SourceBlock>(blocks: B[], html?: string, sanitize?: (h: string) => string): StructuredDoc<B> {
-  if (html && html.trim()) return structureNodes<B>(htmlNodes<B>(sanitize ? sanitize(html) : html));
+  // inlineMarkdown: posts saved before the editor understood Markdown hold raw "**" and "[text](link)".
+  if (html && html.trim()) return structureNodes<B>(htmlNodes<B>(inlineMarkdown(sanitize ? sanitize(html) : html)));
   return structureNodes<B>(blockNodes(blocks));
 }

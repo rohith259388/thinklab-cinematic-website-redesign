@@ -33,14 +33,12 @@ function CardImage({
   alt,
   className = '',
   sizes,
-  fit = 'contain',
 }: {
   src?: string;
   size?: [number, number];
   alt: string;
   className?: string;
   sizes: string;
-  fit?: 'cover' | 'contain';
 }) {
   if (!src) {
     return (
@@ -58,14 +56,14 @@ function CardImage({
       unoptimized={src.startsWith('/api/cms-media/') || src.startsWith('http')}
       sizes={sizes}
       loading="lazy"
-      className={`${fit === 'cover' ? 'object-cover' : 'object-contain'} ${className}`}
+      className={`object-contain ${className}`}
     />
   );
 }
 
 /**
  * Editorial 5-card Asymmetric Bento Grid for Homepage Insights:
- *  - 01: Full-bleed dark obsidian spotlight (7 cols)
+ *  - 01: Dark obsidian spotlight, clean cover above its copy (7 cols)
  *  - 02: Lilac architectural visual split card (5 cols)
  *  - 03..05: Tactile editorial cards with framed imagery & kinetic hover bar (4 cols each)
  */
@@ -83,27 +81,25 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
         <Reveal delay={0.04} className="md:col-span-2 lg:col-span-7">
           <Link
             href={lead.slug ? `/blog/${lead.slug}` : '/blog'}
-            className="group relative flex flex-col justify-between min-h-[380px] lg:min-h-[440px] h-full rounded-[28px] overflow-hidden bg-[#100e18] border border-white/10 p-6 md:p-8 shadow-[0_24px_60px_-20px_rgba(16,14,24,0.45)] transition-all duration-500 hover:border-[#7e6ff0]/60"
+            className="group flex h-full flex-col rounded-[28px] bg-[#100e18] border border-white/10 p-5 md:p-6 shadow-[0_24px_60px_-20px_rgba(16,14,24,0.45)] transition-all duration-500 hover:-translate-y-1 hover:border-[#7e6ff0]/60"
           >
-            <div className="absolute inset-0 overflow-hidden">
+            {/* The cover carries its own lettering: shown whole and clean, with nothing over it. */}
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px]">
               <CardImage
                 src={lead.image}
                 size={lead.imageSize}
                 alt={lead.title}
                 sizes="(max-width: 1024px) 100vw, 58vw"
-                fit="cover"
-                className="transition-transform duration-700 ease-out group-hover:scale-105 opacity-75"
+                className="transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#09080f] via-[#09080f]/75 to-[#09080f]/25" />
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle_at_bottom_right,rgba(126,111,240,0.32),transparent_60%)]" />
             </div>
 
-            <div className="relative z-10 flex items-center justify-between gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.18em] px-3 py-1 rounded-full bg-[#7e6ff0] text-white font-medium">
+                <span className="font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.18em] px-3 py-1 rounded-full bg-[#644be2] text-white font-medium">
                   01 · FEATURED
                 </span>
-                <span className="font-mono text-[length:max(var(--fs-floor),11px)] px-3 py-1 rounded-full bg-white/12 text-white/90 backdrop-blur-md border border-white/15">
+                <span className="font-mono text-[length:max(var(--fs-floor),11px)] px-3 py-1 rounded-full bg-white/12 text-white/90 border border-white/15">
                   {lead.tag}
                 </span>
               </div>
@@ -118,13 +114,13 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
               </div>
             </div>
 
-            <div className="relative z-10 mt-16 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-              <div className="max-w-2xl">
-                <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-medium text-white leading-[1.14] tracking-[-0.025em] group-hover:text-[#d0baff] transition-colors duration-300">
+            <div className="mt-4 flex flex-1 items-end justify-between gap-6">
+              <div className="max-w-2xl self-start">
+                <h3 className="text-xl sm:text-2xl lg:text-[26px] font-medium text-white leading-[1.18] tracking-[-0.025em] group-hover:text-[#d0baff] transition-colors duration-300">
                   <CmsText field="home.blog.0.title">{lead.title}</CmsText>
                 </h3>
                 {leadIntro && (
-                  <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed line-clamp-2">
+                  <p className="mt-2.5 text-sm text-white/75 leading-relaxed line-clamp-2">
                     {leadIntro}
                   </p>
                 )}

@@ -33,6 +33,8 @@ export interface Service {
   id: string;
   index: string;
   title: string;
+  /** Short line on the Services menu card. */
+  tagline: string;
   /** What the service contributes to the living structure (scene language). */
   layer: string;
   /** One-line version used on the services explorer. */
@@ -48,6 +50,7 @@ export const SERVICES: Service[] = [
     id: 'digital-marketing',
     index: '01',
     title: 'Digital Marketing',
+    tagline: 'SEO, ads and social',
     layer: 'Marketing adds motion',
     summary:
       'SEO, paid ads and social campaigns that bring in consistent, qualified leads.',
@@ -55,12 +58,13 @@ export const SERVICES: Service[] = [
       'Our digital marketing services combine SEO, paid advertising, and social media marketing to improve online visibility, audience, and generate consistent leads through data-driven campaigns and continuous optimisation.',
     capabilities: ['SEO & Content', 'Google & Meta Ads', 'Social Media Marketing', 'Performance Campaigns'],
     image: '/images/services/digital-marketing.webp',
-    imageAlt: 'Marketing strategists reviewing live SEO and campaign performance analytics on a studio display',
+    imageAlt: 'Phone showing a Vijayawada business as the top local search result, with new enquiries coming in',
   },
   {
     id: 'website-development',
     index: '02',
     title: 'Website Development',
+    tagline: 'Sites that convert',
     layer: 'Development adds architectural geometry',
     summary:
       'Fast, responsive websites and stores built to turn visitors into customers.',
@@ -68,12 +72,13 @@ export const SERVICES: Service[] = [
       'We create fast, responsive websites including business sites, e-commerce platforms, and conversion-focused landing pages, designed to engage visitors, support marketing campaigns, and turn traffic into customers.',
     capabilities: ['Business Websites', 'E-Commerce Platforms', 'Landing Pages', 'CRO & Speed'],
     image: '/images/services/website-development.webp',
-    imageAlt: 'Minimalist architectural web development workstation showing a responsive website grid layout',
+    imageAlt: 'Online saree store on a phone with rupee prices and UPI payment',
   },
   {
     id: 'brand-strategy',
     index: '03',
     title: 'Brand Strategy',
+    tagline: 'Identity people remember',
     layer: 'Branding adds colour and identity',
     summary:
       'Positioning, identity and messaging that make your business instantly recognisable.',
@@ -81,12 +86,13 @@ export const SERVICES: Service[] = [
       'Our brand strategy services cover brand positioning, visual identity, and messaging development to help businesses communicate clearly, build recognition, and maintain a consistent professional presence online.',
     capabilities: ['Brand Positioning', 'Visual Identity', 'Messaging', 'Brand Guidelines'],
     image: '/images/services/brand-strategy.webp',
-    imageAlt: 'Creative direction table with an open brand guidelines book, Pantone swatches, packaging, and typography proofs',
+    imageAlt: 'Brand identity board with a logo in Telugu and English, type samples and a colour palette',
   },
   {
     id: 'workflow-automation',
     index: '04',
     title: 'Workflow/AI Automation',
+    tagline: 'Less manual work',
     layer: 'Automation connects systems',
     summary:
       'Automations and AI assistants that remove manual work and connect your tools.',
@@ -94,12 +100,13 @@ export const SERVICES: Service[] = [
       'We build smart automation solutions including business process automation, marketing workflows, and system integrations to reduce manual work, improve efficiency, and ensure smooth data flow across your business tools.',
     capabilities: ['Process Automation', 'Marketing Workflows', 'System Integrations', 'AI Assistants'],
     image: '/images/services/workflow-automation.webp',
-    imageAlt: 'Dark stone engineering desk with a studio monitor displaying connected AI workflow automation nodes',
+    imageAlt: 'AI assistant answering a property enquiry on chat and booking a site visit',
   },
   {
     id: 'crm-services',
     index: '05',
     title: 'CRM Services',
+    tagline: 'Every lead in one place',
     layer: 'CRM creates memory',
     summary:
       'One system that keeps every lead, pipeline and follow-up in one place.',
@@ -107,12 +114,13 @@ export const SERVICES: Service[] = [
       'We implement CRM systems that organise every customer relationship, with pipelines, follow-ups, and customer data unified in one place so your team never loses a lead and every conversation builds on the last.',
     capabilities: ['CRM Implementation', 'Sales Pipelines', 'Lead Management', 'Reporting'],
     image: '/images/services/crm-services.webp',
-    imageAlt: 'Account strategist reviewing a unified customer sales pipeline and relationship timeline on laptop and tablet',
+    imageAlt: 'CRM app listing leads from Guntur, Vijayawada, Eluru, Tenali and Amaravati with follow-up reminders',
   },
   {
     id: 'strategic-planning',
     index: '06',
     title: 'Strategic Planning',
+    tagline: 'A clear growth roadmap',
     layer: 'Strategy draws the blueprint',
     summary:
       'A measurable roadmap covering markets, channels, budgets and milestones.',
@@ -120,12 +128,13 @@ export const SERVICES: Service[] = [
       'We map long-term digital roadways across market analysis, channel strategy, budgets and milestones, so every campaign, website and system is built against a clear, measurable growth plan.',
     capabilities: ['Market Analysis', 'Channel Strategy', 'Budget Planning', 'Growth Roadmaps'],
     image: '/images/services/strategic-planning.webp',
-    imageAlt: 'Strategy directors reviewing printed growth roadmap blueprints and channel charts around an oak studio table',
+    imageAlt: 'Year plan timeline built around Sankranti, Ugadi, admissions, Dasara and Diwali',
   },
   {
     id: 'pr-events',
     index: '07',
     title: 'PR & Events',
+    tagline: 'Events that fill the room',
     layer: 'Events bring people together',
     summary:
       'PR and event experiences, promoted digitally from registration to the room.',
@@ -133,7 +142,7 @@ export const SERVICES: Service[] = [
       'We help brands, businesses and communities organize impactful PR events through digital promotion, online registrations, attendee coordination and engaging event experiences.',
     capabilities: ['Event Promotion', 'Digital Registrations', 'Audience Engagement', 'Attendee Coordination'],
     image: '/images/services/pr-events.webp',
-    imageAlt: 'Contemporary architectural gallery hosting a brand keynote launch and attendee networking event',
+    imageAlt: 'Ugadi launch event invitation with a marigold toran and a diya',
   },
 ];
 

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { serviceDetails, toProjectCard } from '@/lib/live';
 import { entries, resolveRedirect } from '@/lib/cms/public';
-import { PROJECT_LOGO, SERVICE_PROJECTS, type ServiceProject } from '@/lib/landing-pages';
+import { clientLogo, SERVICE_PROJECTS, type ServiceProject } from '@/lib/landing-pages';
 import { relatedLinks } from '@/lib/related';
 import ServiceLanding from '@/components/landing/ServiceLanding';
 import { BRAND } from '@/lib/content';
@@ -31,15 +31,9 @@ async function serviceProjects(slug: string): Promise<{ matched: boolean; items:
   return {
     matched,
     items: list.map((c) => {
-      const known = PROJECT_LOGO[c.slug];
       // CMS-only projects carry the generic tag line; their category ("Legal Services | Australia") says more.
       const generic = c.tags === 'Design · Development · Strategy' && c.category && c.category !== 'Selected work';
-      const card: ServiceProject = { slug: c.slug, title: c.title, href: c.href, tags: generic ? c.category : c.tags };
-      if (known?.cover) return { ...card, logo: c.image, cover: true };
-      if (known) return { ...card, logo: c.image.startsWith('http') ? c.image : (known.logo ?? `/images/live/${c.slug}_logo.webp`), dark: known.dark };
-      // A project added later in the CMS: its image is shown if it looks like a logo.
-      if (known === undefined && /(_transparent\.(png|webp)|\.(png|svg))$/i.test(c.image)) return { ...card, logo: c.image };
-      return card;
+      return { slug: c.slug, title: c.title, href: c.href, tags: generic ? c.category : c.tags, ...clientLogo(c.slug, c.image) };
     }),
   };
 }

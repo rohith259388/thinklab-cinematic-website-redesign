@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowUpRight, Quote, Star } from 'lucide-react';
+import { Quote, Star } from 'lucide-react';
 import { Glass } from 'glisse';
 import 'glisse/styles.css';
 import CmsPage from '@/components/cms/Page';
@@ -179,12 +178,7 @@ export default function ReviewsPage() {
                         </p>
                       </div>
 
-                      <Link
-                        href="/projects"
-                        className="inline-flex items-center gap-2 self-start font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.18em] text-[#d6c9ff] uppercase transition-colors hover:text-white"
-                      >
-                        See case studies <ArrowUpRight size={15} />
-                      </Link>
+                      <SecondaryButton href="/projects" className="self-start">See case studies</SecondaryButton>
                     </figcaption>
                   </figure>
                 </Glass>

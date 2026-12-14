@@ -1,0 +1,132 @@
+.orbit {
+  --orbit-line: 197, 176, 255;
+  --orbit-comet: #c5b0ff;
+  --orbit-comet-tip: #fff;
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.orbit--light {
+  --orbit-line: 42, 17, 112;
+  --orbit-comet: #644be2;
+  --orbit-comet-tip: #2a1170;
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(var(--orbit-line), .2);
+  border-radius: 50%;
+}
+
+.orbit-ring--inner {
+  inset: 24%;
+  border-style: dashed;
+  border-color: rgba(var(--orbit-line), .28);
+  animation: orbit-turn 70s linear infinite reverse;
+}
+
+/* A comet of light running round the outer ring. */
+.orbit-ring--glow {
+  inset: -1px;
+  padding: 1.5px;
+  border: 0;
+  background: conic-gradient(from 0deg, transparent 0deg 250deg, var(--orbit-comet) 330deg, var(--orbit-comet-tip) 350deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: orbit-turn 8s linear infinite;
+}
+
+.orbit-core {
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e9e0ff 0%, #a280ff 32%, rgba(126, 111, 240, 0) 70%);
+  filter: blur(4px);
+  animation: orbit-pulse 3.8s ease-in-out infinite;
+}
+
+.orbit--light .orbit-core {
+  background: radial-gradient(circle, #fff 0%, #7e6ff0 34%, rgba(100, 75, 226, 0) 70%);
+}
+
+.orbit-spin {
+  position: absolute;
+  inset: 0;
+  animation: orbit-turn 52s linear infinite;
+}
+
+.orbit-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 21%;
+  aspect-ratio: 1;
+  margin: -10.5% 0 0 -10.5%;
+  /* 238% of its own width = half the orbit: it sits on the outer ring. */
+  transform: rotate(var(--a)) translateX(238%) rotate(calc(var(--a) * -1));
+}
+
+/* Counter-spin so the logos stay upright while the ring turns. */
+.orbit-item>span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(var(--orbit-line), .25);
+  animation: orbit-turn 52s linear infinite reverse;
+}
+
+.orbit--light .orbit-item>span {
+  box-shadow: 0 20px 36px -18px rgba(42, 17, 112, .55), 0 0 0 1px rgba(var(--orbit-line), .12);
+}
+
+.orbit-item>span.is-dark {
+  background: #0b0910;
+}
+
+/* Artwork with its own backdrop already has margins around the mark. */
+.orbit-item>span.is-badge,
+.orbit-item>span.is-cover {
+  padding: 0;
+}
+
+.orbit-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.orbit-item>span.is-cover img {
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .orbit-item>span {
+    border-radius: 14px;
+  }
+}
+
+@keyframes orbit-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-pulse {
+  50% {
+    opacity: .7;
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit * {
+    animation: none;
+  }
+}

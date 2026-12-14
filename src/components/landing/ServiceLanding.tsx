@@ -5,10 +5,13 @@ import { useMemo } from "react";
 import { useCanvasContent } from "@/components/cms/Canvas";
 import StageSetter from "@/components/experience/StageSetter";
 import { CONTACT_META, SERVICES } from "@/lib/content";
-import { SERVICE_IMG, type ServiceProject } from "@/lib/landing-pages";
+import { SERVICE_WORK_ALT, type ServiceProject } from "@/lib/landing-pages";
 import type { ContentBlock, LiveEntry } from "@/lib/live";
 import type { RelatedLinks } from "@/lib/related";
 import { normalizeTitle } from "@/lib/seo";
+import ClientOrbit from "@/components/ui/ClientOrbit";
+import GrowCtaCard from "@/components/ui/GrowCtaCard";
+import { SecondaryButton } from "@/components/ui/SiteButton";
 import { Arrow, Btn, Eyebrow, Reveal } from "./ui";
 
 /**
@@ -20,17 +23,13 @@ import { Arrow, Btn, Eyebrow, Reveal } from "./ui";
 type Untitled = { why?: string[]; process?: string[] };
 
 /**
- * Hero treatment per service. `untitled` names the few steps the source copy has a
+ * Per-service extras. `untitled` names the few steps the source copy has a
  * paragraph for but no heading, in the order they appear.
  */
-const LAYOUT: Record<string, { hero: "arch" | "cinema"; untitled?: Untitled }> = {
-  "digital-marketing": { hero: "arch" },
-  "website-development": { hero: "cinema" },
-  "brand-strategy": { hero: "arch", untitled: { process: ["Brand Positioning"] } },
-  "workflow-automation": { hero: "cinema", untitled: { process: ["Workflow Design", "Monitoring & Optimisation"] } },
-  "crm-services": { hero: "arch" },
-  "strategic-planning": { hero: "cinema" },
-  "pr-events": { hero: "arch", untitled: { why: ["Audience Engagement"] } },
+const LAYOUT: Record<string, { untitled?: Untitled }> = {
+  "brand-strategy": { untitled: { process: ["Brand Positioning"] } },
+  "workflow-automation": { untitled: { process: ["Workflow Design", "Monitoring & Optimisation"] } },
+  "pr-events": { untitled: { why: ["Audience Engagement"] } },
 };
 
 type Block = ContentBlock & { i: number };
@@ -177,11 +176,16 @@ export default function ServiceLanding({
   /** Click-to-edit path for a content block in Admin Studio's preview. */
   const ed = (b?: Block) => (editing && b ? { "data-cms-edit": `b:${b.i}` } : {});
 
-  const layout = LAYOUT[entry.slug] ?? LAYOUT["digital-marketing"];
+  const layout = LAYOUT[entry.slug] ?? {};
   const doc = useMemo(() => parse(entry.blocks, entry.summary, layout.untitled), [entry.blocks, entry.summary, layout.untitled]);
-  const img = SERVICE_IMG[entry.slug];
   const index = SERVICES.findIndex((s) => s.id === entry.slug);
   const service = index < 0 ? undefined : SERVICES[index];
+  const img = service && {
+    hero: service.image,
+    heroAlt: service.imageAlt,
+    band: `/images/services/${service.id}-work.webp`,
+    bandAlt: SERVICE_WORK_ALT[service.id] ?? "",
+  };
   const next = SERVICES[(index + 1) % SERVICES.length];
   const others = SERVICES.filter((s) => s.id !== entry.slug);
 
@@ -214,22 +218,6 @@ export default function ServiceLanding({
       <StageSetter page="services" />
       <div className="lp-root">
         {/* HERO */}
-        {layout.hero === "cinema" && img ? (
-          <section className="relative flex min-h-screen flex-col justify-end overflow-hidden bg-lp-ink">
-            <img src={img.hero} alt={img.heroAlt} className="animate-lp-kenburns absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-lp-ink via-lp-ink/70 to-lp-ink/40" />
-            <div className="absolute inset-0 bg-gradient-to-r from-lp-ink/85 via-lp-ink/30 to-transparent" />
-            <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-16 pt-40 md:px-10 md:pb-24">
-              <div className="animate-lp-rise max-w-5xl">
-                {heading}
-              </div>
-              <div className="mt-10 flex flex-col items-start gap-8 border-t border-lp-cream/15 pt-8">
-                {deck("max-w-xl text-lg leading-relaxed text-lp-cream/80")}
-                <Btn href="/contact" className="w-fit shrink-0">Let&apos;s talk about your project</Btn>
-              </div>
-            </div>
-          </section>
-        ) : (
           <section className="relative overflow-hidden bg-lp-ink">
             <div className="pointer-events-none absolute right-0 top-0 h-[700px] w-[700px] rounded-full bg-lp-lav/10 blur-[160px]" />
             <div className="relative mx-auto grid min-h-[85vh] max-w-[1440px] gap-12 px-6 pb-20 pt-28 md:px-10 md:pb-24 md:pt-32 lg:grid-cols-12 lg:items-center">
@@ -250,7 +238,6 @@ export default function ServiceLanding({
               )}
             </div>
           </section>
-        )}
 
         {/* COMPLETED PROJECTS — scrolling client strip */}
         {strip.length > 0 && (
@@ -266,9 +253,7 @@ export default function ServiceLanding({
                   )}
                 </h2>
               </Reveal>
-              <Link href="/projects" className="inline-flex w-fit shrink-0 items-center gap-2 border-b border-lp-cream/30 pb-1 text-sm font-bold transition-colors hover:border-lp-lav hover:text-lp-lav">
-                View all projects <Arrow />
-              </Link>
+              <SecondaryButton href="/projects" className="w-fit shrink-0">View all projects</SecondaryButton>
             </div>
             <div className="pb-24 [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] md:pb-28 motion-reduce:overflow-x-auto">
               <div
@@ -387,15 +372,16 @@ export default function ServiceLanding({
         {doc.why && (
           <section data-light-surface className="bg-lp-cream text-lp-ink">
             <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
-              <div className="grid gap-16 lg:grid-cols-12">
+              <div className="grid gap-16 lg:grid-cols-12 lg:gap-x-12">
                 <Reveal className="lg:col-span-4">
-                  <div className="lg:sticky lg:top-32">
+                  <div className="lg:sticky lg:top-28">
                     <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-6xl" {...ed(doc.why.heading)}>
                       {doc.why.heading.text}
                     </h2>
                     {doc.why.intro.map((b) => (
                       <p key={b.i} className="mt-8 text-lg leading-relaxed text-lp-ink/60" {...ed(b)}>{b.text}</p>
                     ))}
+                    <GrowCtaCard lazy className="mt-10 max-w-[480px]" />
                   </div>
                 </Reveal>
                 <div className="grid gap-x-12 sm:grid-cols-2 lg:col-span-8">
@@ -431,6 +417,7 @@ export default function ServiceLanding({
                   {doc.process.intro.map((b) => (
                     <p key={b.i} className="mt-8 max-w-md text-lp-cream/60" {...ed(b)}>{b.text}</p>
                   ))}
+                  <Btn href="/contact" className="mt-10 w-fit">Start your project</Btn>
                 </div>
               </Reveal>
               <div className="relative lg:col-span-6 lg:col-start-7">
@@ -484,9 +471,7 @@ export default function ServiceLanding({
             <nav aria-label="Related pages" className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-36 lg:grid-cols-12">
               <Reveal className="lg:col-span-4">
                 <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">Related reading.</h2>
-                <Link href="/blog" className="mt-8 inline-flex items-center gap-2 border-b border-lp-ink/30 pb-1 text-sm font-bold transition-colors hover:border-[#7a5bc7] hover:text-[#7a5bc7]">
-                  All insights <Arrow />
-                </Link>
+                <SecondaryButton href="/blog" className="mt-8">All insights</SecondaryButton>
               </Reveal>
               <Reveal className="border-t border-lp-ink/15 lg:col-span-8" delay={100}>
                 {posts.map((p) => (
@@ -505,21 +490,12 @@ export default function ServiceLanding({
           </section>
         )}
 
-        {/* CTA — lavender + geometric */}
+        {/* CTA — lavender, with client logos in orbit */}
         <section data-light-surface id="contact" className="relative overflow-hidden bg-lp-lav text-lp-ink">
-          <svg className="pointer-events-none absolute -right-40 top-1/2 h-[900px] w-[900px] -translate-y-1/2 opacity-40" viewBox="0 0 400 400" fill="none" aria-hidden>
-            {[40, 80, 120, 160, 200].map((r) => (
-              <circle key={r} cx="200" cy="200" r={r - 2} stroke="#110D19" strokeOpacity="0.35" strokeWidth="0.6" />
-            ))}
-            <line x1="0" y1="200" x2="400" y2="200" stroke="#110D19" strokeOpacity="0.3" strokeWidth="0.6" />
-            <line x1="200" y1="0" x2="200" y2="400" stroke="#110D19" strokeOpacity="0.3" strokeWidth="0.6" />
-            <circle cx="200" cy="40" r="5" fill="#110D19" />
-            <circle cx="320" cy="200" r="4" fill="#110D19" />
-          </svg>
-          <div className="relative mx-auto max-w-[1440px] px-6 py-32 md:px-10 md:py-48">
+          <div className="relative mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
             <Reveal>
               <Eyebrow className="text-lp-ink/60" dot={false}>{CONTACT_META.title}</Eyebrow>
-              <h2 className="mt-8 max-w-5xl text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[120px]">{CONTACT_META.finalHeadline}</h2>
+              <h2 className="mt-8 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[88px] xl:text-[112px]">{CONTACT_META.finalHeadline}</h2>
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-lp-ink/70">{CONTACT_META.body}</p>
               <div className="mt-12 flex flex-wrap items-center gap-8">
                 <Btn href="/contact" variant="dark">Let&apos;s talk about your project</Btn>
@@ -532,6 +508,7 @@ export default function ServiceLanding({
                 </div>
               </div>
             </Reveal>
+            {projects && <ClientOrbit tone="light" className="mx-auto w-[80%] max-w-[460px]" logos={projects.items} />}
           </div>
         </section>
 

@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import type { TocEntry } from '@/lib/cms/structure';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -93,9 +92,7 @@ export default function CaseRail({ toc, story }: { toc: TocEntry[]; story: React
               ))}
             </ol>
           </div>
-          <Link href="/contact" className="cs-rail-cta">
-            Start a similar project <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+          <SecondaryButton href="/contact" className="self-start">Start a similar project</SecondaryButton>
         </nav>
       )}
     </>

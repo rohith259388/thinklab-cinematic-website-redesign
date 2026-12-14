@@ -27,6 +27,8 @@ import {
   X,
 } from 'lucide-react';
 import { sanitizeArticleHtml } from '@/lib/cms/sanitize';
+import { cleanPaste } from '@/lib/cms/paste';
+import { hasMarkdown } from '@/lib/cms/markdown';
 import { countWords, MAX_BLOG_WORDS } from '@/lib/cms/schema';
 
 interface Asset {
@@ -238,6 +240,10 @@ export default function InsightRichEditor({
   // Video dialog form
   const [videoUrl, setVideoUrl] = useState('');
 
+  // Links in the last paste that had no web address, so the editor can add them by hand.
+  const [lostLinks, setLostLinks] = useState<string[]>([]);
+  const pasting = useRef(false);
+
   // Dropdown reference for click-outside
   const plusMenuRef = useRef<HTMLDivElement>(null);
 
@@ -258,6 +264,9 @@ export default function InsightRichEditor({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
         bulletList: { keepMarks: true, keepAttributes: false },
         orderedList: { keepMarks: true, keepAttributes: false },
+        // Both are added below with this site's settings.
+        link: false,
+        underline: false,
       }),
       Underline,
       Link.configure({
@@ -277,11 +286,24 @@ export default function InsightRichEditor({
       CmsButton,
       CmsVideo,
     ],
-    content: initialHtml || '<p>Write or paste your article here…</p>',
+    content: initialHtml,
     editable: !disabled,
     editorProps: {
       transformPastedHTML(html) {
         return sanitizeArticleHtml(html);
+      },
+      handlePaste(view, event) {
+        const html = event.clipboardData?.getData('text/html') ?? '';
+        const text = event.clipboardData?.getData('text/plain') ?? '';
+        // Let the editor handle its own copies, and anything without text (e.g. an image).
+        if (pasting.current || html.includes('data-pm-slice') || !(html.trim() || text.trim())) return false;
+        if (!html.trim() && !hasMarkdown(text)) return false;
+        const clean = cleanPaste(html, text);
+        setLostLinks(clean.lostLinks);
+        pasting.current = true; // pasteHTML comes back through this handler
+        view.pasteHTML(clean.html, event);
+        pasting.current = false;
+        return true;
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -326,6 +348,7 @@ export default function InsightRichEditor({
 
   const handleLinkSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // the editor can sit inside another form
     if (!linkUrl.trim()) {
       editor.chain().focus().unsetLink().run();
     } else {
@@ -343,6 +366,7 @@ export default function InsightRichEditor({
 
   const handleButtonSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // the editor can sit inside another form
     if (!btnUrl.trim()) return;
     editor
       .chain()
@@ -362,6 +386,7 @@ export default function InsightRichEditor({
 
   const handleImageSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // the editor can sit inside another form
     if (!imgUrl.trim()) return;
     editor
       .chain()
@@ -380,6 +405,7 @@ export default function InsightRichEditor({
 
   const handleVideoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // the editor can sit inside another form
     if (!videoUrl.trim()) return;
     editor
       .chain()
@@ -639,8 +665,28 @@ export default function InsightRichEditor({
         </div>
       )}
 
+      {lostLinks.length > 0 && (
+        <div data-paste-note role="status" className="bg-amber-950/40 border-b border-amber-500/30 px-3.5 py-2 text-[11px] text-amber-200/90 flex items-start gap-2">
+          <AlertTriangle size={14} className="text-amber-400 shrink-0 mt-px" />
+          <span className="flex-1">
+            <strong>
+              {lostLinks.length === 1 ? '1 link' : `${lostLinks.length} links`} had no web address in the text you pasted.
+            </strong>{' '}
+            The words were kept. Select them and use the link button to add the address: {lostLinks.map((l) => `“${l}”`).join(', ')}
+          </span>
+          <button type="button" onClick={() => setLostLinks([])} aria-label="Dismiss" className="text-amber-200/70 hover:text-white">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       {/* 2. ONE UNIFIED RICH CONTENT EDITOR CANVAS */}
-      <div className="cms-editor-viewport flex-1 overflow-y-auto bg-[#0a0a0f] p-5 md:p-8">
+      <div className="cms-editor-viewport flex-1 overflow-y-auto bg-[#0a0a0f] p-5 md:p-8 relative">
+        {editor.isEmpty && (
+          <p className="absolute pointer-events-none text-sm text-white/40" aria-hidden="true">
+            Write or paste your article here…
+          </p>
+        )}
         <EditorContent
           editor={editor}
           className="rich-copy prose prose-invert max-w-none focus:outline-none min-h-[500px]"

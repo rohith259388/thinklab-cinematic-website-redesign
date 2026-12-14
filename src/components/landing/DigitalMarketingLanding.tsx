@@ -1,7 +1,8 @@
 'use client';
 
 import Link from "next/link";
-import { LANDING_IMG, landingPathFor } from "@/lib/landing-pages";
+import ClientOrbit from "@/components/ui/ClientOrbit";
+import { LANDING_IMG, landingPathFor, type ClientLogo } from "@/lib/landing-pages";
 import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
 
 const testimonial = landingTestimonial(0);
@@ -29,7 +30,7 @@ const faqs: QA[] = [
   { q: "What's the first step?", a: "A conversation. Tell us where your business is today and where you want to take it, and we'll suggest the best place to start." },
 ];
 
-export default function DigitalMarketingLanding() {
+export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[] }) {
   return (
     <div className="lp-root">
       {/* HERO — asymmetric */}
@@ -262,21 +263,12 @@ export default function DigitalMarketingLanding() {
         </div>
       </section>
 
-      {/* 08 CTA — lavender + geometric */}
+      {/* 08 CTA — lavender, with client logos in orbit */}
       <section data-light-surface id="contact" className="relative overflow-hidden bg-lp-lav text-lp-ink">
-        <svg className="pointer-events-none absolute -right-40 top-1/2 h-[900px] w-[900px] -translate-y-1/2 opacity-40" viewBox="0 0 400 400" fill="none" aria-hidden>
-          {[40, 80, 120, 160, 200].map((r) => (
-            <circle key={r} cx="200" cy="200" r={r - 2} stroke="#110D19" strokeOpacity="0.35" strokeWidth="0.6" />
-          ))}
-          <line x1="0" y1="200" x2="400" y2="200" stroke="#110D19" strokeOpacity="0.3" strokeWidth="0.6" />
-          <line x1="200" y1="0" x2="200" y2="400" stroke="#110D19" strokeOpacity="0.3" strokeWidth="0.6" />
-          <circle cx="200" cy="40" r="5" fill="#110D19" />
-          <circle cx="320" cy="200" r="4" fill="#110D19" />
-        </svg>
-        <div className="relative mx-auto max-w-[1440px] px-6 py-32 md:px-10 md:py-48">
+        <div className="relative mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
           <Reveal>
             <Eyebrow className="text-lp-ink/60" dot={false}>Let&apos;s talk growth</Eyebrow>
-            <h2 className="mt-8 max-w-5xl text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[120px]">
+            <h2 className="mt-8 text-5xl font-black leading-[0.95] tracking-[-0.05em] md:text-7xl xl:text-[84px]">
               Your business has somewhere to go. Let&apos;s take it there.
             </h2>
             <div className="mt-14 flex flex-wrap items-center gap-8">
@@ -290,6 +282,7 @@ export default function DigitalMarketingLanding() {
               </div>
             </div>
           </Reveal>
+          <ClientOrbit tone="light" className="mx-auto w-[80%] max-w-[460px]" logos={logos} />
         </div>
       </section>
 

@@ -28,7 +28,6 @@ export default function ServicesHero() {
         <span className="micro-label">
           <span className="status-dot" /> <CmsText field="hero.kicker">Services</CmsText> / THINKLAB®
         </span>
-        <span className="micro-label srv-hero-place">INDIA ↔ AUSTRALIA</span>
       </div>
 
       <h1 className="srv-hero-title" aria-label={`Services that ${OUTCOMES.join(' ')}`}>

@@ -48,10 +48,6 @@
   animation: pj-rise .9s var(--pj-ease-out) .1s both;
 }
 
-.pj-hero-place {
-  color: #8d8996;
-}
-
 .pj-hero-copy {
   position: relative;
   max-width: min(780px, 60vw);
@@ -114,30 +110,10 @@
   animation: pj-rise .9s var(--pj-ease-out) .45s both;
 }
 
-.pj-hero-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgba(197, 176, 255, .28);
-  font-size: 14px;
-  color: #d8d4e2;
-  transition: color .3s ease, border-color .3s ease;
-}
-
-.pj-hero-link:hover {
-  color: #fff;
-  border-color: var(--pj-lav);
-}
-
-.pj-hero-link svg {
-  animation: pj-bob 1.8s ease-in-out infinite;
-}
-
 .pj-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 620px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 420px;
   margin-top: clamp(34px, 6vh, 60px);
   border-top: 1px solid rgba(197, 176, 255, .16);
 }
@@ -161,11 +137,6 @@
   line-height: 1;
   letter-spacing: -.05em;
   font-variant-numeric: tabular-nums;
-}
-
-.pj-stats-sep {
-  margin: 0 .1em;
-  color: var(--pj-lav);
 }
 
 .pj-stats dt {
@@ -299,10 +270,6 @@
 }
 
 @media (max-width: 700px) {
-  .pj-hero-place {
-    display: none;
-  }
-
   .pj-hero-title {
     font-size: clamp(46px, 14vw, 72px);
   }
@@ -1296,99 +1263,10 @@
   margin-top: 34px;
 }
 
-.pj-cta-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgba(197, 176, 255, .3);
-  font-size: 14px;
-  color: #d8d4e2;
-  transition: color .3s ease, border-color .3s ease;
-}
-
-.pj-cta-link:hover {
-  color: #fff;
-  border-color: var(--pj-lav);
-}
-
 /* Orbit */
 .pj-orbit {
-  position: relative;
   justify-self: center;
   width: min(100%, 440px);
-  aspect-ratio: 1;
-}
-
-.pj-orbit-ring {
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(197, 176, 255, .18);
-  border-radius: 50%;
-}
-
-.pj-orbit-ring--inner {
-  inset: 24%;
-  border-style: dashed;
-  border-color: rgba(197, 176, 255, .24);
-  animation: pj-spin 70s linear infinite reverse;
-}
-
-/* A comet of light running round the outer ring. */
-.pj-orbit-ring--glow {
-  inset: -1px;
-  padding: 1.5px;
-  border: 0;
-  background: conic-gradient(from 0deg, transparent 0deg 250deg, #c5b0ff 330deg, #fff 350deg, transparent 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: pj-spin 8s linear infinite;
-}
-
-.pj-orbit-core {
-  position: absolute;
-  inset: 36%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #e9e0ff 0%, #a280ff 32%, rgba(126, 111, 240, 0) 70%);
-  filter: blur(4px);
-  animation: pj-pulse 3.8s ease-in-out infinite;
-}
-
-.pj-orbit-spin {
-  position: absolute;
-  inset: 0;
-  animation: pj-spin 52s linear infinite;
-}
-
-.pj-orbit-item {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 21%;
-  aspect-ratio: 1;
-  margin: -10.5% 0 0 -10.5%;
-  /* 238% of its own width = half the orbit: it sits on the outer ring. */
-  transform: rotate(var(--a)) translateX(238%) rotate(calc(var(--a) * -1));
-}
-
-/* Counter-spin so the logos stay upright while the ring turns. */
-.pj-orbit-item>span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(197, 176, 255, .25);
-  animation: pj-spin 52s linear infinite reverse;
-}
-
-.pj-orbit-item img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 @media (max-width: 900px) {
@@ -1489,19 +1367,6 @@
 @keyframes pj-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes pj-bob {
-  50% {
-    transform: translate3d(0, 3px, 0);
-  }
-}
-
-@keyframes pj-pulse {
-  50% {
-    opacity: .7;
-    transform: scale(1.18);
   }
 }
 

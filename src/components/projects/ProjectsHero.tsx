@@ -5,6 +5,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
 import { CountUp } from '@/components/ui/Reveal';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import { dims } from '@/lib/dims';
 import { isDarkLogoCard } from '@/components/transition/cardShader';
 import type { WorkItem } from './data';
@@ -92,7 +93,6 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
           <span className="status-dot" />
           <CmsText field="hero.kicker">Selected work</CmsText> / THINKLAB®
         </span>
-        <span className="micro-label pj-hero-place">INDIA ↔ AUSTRALIA</span>
       </div>
 
       <div className="pj-hero-copy">
@@ -125,10 +125,9 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
               <ArrowUpRight size={18} />
             </span>
           </Link>
-          <a href="#work" className="pj-hero-link">
+          <SecondaryButton href="#work" icon={<ArrowDown className="h-4 w-4" aria-hidden="true" />}>
             <CmsText field="hero.secondary">See the work</CmsText>
-            <ArrowDown size={16} aria-hidden="true" />
-          </a>
+          </SecondaryButton>
         </div>
 
         <dl className="pj-stats">
@@ -146,12 +145,6 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
               </dd>
             </div>
           )}
-          <div style={{ animationDelay: '.69s' }}>
-            <dt>Two markets, one team</dt>
-            <dd>
-              IN<span className="pj-stats-sep" aria-hidden="true">↔</span>AU
-            </dd>
-          </div>
         </dl>
       </div>
 
