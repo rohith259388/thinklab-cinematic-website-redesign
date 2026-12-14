@@ -13,6 +13,12 @@ export default function StageSetter({ page }: { page: PageKey }) {
     if (page !== 'home') {
       motion.target = { ...PAGE_SCENES[page] };
     }
+    // Lets CSS react to the current page (e.g. Projects hides the 3D scene).
+    const root = document.documentElement;
+    root.dataset.scene = page;
+    return () => {
+      if (root.dataset.scene === page) delete root.dataset.scene;
+    };
   }, [page]);
 
   return null;

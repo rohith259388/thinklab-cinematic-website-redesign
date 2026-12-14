@@ -67,16 +67,14 @@ export interface HomeKey extends SceneState {
 export const HOME_KEYS: HomeKey[] = [
   // SCENE 01 — The First Spark: darkness, a single breathing bulb.
   { at: 0.0, ...base },
-  // SCROLL 01 — Reverse-gravity melt: liquid rises upward.
-  { at: 0.2, stage: 0.55, melt: 0.75, bulb: 1, lattice: 0, flow: 0.25, warmth: 0.08, dim: 0, camZ: 5.6, camY: 0.4, spin: 0.06 },
-  // SCROLL 02 — Liquid separates into thousands of luminous particles.
-  { at: 0.45, stage: 2.0, melt: 1, bulb: 0.35, lattice: 0.18, flow: 0.45, warmth: 0.14, dim: 0, camZ: 7.0, camY: 0.1, spin: 0.08 },
-  // SCROLL 03 — Particles organise into architectural wireframes.
-  { at: 0.68, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.6, warmth: 0.3, dim: 0, camZ: 7.8, camY: 0.25, spin: 0.14 },
-  // SCROLL 04 — The structure becomes ThinkLab: a living business ecosystem.
-  { at: 0.9, stage: 4.0, melt: 1, bulb: 0, lattice: 1, flow: 1, warmth: 0.55, dim: 0, camZ: 8.6, camY: -0.1, spin: 0.22 },
-  // Content takes over — the organism recedes but stays alive behind it.
-  { at: 1.0, stage: 4.0, melt: 1, bulb: 0, lattice: 1, flow: 0.85, warmth: 0.5, dim: 0.78, camZ: 9.2, camY: -0.35, spin: 0.12 },
+  // Reverse-gravity melt: the liquid rises and breaks into particles.
+  { at: 0.07, stage: 1.2, melt: 0.9, bulb: 0.55, lattice: 0.1, flow: 0.3, warmth: 0.1, dim: 0, camZ: 6.6, camY: 0.3, spin: 0.08 },
+  // The particles close into a globe, pulled back so the service cards can orbit it.
+  { at: 0.15, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.14 },
+  // SERVICES 01–04 and finale — the same globe, only turning. No later formation stages.
+  { at: 0.95, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.14 },
+  // Content takes over — the globe recedes but stays alive behind it.
+  { at: 1.0, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.5, warmth: 0.3, dim: 0.78, camZ: 9.8, camY: -0.2, spin: 0.12 },
 ];
 
 const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);

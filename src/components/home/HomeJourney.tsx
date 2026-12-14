@@ -9,49 +9,68 @@ import { ensureGsap } from '@/lib/gsap';
 import { motion, sampleHomeJourney, type SceneState } from '@/lib/motion';
 import { SERVICES } from '@/lib/content';
 
-// Scroll windows of the four scene chapters (reverse gravity → diaspora → blueprint → ecosystem).
+// Scroll windows of the four service chapters. The bulb melts into the globe before the first.
 const CHAPTERS = [
   { at: 0.16, out: 0.3 },
   { at: 0.36, out: 0.5 },
   { at: 0.54, out: 0.68 },
-  { at: 0.74, out: 0.93 },
+  { at: 0.74, out: 0.92 },
 ];
 
-// One service "locks on" to the organism at each chapter of the journey.
+type Offering = { title: string; description: string; href?: string };
+
+// The four offerings that orbit the globe for each featured service.
+const OFFERINGS: Record<string, Offering[]> = {
+  'digital-marketing': [
+    { title: 'Content Marketing', description: 'Strategic content that attracts, engages and converts your ideal audience.', href: '/content-marketing' },
+    { title: 'Social Media Marketing', description: 'Results-driven social campaigns that boost brand visibility and engagement.', href: '/social-media-marketing' },
+    { title: 'SEO Services', description: 'Data-backed SEO that strengthens your presence and organic rankings.' },
+    { title: 'Email Marketing', description: 'Targeted campaigns that nurture high-quality leads into loyal customers.' },
+  ],
+  'website-development': [
+    { title: 'Business Websites', description: 'Fast, responsive sites that present your business with clarity and credibility.' },
+    { title: 'E-Commerce Platforms', description: 'Online stores built for smooth browsing, secure checkout and repeat sales.' },
+    { title: 'Landing Pages', description: 'Focused, conversion-led pages that turn campaign traffic into enquiries.' },
+    { title: 'CRO & Speed', description: 'Performance tuning and testing that lift load speed and conversion rates.' },
+  ],
+  'brand-strategy': [
+    { title: 'Brand Positioning', description: 'A clear market position that sets you apart from competitors.' },
+    { title: 'Visual Identity', description: 'Logo, colour and type systems that make your brand instantly recognisable.' },
+    { title: 'Messaging', description: 'A consistent voice and key messages that communicate your value clearly.' },
+    { title: 'Brand Guidelines', description: 'Practical rules that keep every touchpoint professional and on-brand.' },
+  ],
+  'workflow-automation': [
+    { title: 'Process Automation', description: 'Automated workflows that take repetitive manual work off your team.' },
+    { title: 'Marketing Workflows', description: 'Lead capture, follow-ups and nurturing that run on their own.' },
+    { title: 'System Integrations', description: 'Your CRM, forms, payments and tools connected into one flow.' },
+    { title: 'AI Assistants', description: 'AI chat assistants that answer customers around the clock.' },
+  ],
+};
+
 const JOURNEY_SERVICES = SERVICES.slice(0, CHAPTERS.length).map((s) => ({
   ...s,
   title: s.title.replace('Workflow/AI', 'Workflow / AI'),
+  offerings: (OFFERINGS[s.id] ?? s.capabilities.map((c) => ({ title: c, description: '' }))).slice(0, 4),
 }));
 const TOTAL = String(SERVICES.length).padStart(2, '0');
-const GLYPHS = '!<>-_/[]{}=+*^?#01';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
-
-/** Reveal `text` left→right, unrevealed tail rendered as signal noise. */
-function decode(text: string, k: number, seed: number) {
-  if (k >= 1) return text;
-  if (k <= 0) return '';
-  const shown = Math.floor(text.length * k);
-  let out = text.slice(0, shown);
-  const noise = Math.min(text.length - shown, 6);
-  for (let i = 0; i < noise; i++) {
-    out += text[shown + i] === ' ' ? ' ' : GLYPHS[(seed + i * 7 + shown * 3) % GLYPHS.length];
-  }
-  return out;
-}
+const TAU = Math.PI * 2;
 
 const scratch: SceneState = { ...motion.target };
 
 /**
  * SCENE 01→04 — the pinned cinematic journey of the homepage.
- * The WebGL organism lives behind; this conducts it with scroll.
+ * The bulb melts into a globe; four cards orbit it on a tilted ring, showing the active
+ * service's offerings. The WebGL organism lives behind; this conducts it with scroll.
  */
 export default function HomeJourney() {
   const wrap = useRef<HTMLDivElement>(null);
   const heroIn = useRef<HTMLDivElement>(null);
   const prog = useRef<HTMLDivElement>(null);
   const serviceRefs = useRef<HTMLDivElement[]>([]);
+  const slotRefs = useRef<HTMLDivElement[]>([]);
   const lockRef = useRef<HTMLDivElement>(null);
   const finale = useRef<HTMLDivElement>(null);
 
@@ -80,72 +99,146 @@ export default function HomeJourney() {
 
     const onReady = () => playHero();
 
-    // When the intro was skipped (already shown this
-    // session — see layout.tsx/IntroLoader.tsx), the hero is already sitting in its
-    // final server-rendered position; sliding it in from off-position would be a
-    // pointless animation with nothing having been hidden first.
+    // When the intro was skipped (already shown this session — see layout.tsx/IntroLoader.tsx),
+    // the hero is already in its final server-rendered position.
     const introSkipped = !document.documentElement.classList.contains('js');
-
     if (!introSkipped) {
-      if (motion.ready) {
-        playHero();
-      } else {
-        window.addEventListener('thinklab:ready', onReady, { once: true });
-      }
+      if (motion.ready) playHero();
+      else window.addEventListener('thinklab:ready', onReady, { once: true });
     }
 
     const serviceCards = serviceRefs.current;
+    const slots = slotRefs.current;
     const lock = lockRef.current!;
-    const reticle = lock.querySelector<HTMLElement>('[data-reticle]')!;
     const odo = lock.querySelector<HTMLElement>('[data-odo]')!;
     const rail = lock.querySelector<HTMLElement>('[data-rail]')!;
     const railItems = Array.from(rail.querySelectorAll<HTMLElement>('[data-rail-item]'));
-    const lines = Array.from(lock.querySelectorAll<SVGPathElement>('[data-lead]'));
-    const ticks = Array.from(lock.querySelectorAll<SVGCircleElement>('[data-lead-tick]'));
-    const svg = lock.querySelector<SVGSVGElement>('[data-leads]')!;
+    const ringSvgs = Array.from(lock.querySelectorAll<SVGSVGElement>('[data-ring-svg]'));
+    const ringLines = Array.from(lock.querySelectorAll<SVGEllipseElement>('[data-ring-line]'));
+    const ringDust = Array.from(lock.querySelectorAll<SVGEllipseElement>('[data-ring-dust]'));
+    const ringClips = Array.from(lock.querySelectorAll<SVGRectElement>('[data-ring-clip]'));
+    const globeMask = lock.querySelector<SVGCircleElement>('[data-globe-mask]')!;
     const parts = serviceCards.map((card) => ({
       chars: Array.from(card.querySelectorAll<HTMLElement>('[data-char]')),
       fades: Array.from(card.querySelectorAll<HTMLElement>('[data-fade]')),
-      caps: Array.from(card.querySelectorAll<HTMLElement>('[data-decode]')).map((n) => ({
-        n,
-        text: n.dataset.decode ?? '',
-        last: '',
-      })),
-      ring: card.querySelector<HTMLElement>('[data-ring]'),
-      title: card.querySelector<HTMLElement>('[data-title]'),
     }));
-    const lens: number[] = [];
+    const faces = slots.map((slot) => Array.from(slot.querySelectorAll<HTMLElement>('[data-face]')));
 
-    // Leader lines: an elbow from the organism's core out to each service title.
-    const layoutLeads = () => {
-      const w = lock.clientWidth;
-      const h = lock.clientHeight;
-      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      const cx = w / 2;
-      const cy = h / 2;
-      parts.forEach((pt, i) => {
-        const card = serviceCards[i];
-        const line = lines[i];
-        if (!card || !line || !pt.title) return;
-        const tx = card.offsetLeft - 18;
-        const ty = card.offsetTop + pt.title.offsetTop + pt.title.offsetHeight * 0.42;
-        const dy = ty - cy;
-        const ex = Math.min(cx + Math.abs(dy), tx - 40);
-        const ey = cy + Math.sign(dy) * Math.max(0, ex - cx);
-        line.setAttribute('d', `M ${cx} ${cy} L ${ex} ${ey} L ${tx} ${ty}`);
-        ticks[i]?.setAttribute('cx', String(tx));
-        ticks[i]?.setAttribute('cy', String(ty));
-        lens[i] = line.getTotalLength();
-        line.style.strokeDasharray = String(lens[i]);
-      });
-    };
-    layoutLeads();
-    const ro = new ResizeObserver(layoutLeads);
-    ro.observe(lock);
     const hero = heroIn.current!;
     const progEl = prog.current!;
     const narrow = window.matchMedia('(max-width: 700px)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fin = finale.current!;
+    const finItems = Array.from(fin.querySelectorAll<HTMLElement>('[data-fin]'));
+
+    // Orbit geometry, re-measured on resize.
+    let W = 0;
+    let H = 0;
+    const measure = () => {
+      W = lock.clientWidth;
+      H = lock.clientHeight;
+      ringSvgs.forEach((r) => r.setAttribute('viewBox', `0 0 ${W} ${H}`));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(lock);
+
+    // The orbit turns at one steady speed, like moons round a planet, and scrolling
+    // carries it further round: cards pass behind the globe and come back out.
+    const SPEED = reduced ? 0 : 0.18; // radians per second
+    let drift = 0;
+    let scrollRot = 0;
+    let last = performance.now();
+    let raf = 0;
+    let lockOn = false;
+    let activeFace = -1;
+
+    const placeOrbit = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      drift += dt * SPEED;
+      const rot = -Math.PI / 2 + drift + scrollRot;
+
+      const small = narrow.matches;
+      const cx = W / 2;
+      const cy = H * (small ? 0.56 : 0.5);
+      // Approximate on-screen radius of the globe (camera framing in motion.ts).
+      const R = small ? Math.min(W * 0.36, H * 0.2) : H * 0.3;
+      // A tilted ring: wide and flat, so its far side passes behind the globe.
+      const rx = small ? W * 0.42 : Math.min(W * 0.3, R * 1.95);
+      const ry = rx * (small ? 0.42 : 0.28);
+
+      slots.forEach((card, j) => {
+        const th = rot + (j * TAU) / 4;
+        const sin = Math.sin(th);
+        const x = cx + rx * Math.cos(th);
+        const y = cy + ry * sin;
+        const depth = (sin + 1) / 2; // 0 = far side, 1 = near side
+        const s = 0.8 + 0.2 * depth;
+        // On the far side a card fades out as the globe passes in front of it,
+        // and fades back in as it comes out the other side.
+        const half = (card.offsetWidth * s) / 2;
+        const behind = smooth(clamp01(-sin * 1.6));
+        const cover = smooth(clamp01((R + half * 0.9 - Math.abs(x - cx)) / (half * 2.2)));
+        const vis = (0.6 + 0.4 * depth) * (1 - behind * cover);
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`;
+        card.style.opacity = vis.toFixed(3);
+        card.style.visibility = vis < 0.02 ? 'hidden' : 'visible';
+        card.style.zIndex = String(2 + Math.round(depth * 10));
+      });
+
+      // Ring: far half (masked by the globe) behind the cards, near half in front of the globe.
+      // Its particles travel at the cards' angular speed, so the ring turns with them.
+      const perim = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+      const dustOffset = -((rot / TAU) * perim) % perim;
+      [...ringLines, ...ringDust].forEach((e) => {
+        e.setAttribute('cx', cx.toFixed(1));
+        e.setAttribute('cy', cy.toFixed(1));
+        e.setAttribute('rx', rx.toFixed(1));
+        e.setAttribute('ry', ry.toFixed(1));
+      });
+      ringDust.forEach((d) => (d.style.strokeDashoffset = dustOffset.toFixed(1)));
+      ringClips.forEach((c, k) => {
+        c.setAttribute('x', '0');
+        c.setAttribute('width', String(W));
+        c.setAttribute('y', k === 0 ? '0' : cy.toFixed(1));
+        c.setAttribute('height', (k === 0 ? cy : H - cy).toFixed(1));
+      });
+      globeMask.setAttribute('cx', cx.toFixed(1));
+      globeMask.setAttribute('cy', cy.toFixed(1));
+      globeMask.setAttribute('r', (R * 0.98).toFixed(1));
+    };
+
+    // The cards keep orbiting; only their text swaps to the active service.
+    const showFace = (i: number) => {
+      if (i === activeFace) return;
+      const first = activeFace < 0;
+      activeFace = i;
+      faces.forEach((list) => list.forEach((f, k) => f.toggleAttribute('data-active', k === i)));
+      if (first) return;
+      // Make the change obvious: each card glows and flips its new text in, one after another.
+      slots.forEach((slot, j) => {
+        slot.style.setProperty('--swap-delay', `${j * 90}ms`);
+        slot.classList.remove('is-swapping');
+        void slot.offsetWidth; // restart the animation
+        slot.classList.add('is-swapping');
+      });
+    };
+    showFace(0);
+
+    const loop = (now: number) => {
+      raf = 0;
+      placeOrbit(now);
+      if (lockOn) raf = requestAnimationFrame(loop);
+    };
+    const setLockOn = (on: boolean) => {
+      if (on === lockOn) return;
+      lockOn = on;
+      if (on && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+    };
 
     const st = ScrollTrigger.create({
       trigger: el,
@@ -153,6 +246,7 @@ export default function HomeJourney() {
       end: 'bottom bottom',
       onUpdate: (self) => {
         const p = self.progress;
+        scrollRot = p * TAU * 1.5;
         // Conduct the organism.
         sampleHomeJourney(p, scratch);
         Object.assign(motion.target, scratch);
@@ -163,24 +257,16 @@ export default function HomeJourney() {
         hero.style.opacity = String(1 - heroOut);
         hero.style.visibility = heroOut >= 1 ? 'hidden' : 'visible';
 
-
         CHAPTERS.forEach((c, i) => {
-          // Each chapter's service locks on: line draws, title rises, tags decode.
+          const enter = clamp01((p - c.at + 0.01) / 0.07);
+          const exit = clamp01((p - c.out + 0.01) / 0.05);
+
+          // The service heading: title rises letter by letter, copy fades in.
           const card = serviceCards[i];
           const pt = parts[i];
           if (!card || !pt) return;
-          const enter = clamp01((p - c.at + 0.01) / 0.07);
-          const exit = clamp01((p - c.out + 0.01) / 0.05);
           const live = enter > 0 && exit < 1;
           card.style.visibility = live ? 'visible' : 'hidden';
-
-          const line = lines[i];
-          if (line) {
-            const draw = smooth(clamp01(enter / 0.55));
-            line.style.strokeDashoffset = String((lens[i] ?? 0) * (1 - draw));
-            line.style.opacity = String(1 - exit);
-            ticks[i]?.setAttribute('r', String(3.5 * clamp01((enter - 0.5) / 0.2) * (1 - exit)));
-          }
 
           const n = pt.chars.length;
           const stIn = Math.min(0.035, 0.42 / n);
@@ -196,44 +282,29 @@ export default function HomeJourney() {
             f.style.opacity = body.toFixed(3);
             f.style.transform = `translate3d(0, ${((1 - body) * 14).toFixed(1)}px, 0)`;
           });
-
-          pt.caps.forEach((cap, j) => {
-            const k = exit > 0 ? 1 - exit * 1.6 : clamp01((enter - 0.62 - j * 0.07) / 0.22);
-            const next = decode(cap.text, k, i * 11 + j * 5);
-            if (next !== cap.last) {
-              cap.n.textContent = next || '\u00a0';
-              cap.last = next;
-            }
-          });
-
-          if (pt.ring) pt.ring.style.transform = `rotate(${(p * 900).toFixed(1)}deg)`;
         });
 
-        // Lock-on chrome: reticle, odometer and index rail span the four chapters.
+        // Chrome (rail, odometer, orbit) spans the four chapters.
         let lockVis = 0;
-        let lockIn = 0;
         CHAPTERS.forEach((c) => {
           const e = clamp01((p - c.at + 0.01) / 0.05);
           const x = clamp01((p - c.out + 0.01) / 0.05);
-          const v = e * (1 - x);
-          if (v > lockVis) {
-            lockVis = v;
-            lockIn = e;
-          }
+          lockVis = Math.max(lockVis, e * (1 - x));
         });
         // Phones: the copy sits over the organism, so it dims while a service is up.
-        if (narrow.matches) motion.target.dim = Math.max(scratch.dim, lockVis * 0.75);
+        if (narrow.matches) motion.target.dim = Math.max(scratch.dim, lockVis * 0.6);
         const span = clamp01((p - CHAPTERS[0].at + 0.02) / 0.04) * (1 - clamp01((p - CHAPTERS[3].out) / 0.04));
         lock.style.visibility = span <= 0.001 ? 'hidden' : 'visible';
         lock.style.opacity = span.toFixed(3);
-        reticle.style.opacity = (0.25 + 0.75 * lockVis).toFixed(3);
-        reticle.style.transform = `translate(-50%, -50%) scale(${(1.35 - 0.35 * smooth(lockIn) + (1 - lockVis) * 0.1).toFixed(3)}) rotate(${((1 - smooth(lockIn)) * 45).toFixed(1)}deg)`;
+        setLockOn(span > 0.001);
+        if (!lockOn) placeOrbit(performance.now());
 
         let idx = 0;
         for (let i = 1; i < CHAPTERS.length; i++) idx += smooth(clamp01((p - CHAPTERS[i].at + 0.03) / 0.05));
         odo.style.transform = `translate3d(0, ${(-idx * 100 / CHAPTERS.length).toFixed(3)}%, 0)`;
 
         const active = Math.round(idx);
+        showFace(active);
         railItems.forEach((item, i) => {
           const from = CHAPTERS[i].at;
           const to = CHAPTERS[i + 1]?.at ?? CHAPTERS[i].out;
@@ -241,11 +312,15 @@ export default function HomeJourney() {
           item.toggleAttribute('data-active', i === active);
         });
 
-        // Finale caption: smoothly reveals at the final chapter of the journey (matching reference website)
-        const a = Math.min(1, Math.max(0, (p - 0.9) / 0.05));
-        fin.style.opacity = a.toFixed(3);
-        fin.style.transform = `translate3d(0, ${((1 - a) * 30).toFixed(2)}px, 0)`;
-        fin.style.visibility = a <= 0.001 ? 'hidden' : 'visible';
+        // Finale: small kicker → "This is" → the name, rising one after another.
+        let any = 0;
+        finItems.forEach((item, i) => {
+          const a = smooth(clamp01((p - 0.93 - i * 0.012) / 0.03));
+          any = Math.max(any, a);
+          item.style.opacity = a.toFixed(3);
+          item.style.transform = `translate3d(0, ${((1 - a) * 34).toFixed(2)}px, 0)`;
+        });
+        fin.style.visibility = any <= 0.001 ? 'hidden' : 'visible';
 
         progEl.style.transform = `scaleX(${p.toFixed(4)})`;
       },
@@ -260,6 +335,8 @@ export default function HomeJourney() {
       window.removeEventListener('thinklab:ready', onReady);
       st.kill();
       ro.disconnect();
+      lockOn = false;
+      if (raf) cancelAnimationFrame(raf);
       if (intro) intro.kill();
     };
   }, []);
@@ -305,21 +382,35 @@ export default function HomeJourney() {
           </div>
         </div>
 
-
         <div ref={lockRef} className="journey-lock" style={{ visibility: 'hidden', opacity: 0 }}>
-          <svg data-leads className="journey-leads" aria-hidden="true">
-            {JOURNEY_SERVICES.map((s) => (
-              <g key={s.id}>
-                <path data-lead className="journey-lead" />
-                <circle data-lead-tick className="journey-lead-tick" r="0" />
-              </g>
-            ))}
-            <circle className="journey-lead-core" cx="50%" cy="50%" r="3" />
+          {/* Far half of the ring: behind the cards, hidden where the globe covers it. */}
+          <svg data-ring-svg className="journey-ring journey-ring--back" aria-hidden="true">
+            <defs>
+              <clipPath id="ring-clip-back">
+                <rect data-ring-clip />
+              </clipPath>
+              <mask id="ring-globe-mask" maskUnits="userSpaceOnUse" x="-10000" y="-10000" width="20000" height="20000">
+                <rect x="-10000" y="-10000" width="20000" height="20000" fill="#fff" />
+                <circle data-globe-mask r="0" fill="#000" />
+              </mask>
+            </defs>
+            <g clipPath="url(#ring-clip-back)" mask="url(#ring-globe-mask)">
+              <ellipse data-ring-line className="journey-ring-line" rx="0" ry="0" />
+              <ellipse data-ring-dust className="journey-ring-dust" rx="0" ry="0" />
+            </g>
           </svg>
-
-          <div data-reticle className="journey-reticle" aria-hidden="true">
-            <i /><i /><i /><i />
-          </div>
+          {/* Near half of the ring: passes in front of the globe. */}
+          <svg data-ring-svg className="journey-ring journey-ring--front" aria-hidden="true">
+            <defs>
+              <clipPath id="ring-clip-front">
+                <rect data-ring-clip />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#ring-clip-front)">
+              <ellipse data-ring-line className="journey-ring-line" rx="0" ry="0" />
+              <ellipse data-ring-dust className="journey-ring-dust" rx="0" ry="0" />
+            </g>
+          </svg>
 
           <div className="journey-odo" aria-hidden="true">
             <div data-odo className="journey-odo-reel">
@@ -343,6 +434,44 @@ export default function HomeJourney() {
             </Link>
           </nav>
 
+          {/* Four cards orbit the globe; each holds one offering per service and shows the active one. */}
+          {[0, 1, 2, 3].map((j) => (
+            <div
+              key={j}
+              ref={(n) => {
+                if (n) slotRefs.current[j] = n;
+              }}
+              className="orbit-card"
+            >
+              {JOURNEY_SERVICES.map((s, i) => {
+                const o = s.offerings[j];
+                if (!o) return null;
+                return (
+                  <Link
+                    key={s.id}
+                    data-face
+                    data-active={i === 0 ? '' : undefined}
+                    href={o.href ?? `/services/${s.id}`}
+                    className="orbit-card-face"
+                  >
+                    <span className="orbit-card-head">
+                      <span className="orbit-card-num">{String(j + 1).padStart(2, '0')}</span>
+                      <span className="orbit-card-dot" aria-hidden="true" />
+                    </span>
+                    <span className="orbit-card-title">
+                      <CmsText field={`hero.service.${i}.offer.${j}.title`}>{o.title}</CmsText>
+                    </span>
+                    {o.description && (
+                      <span className="orbit-card-desc">
+                        <CmsText field={`hero.service.${i}.offer.${j}.desc`}>{o.description}</CmsText>
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+
           {JOURNEY_SERVICES.map((s, i) => (
             <div
               key={s.id}
@@ -353,9 +482,9 @@ export default function HomeJourney() {
               style={{ visibility: 'hidden' }}
             >
               <span data-fade className="micro-label journey-service-kicker">
-                Service {s.index} / {TOTAL} · {s.layer}
+                Service {s.index} / {TOTAL}
               </span>
-              <h3 data-title className="journey-service-title" aria-label={s.title}>
+              <h3 className="journey-service-title" aria-label={s.title}>
                 {s.title.split(' ').map((word, w) => (
                   <span key={w} className="journey-word" aria-hidden="true">
                     {Array.from(word).map((ch, j) => (
@@ -369,50 +498,28 @@ export default function HomeJourney() {
               <p data-fade className="journey-service-summary">
                 <CmsText field={`hero.service.${i}.summary`}>{s.summary}</CmsText>
               </p>
-              <div className="journey-service-foot">
-                <ul className="journey-service-caps">
-                  {s.capabilities.slice(0, 3).map((cap) => (
-                    <li key={cap}>
-                      <span className="journey-cap-tick">+</span>
-                      <span data-decode={cap} aria-label={cap}>{cap}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  data-fade
-                  href={`/services/${s.id}`}
-                  className="journey-orbit-cta"
-                  aria-label={`Explore ${s.title}`}
-                >
-                  <svg data-ring className="journey-orbit-ring" viewBox="0 0 120 120" aria-hidden="true">
-                    <defs>
-                      <path id={`orbit-${s.id}`} d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
-                    </defs>
-                    <text>
-                      <textPath href={`#orbit-${s.id}`} textLength="287" lengthAdjust="spacingAndGlyphs">
-                        EXPLORE SERVICE · EXPLORE SERVICE ·
-                      </textPath>
-                    </text>
-                  </svg>
-                  <span className="journey-orbit-label">Explore {s.title}</span>
-                  <span className="journey-orbit-core">
-                    <ArrowUpRight size={22} />
-                  </span>
-                </Link>
-              </div>
+              <Link data-fade href={`/services/${s.id}`} className="journey-service-link">
+                Explore {s.title} <ArrowUpRight size={14} />
+              </Link>
             </div>
           ))}
         </div>
-        <div ref={finale} className="journey-finale" style={{ visibility: 'hidden', opacity: 0 }}>
-          <span className="micro-label">
+
+        <div ref={finale} className="journey-finale" style={{ visibility: 'hidden' }}>
+          <span data-fin className="micro-label journey-finale-kicker" style={{ opacity: 0 }}>
             <CmsText field="hero.finale.kicker">ONE IDEA. INFINITE POSSIBILITIES.</CmsText>
           </span>
-          <p>
-            <CmsText field="hero.finale.title">This is<br />Thinklab Digital Solutions</CmsText>
-          </p>
-          <SecondaryButton href="/services" className="journey-finale-cta">
-            <CmsText field="hero.finale.cta">View all services</CmsText>
-          </SecondaryButton>
+          <span data-fin className="journey-finale-lead" style={{ opacity: 0 }}>
+            <CmsText field="hero.finale.lead">This is</CmsText>
+          </span>
+          <span data-fin className="journey-finale-name" style={{ opacity: 0 }}>
+            <CmsText field="hero.finale.name">Thinklab Digital Solutions</CmsText>
+          </span>
+          <span data-fin className="journey-finale-action" style={{ opacity: 0 }}>
+            <SecondaryButton href="/services" className="journey-finale-cta">
+              <CmsText field="hero.finale.cta">View all services</CmsText>
+            </SecondaryButton>
+          </span>
         </div>
         <div className="journey-progress">
           <div ref={prog} className="energy-line h-full origin-left scale-x-0" />

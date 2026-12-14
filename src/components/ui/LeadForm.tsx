@@ -157,7 +157,7 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
         >
           {status === 'sending' ? 'Sending your message' : 'Send your enquiry'}
         </SecondaryButton>
-        <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.2em] text-[#545454] uppercase">Response within one business day</p>
+        <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.2em] text-[#9a97a8] uppercase">Response within one business day</p>
       </div>
     </form>
   );

@@ -307,7 +307,7 @@ export default function ExperienceCanvas() {
   const effectiveMultisampling = isCmsPreview || level > 0 ? 0 : quality === 'high' ? 2 : 0;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+    <div className="experience-canvas pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
         frameloop={paused ? 'never' : level >= 3 && refreshHz() > 45 ? 'demand' : 'always'}
         // Capped lower than before (1.8 / 1.5): this full-screen canvas redraws every frame

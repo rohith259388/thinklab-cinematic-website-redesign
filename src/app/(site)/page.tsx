@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowUpRight, Mail, Phone, Star } from "lucide-react";
-import { SecondaryButton } from "@/components/ui/SiteButton";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/SiteButton";
 import {
   BRAND,
   SERVICES,
@@ -70,9 +70,17 @@ export default async function HomePage() {
     ? articles.slice(0, 5).map((a) => {
         const words = (a.blocks ?? []).reduce((sum, b) => sum + (b.text ? b.text.split(/\s+/).length : 0), 0);
         const mins = Math.max(2, Math.round(words / 160));
+        // A longer preview from the article's opening paragraphs, for cards with room to show it.
+        const summary = (a.summary || '').trim();
+        const paras = (a.blocks ?? [])
+          .filter((b) => b.type === 'p' && b.text)
+          .map((b) => b.text!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+          .filter((t) => t.length > 40 && !summary.startsWith(t.slice(0, 40)));
+        const excerpt = [summary, ...paras].filter(Boolean).join(' ').slice(0, 900);
         return {
           title: a.title,
-          summary: a.summary || '',
+          summary,
+          excerpt,
           date: a.date || '',
           tag: a.category || 'Insights',
           slug: a.slug,
@@ -102,7 +110,7 @@ export default async function HomePage() {
           {/* 1. HERO SECTION */}
           <HomeJourney />
 
-          <div className="studio-content">
+          <div className="studio-content home-ink">
             {/* 1. SERVICES */}
             <section id="services" className="services-section section-pad">
               <div className="services-grid">
@@ -166,12 +174,22 @@ export default async function HomePage() {
                     <CmsText field="home.process.accent" split><SplitWords text="No guesswork." /></CmsText>
                   </span>
                 </h2>
-                <p>
-                  <CmsText field="home.process.body">
-                    A clear process. An open conversation.
-                    <br />A shared commitment to getting it right.
-                  </CmsText>
-                </p>
+                <div className="process-aside">
+                  <div className="process-cta">
+                    <PrimaryButton href="/contact">
+                      <CmsText field="home.process.cta.primary">Start Your Project</CmsText>
+                    </PrimaryButton>
+                    <SecondaryButton href="/projects">
+                      <CmsText field="home.process.cta.secondary">See Our Work</CmsText>
+                    </SecondaryButton>
+                  </div>
+                  <p>
+                    <CmsText field="home.process.body">
+                      A clear process. An open conversation.
+                      <br />A shared commitment to getting it right.
+                    </CmsText>
+                  </p>
+                </div>
               </div>
               <div className="process-grid">
                 {FEATURES.map((stage, i) => (

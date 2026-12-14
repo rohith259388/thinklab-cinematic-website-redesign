@@ -10,6 +10,8 @@ import { CmsText } from '@/components/cms/Canvas';
 export interface HomeInsightItem {
   title: string;
   summary?: string;
+  /** Longer preview (summary + opening paragraphs), used where a card has room. */
+  excerpt?: string;
   date: string;
   tag: string;
   slug: string;
@@ -72,7 +74,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
   const secondary = insights[1];
   const rowTwo = insights.slice(2, 5);
   const leadIntro = getVisibleIntro(lead?.summary);
-  const secondaryIntro = getVisibleIntro(secondary?.summary);
+  const secondaryIntro = getVisibleIntro(secondary?.summary) && (secondary?.excerpt || secondary?.summary);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 mt-12">
@@ -140,7 +142,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
             href={secondary.slug ? `/blog/${secondary.slug}` : '/blog'}
             className="group flex flex-col justify-between h-full min-h-[380px] lg:min-h-[440px] rounded-[28px] bg-gradient-to-b from-[#ebe6fb] to-[#f8f7f3] border border-[#644be2]/20 p-5 md:p-6 transition-all duration-500 hover:-translate-y-1 hover:border-[#644be2]/55 hover:shadow-[0_24px_48px_-16px_rgba(100,75,226,0.22)]"
           >
-            <div>
+            <div className="flex min-h-0 flex-1 flex-col">
               <div className="relative aspect-[16/9] w-full rounded-[20px] overflow-hidden bg-transparent mb-5">
                 <CardImage
                   src={secondary.image}
@@ -162,14 +164,14 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                 <CmsText field="home.blog.1.title">{secondary.title}</CmsText>
               </h3>
               {secondaryIntro && (
-                <p className="mt-2.5 text-sm text-[#555362] leading-relaxed line-clamp-2">
+                <p className="mt-2.5 text-sm text-[#3d3e39] leading-relaxed line-clamp-3 lg:line-clamp-6">
                   {secondaryIntro}
                 </p>
               )}
             </div>
 
             <div className="pt-5 mt-5 border-t border-[#27291d]/12 flex items-center justify-between">
-              <div className="flex items-center gap-2.5 font-mono text-[length:max(var(--fs-floor),11px)] text-[#5e5c6b]">
+              <div className="flex items-center gap-2.5 font-mono text-[length:max(var(--fs-floor),11px)] text-[#3d3e39]">
                 {secondary.date && <span>{secondary.date}</span>}
                 {secondary.date && secondary.readTime && <span>·</span>}
                 {secondary.readTime && <span>{secondary.readTime}</span>}
@@ -231,7 +233,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                     <CmsText field={`home.blog.${i}.title`}>{blog.title}</CmsText>
                   </h3>
                   {intro && (
-                    <p className="mt-2 text-xs sm:text-sm text-[#5b5968] leading-relaxed line-clamp-2">
+                    <p className="mt-2 text-xs sm:text-sm text-[#3d3e39] leading-relaxed line-clamp-2">
                       {intro}
                     </p>
                   )}
@@ -239,7 +241,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
               </div>
 
               <div className="px-5 pb-5 pt-4 flex items-center justify-between text-xs font-mono">
-                <span className="text-[#71736d]">{blog.date || 'Thinklab Journal'}</span>
+                <span className="text-[#3d3e39]">{blog.date || 'Thinklab Journal'}</span>
                 <span className="inline-flex items-center gap-1.5 text-[#573ed9] font-medium">
                   Explore
                   <ArrowUpRight

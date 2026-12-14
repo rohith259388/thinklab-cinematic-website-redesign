@@ -25,7 +25,7 @@ function wallColumns(items: WorkItem[]) {
 /**
  * Projects hero: an oversized headline on the left and, on the right, a tilted 3D wall of
  * client logos drifting in columns. The wall leans toward the pointer and tips back as the
- * page scrolls. Transparent, so the site's living background glows through, as on Services.
+ * page scrolls. The site's 3D globe is hidden on this page (html[data-scene="projects"]).
  */
 export default function ProjectsHero({ items }: { items: WorkItem[] }) {
   const hero = useRef<HTMLElement>(null);
@@ -155,7 +155,7 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
               <div
                 key={c}
                 className="pj-wall-col"
-                style={{ '--dur': `${46 + c * 10}s`, '--delay': `${-c * 9}s` } as CSSProperties}
+                style={{ '--dur': `${28 + c * 6}s`, '--delay': `${-c * 7}s` } as CSSProperties}
               >
                 <div className="pj-wall-track">
                   {/* Three identical runs: the track loops by exactly one run (-33.333%). */}
