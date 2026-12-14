@@ -9,10 +9,12 @@ import ProjectTransitionProvider from "@/components/transition/ProjectTransition
 import { CanvasProvider, CmsSections } from "@/components/cms/Canvas";
 import "@/components/cms/sections.css";
 import { siteChrome } from "@/lib/cms/public";
-// Public pages are prerendered and served from cache, then rebuilt in the background at
-// most once a minute, so CMS edits appear within about a minute (Admin Studio preview is
-// unaffected: it uses draft mode, which always renders fresh). See open-next.config.ts.
-export const revalidate = 60;
+// Public pages are prerendered and served from cache. CMS publishes refresh them at once
+// (revalidatePath in api/cms + the KV tag cache, see open-next.config.ts), so this timed
+// rebuild is only a safety net. It was 60s, which made every page rewrite Workers KV each
+// minute it was visited and used up the free plan's 1,000 KV writes a day (deploys then
+// failed with code 10048). Admin Studio preview is unaffected: it uses draft mode.
+export const revalidate = 21600; // 6 hours
 
 export default async function SiteLayout({
   children,

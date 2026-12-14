@@ -7,7 +7,7 @@ import kvNextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/kv-next-t
 export default defineCloudflareConfig({
 	incrementalCache: kvIncrementalCache,
 	// Rebuilds a cached page in the background once its `revalidate` time has passed
-	// (60s, set in src/app/(site)/layout.tsx). Without a queue the default is a no-op,
+	// (6 hours, set in src/app/(site)/layout.tsx; CMS publishes refresh pages at once). Without a queue the default is a no-op,
 	// so prerendered pages would never refresh. Uses the existing WORKER_SELF_REFERENCE
 	// binding in wrangler.jsonc; no extra Cloudflare resources needed.
 	queue: memoryQueue,
