@@ -188,6 +188,7 @@ function htmlNodes<B>(html: string, nodes: Node<B>[] = [], counter = { list: 0 }
         for (const part of parts) {
           const text = plain(part);
           if (text) nodes.push({ tag: 'p', c: { text, html: part.trim() } });
+          else if (/<(img|video|iframe)\b/i.test(part)) nodes.push({ tag: 'raw', html: part.trim() });
         }
         break;
       }

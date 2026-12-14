@@ -69,6 +69,7 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
             {dims(entry.imageSize).width ? (
               // Resized per device (a phone gets ~400px, not the full upload).
               <Image
+                unoptimized={entry.image.startsWith('/api/cms-media/') || entry.image.startsWith('http')}
                 src={entry.image}
                 alt={altText}
                 {...(dims(entry.imageSize) as { width: number; height: number })}

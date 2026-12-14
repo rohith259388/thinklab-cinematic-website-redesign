@@ -18,6 +18,7 @@ export async function GET(
         { 'published.image': { $regex: id } },
         { 'published.sections.image': { $regex: id } },
         { 'published.blocks.text': { $regex: id } },
+        { 'published.html': { $regex: id } },
       ],
     });
 
