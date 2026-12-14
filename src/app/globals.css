@@ -1033,37 +1033,6 @@ button {
   pointer-events: auto;
 }
 
-/* Outlined index numeral that rolls 01 → 04. */
-.journey-odo {
-  position: absolute;
-  right: calc(3.5vw - .1em);
-  font-size: clamp(90px, calc(11 * var(--vw)), 170px);
-  top: 13%;
-  height: clamp(90px, calc(11 * var(--vw)), 170px);
-  overflow: hidden;
-}
-
-.journey-odo-reel {
-  display: flex;
-  flex-direction: column;
-  will-change: transform;
-}
-
-.journey-odo-reel span {
-  display: block;
-  height: clamp(90px, calc(11 * var(--vw)), 170px);
-  font-family: var(--font-grotesk), "Helvetica Neue", sans-serif;
-  font-size: clamp(90px, calc(11 * var(--vw)), 170px);
-  line-height: 1;
-  letter-spacing: -.06em;
-  /* Room for the outline: negative tracking trims the space after the last
-     digit, which pushed its edge past the clipping box. */
-  padding: 0 .1em;
-  text-align: right;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(197, 176, 255, .45);
-}
-
 /* Index rail: every featured service, always reachable. */
 .journey-rail {
   position: absolute;
@@ -1137,12 +1106,12 @@ button {
 }
 
 /* The service itself, annotated off the core. */
-/* The active service's heading: right-hand side, below the orbit's reach. */
+/* The active service, middle of the right-hand side, clear of the orbit. */
 .journey-service {
   position: absolute;
-  right: 3.5vw;
-  bottom: 9%;
-  width: min(340px, 24vw);
+  right: 4.5vw;
+  bottom: 6vh;
+  width: min(380px, 24vw);
   color: #f4f1ff;
   text-shadow: 0 1px 18px rgba(8, 7, 12, .9);
 }
@@ -1155,7 +1124,7 @@ button {
 .journey-service-title {
   margin-top: 10px;
   font-family: var(--font-grotesk), "Helvetica Neue", sans-serif;
-  font-size: clamp(28px, calc(2.6 * var(--vw)), 44px);
+  font-size: clamp(30px, calc(2.9 * var(--vw)), 50px);
   line-height: .98;
   letter-spacing: -.05em;
   font-weight: 400;
@@ -1187,21 +1156,72 @@ button {
   color: rgba(244, 241, 255, .8);
 }
 
-.journey-service-link {
-  display: inline-flex;
+.journey-service-foot {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 20px;
   margin-top: 14px;
+}
+
+.journey-service-caps li {
+  display: flex;
+  gap: 10px;
+  padding: 4px 0;
   font-family: var(--font-plex), monospace;
-  font-size: max(var(--fs-floor), 11px);
-  letter-spacing: .08em;
+  font-size: max(var(--fs-floor), 10px);
+  letter-spacing: .06em;
   text-transform: uppercase;
+  color: rgba(244, 241, 255, .8);
+  white-space: nowrap;
+}
+
+.journey-cap-tick {
   color: #c5b0ff;
 }
 
-.journey-service-link:hover {
-  color: #f4f1ff;
+/* Round CTA with a text ring that turns with the scroll. */
+.journey-orbit-cta {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
 }
+
+.journey-orbit-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: rgba(244, 241, 255, .75);
+  font-family: var(--font-plex), monospace;
+  font-size: 9.4px;
+  letter-spacing: .14em;
+  will-change: transform;
+}
+
+.journey-orbit-label {
+  display: none;
+}
+
+.journey-orbit-core {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #c5b0ff;
+  color: #141318;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), background .3s;
+}
+
+.journey-orbit-cta:hover .journey-orbit-core {
+  transform: scale(1.14) rotate(45deg);
+  background: #f4f1ff;
+}
+
 
 /* Orbit: four cards ride a tilted ring round the globe; only their text changes per service. */
 .journey-ring {
@@ -1222,20 +1242,38 @@ button {
   z-index: 1;
 }
 
+/* Drawn like the globe's own lines: a fine lilac strand strewn with glowing particles. */
+/* Soft wide halo under the ring line, like the globe's own glow. */
+.journey-ring-band {
+  fill: none;
+  stroke: rgba(162, 128, 255, .16);
+  stroke-width: 14;
+  filter: blur(3px);
+}
+
 .journey-ring-line {
   fill: none;
-  stroke: rgba(197, 176, 255, .32);
-  stroke-width: 1;
+  stroke: rgba(214, 200, 255, .78);
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 4px rgba(162, 128, 255, .75));
 }
 
 /* Particles travelling round the ring with the cards. */
 .journey-ring-dust {
   fill: none;
-  stroke: #c5b0ff;
-  stroke-width: 2.2;
+  stroke: #ece6ff;
+  stroke-width: 3.6;
   stroke-linecap: round;
-  stroke-dasharray: .1 14;
-  filter: drop-shadow(0 0 3px rgba(162, 128, 255, .9));
+  stroke-dasharray: .1 9 .1 4 .1 13 .1 6 .1 17 .1 3;
+  filter: drop-shadow(0 0 3px rgba(197, 176, 255, .95));
+}
+
+.journey-ring-dust--fine {
+  stroke: #c5b0ff;
+  stroke-width: 2;
+  stroke-dasharray: .1 3 .1 5 .1 2 .1 7;
+  opacity: .8;
+  filter: none;
 }
 
 .journey-rail,
@@ -1248,28 +1286,50 @@ button {
   left: 0;
   top: 0;
   display: grid;
-  width: clamp(190px, calc(13.5 * var(--vw)), 240px);
+  width: clamp(170px, calc(11.5 * var(--vw)), 210px);
+  overflow: hidden;
   border-radius: 22px;
-  border: 1px solid rgba(197, 176, 255, .18);
-  background: linear-gradient(160deg, rgba(36, 27, 56, .94), rgba(20, 16, 31, .94));
-  box-shadow: 0 24px 50px -22px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .05);
-  color: #fcfcf7;
+  /* Glossy white glass: milky body, crisp bright rim, violet glow underneath. */
+  border: 1px solid rgba(255, 255, 255, .95);
+  background: linear-gradient(155deg, #ffffff 0%, rgba(250, 248, 255, .97) 48%, rgba(236, 231, 255, .95) 100%);
+  box-shadow:
+    0 22px 44px -18px rgba(126, 111, 240, .55),
+    0 3px 10px rgba(5, 5, 5, .35),
+    inset 0 1px 0 #fff,
+    inset 0 -14px 26px rgba(162, 128, 255, .14);
+  color: #16161d;
   pointer-events: auto;
   will-change: transform, opacity;
   transition: border-color .3s;
 }
 
 .orbit-card:hover {
-  border-color: rgba(197, 176, 255, .55);
+  border-color: #c5b0ff;
+}
+
+/* The gloss: a soft light sweep over the top of the card. */
+.orbit-card::before {
+  content: "";
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: -55%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 70%);
+  opacity: .55;
+  pointer-events: none;
 }
 
 /* Every service's text sits in the same cell; the active one shows. */
 .orbit-card-face {
+  position: relative;
+  z-index: 1;
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  min-height: clamp(150px, calc(11 * var(--vw)), 190px);
-  padding: 18px 20px 20px;
+  min-height: clamp(118px, calc(8.4 * var(--vw)), 144px);
+  padding: 16px 18px 18px;
   opacity: 0;
   visibility: hidden;
   transition: opacity .35s ease, visibility 0s linear .35s;
@@ -1340,32 +1400,18 @@ button {
   }
 }
 
-.orbit-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.orbit-card-num {
-  font-family: var(--font-grotesk), "Helvetica Neue", sans-serif;
-  font-size: clamp(26px, calc(2.2 * var(--vw)), 36px);
-  line-height: 1;
-  letter-spacing: -.04em;
-  font-weight: 600;
-  color: #c5b0ff;
-}
-
 .orbit-card-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #7e6ff0;
-  box-shadow: 0 0 10px rgba(162, 128, 255, .9);
+  background: linear-gradient(135deg, #a280ff, #644be2);
+  box-shadow: 0 0 0 4px rgba(126, 111, 240, .14);
 }
 
 .orbit-card-title {
   margin-top: auto;
-  padding-top: 18px;
+  padding-top: 16px;
+  color: #16161d;
   font-size: clamp(16px, calc(1.15 * var(--vw)), 19px);
   font-weight: 600;
   line-height: 1.15;
@@ -1376,7 +1422,7 @@ button {
   margin-top: 8px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: rgba(244, 241, 255, .78);
+  color: #3d3e39;
 }
 
 .journey-finale-cta {
@@ -2038,9 +2084,11 @@ button {
 
 /* Home page: every grey text on the light sections becomes a soft black. */
 .home-ink {
-  --studio-muted: #3d3e39;
+  --studio-muted: #34352f;
 }
 
+.home-ink .service-row>.micro-label,
+.home-ink .service-row p,
 .home-ink .section-index>span:last-child,
 .home-ink .small-note,
 .home-ink .intro-bottom p,
@@ -2049,7 +2097,7 @@ button {
 .home-ink .process-number,
 .home-ink .process-grid p,
 .home-ink .faq-section .acc-panel p {
-  color: #3d3e39;
+  color: #34352f;
 }
 
 /* "Great work. No guesswork." — CTAs pinned to the top-right of the heading row. */
@@ -2504,10 +2552,6 @@ button {
   }
 
   /* Phones: no decorative layer — just the service. */
-  .journey-odo {
-    display: none;
-  }
-
   /* Rail becomes a tappable 01–04 progress strip. */
   .journey-rail {
     top: auto;
@@ -2538,9 +2582,11 @@ button {
   .journey-service {
     left: 24px;
     right: 24px;
-    top: 13%;
+    /* No globe on phones: the service copy sits in the middle of the screen. */
+    top: 46%;
     bottom: auto;
     width: auto;
+    transform: translateY(-50%);
     text-shadow: none;
   }
 
@@ -2554,10 +2600,6 @@ button {
     padding: 12px 14px 14px;
   }
 
-  .orbit-card-num {
-    font-size: 20px;
-  }
-
   .orbit-card-title {
     padding-top: 10px;
     font-size: 13px;
@@ -2565,6 +2607,56 @@ button {
 
   .orbit-card-desc {
     display: none;
+  }
+
+  .journey-service-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .journey-service-caps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .journey-service-caps li {
+    padding: 7px 12px;
+    border: 1px solid rgba(197, 176, 255, .28);
+    border-radius: 999px;
+    font-size: 11px;
+    color: #f4f1ff;
+  }
+
+  .journey-cap-tick,
+  .journey-orbit-ring {
+    display: none;
+  }
+
+  .journey-orbit-cta {
+    display: flex;
+    justify-content: space-between;
+    width: auto;
+    height: auto;
+    padding: 6px 6px 6px 22px;
+    border-radius: 999px;
+    background: #c5b0ff;
+    color: #141318;
+  }
+
+  .journey-orbit-label {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .journey-orbit-core {
+    width: 44px;
+    height: 44px;
+    background: #141318;
+    color: #c5b0ff;
   }
 
   .journey-finale-lead {
@@ -9098,4 +9190,595 @@ html.js .intro-overlay {
 [data-light-surface] .hero-cta {
   background: #1c1826;
   color: #f4f1ff;
+}
+
+/* ── Testimonials book (BookTestimonials) ────────────────────────────────────
+   Every size from one page width (--pw): the same two-page book on phones and desktop. */
+.tb-stage {
+  --pw: min(520px, 42vw, 54svh);
+  --ph: calc(var(--pw) * 1.28);
+  --paper: #fcfcf7;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vh, 34px);
+  width: 100vw;
+  height: 100svh;
+  margin-left: calc(50% - 50vw);
+  padding-top: clamp(70px, 9vh, 104px);
+  /* Not hidden: the cover swings out toward the viewer as it opens and must not be cut. */
+  overflow: visible;
+}
+
+.tb-scene {
+  position: relative;
+  z-index: 2;
+  perspective: 3200px;
+  perspective-origin: 50% 30%;
+}
+
+.tb-book {
+  position: relative;
+  width: calc(var(--pw) * 2);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  transform: rotateX(7deg);
+}
+
+.tb-base,
+.tb-leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  margin: 0;
+}
+
+.tb-base {
+  z-index: 1;
+  border-radius: 0 14px 14px 0;
+  box-shadow:
+    3px 3px 0 -1px #ece9e2,
+    6px 6px 0 -2px #e2ded3,
+    9px 9px 0 -3px #d8d4c8,
+    0 40px 70px -34px rgba(22, 22, 29, .45);
+}
+
+.tb-leaf {
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tb-face {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.tb-face--front {
+  border-radius: 0 14px 14px 0;
+}
+
+/* Turned over, the back of a leaf becomes the left page. */
+.tb-face--back {
+  transform: rotateY(180deg);
+  border-radius: 14px 0 0 14px;
+}
+
+.tb-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(22, 22, 29, .05), rgba(22, 22, 29, .45));
+}
+
+.tb-face--back .tb-shade {
+  background: linear-gradient(270deg, rgba(22, 22, 29, .05), rgba(22, 22, 29, .45));
+}
+
+/* Pages */
+.tb-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--pw) * .085);
+  background: var(--paper);
+  color: #16161d;
+}
+
+/* Gutter shadow at the spine. */
+.tb-page::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12%;
+  pointer-events: none;
+}
+
+.tb-page--right {
+  border-radius: 0 14px 14px 0;
+}
+
+.tb-page--right::after {
+  left: 0;
+  background: linear-gradient(90deg, rgba(22, 22, 29, .13), transparent);
+}
+
+.tb-page--left {
+  border-radius: 14px 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--pw) * .06);
+  text-align: center;
+}
+
+.tb-page--left::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(22, 22, 29, .13), transparent);
+}
+
+.tb-folio {
+  position: absolute;
+  bottom: calc(var(--pw) * .04);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-plex), monospace;
+  font-size: max(9px, calc(var(--pw) * .018));
+  letter-spacing: .1em;
+  color: #9a97a8;
+}
+
+/* Left page: the client */
+.tb-photo {
+  width: 78%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: calc(var(--pw) * .03);
+  background: #fff;
+  border: 1px solid rgba(39, 41, 29, .08);
+  box-shadow: 0 18px 36px -24px rgba(24, 23, 32, .35);
+}
+
+.tb-photo.is-dark {
+  background: #120d21;
+}
+
+.tb-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 14%;
+}
+
+.tb-photo.is-cover img {
+  object-fit: cover;
+  padding: 0;
+}
+
+.tb-monogram {
+  display: grid;
+  place-items: center;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 30% 20%, #a280ff 0%, #7e6ff0 45%, #644be2 100%);
+  box-shadow: 0 24px 50px -26px rgba(100, 75, 226, .7), inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+
+.tb-monogram span {
+  font-size: calc(var(--pw) * .17);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  color: #fff;
+}
+
+.tb-client {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tb-client-company {
+  font-size: max(14px, calc(var(--pw) * .055));
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+
+.tb-client-kicker {
+  font-family: var(--font-plex), monospace;
+  font-size: max(9px, calc(var(--pw) * .02));
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #644be2;
+}
+
+/* Right page: the review */
+.tb-stars {
+  display: flex;
+  gap: 3px;
+  color: #7e6ff0;
+}
+
+.tb-quote {
+  flex: 1;
+  margin: calc(var(--pw) * .05) 0 0;
+  font-size: clamp(13px, calc(var(--pw) * .056), 30px);
+  line-height: 1.28;
+  letter-spacing: -.02em;
+  color: #16161d;
+}
+
+.tb-by {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: calc(var(--pw) * .035);
+  margin-bottom: calc(var(--pw) * .04);
+  border-top: 1px solid rgba(22, 22, 29, .12);
+}
+
+.tb-by-name {
+  font-size: max(12px, calc(var(--pw) * .034));
+  font-weight: 600;
+}
+
+.tb-by-role {
+  font-family: var(--font-plex), monospace;
+  font-size: max(9px, calc(var(--pw) * .019));
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #34352f;
+}
+
+/* Cover */
+.tb-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--pw) * .09);
+  background:
+    radial-gradient(90% 70% at 85% 10%, rgba(162, 128, 255, .45), transparent 60%),
+    radial-gradient(70% 60% at 10% 100%, rgba(100, 75, 226, .35), transparent 65%),
+    #16161d;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(162, 128, 255, .35);
+}
+
+.tb-cover::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pw) * .035);
+  border: 1px solid rgba(197, 176, 255, .28);
+  border-radius: 8px 10px 10px 8px;
+  pointer-events: none;
+}
+
+/* Hardcover spine edge. */
+.tb-cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 7%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent);
+}
+
+.tb-cover-kicker,
+.tb-cover-foot {
+  position: relative;
+  font-family: var(--font-plex), monospace;
+  font-size: max(9px, calc(var(--pw) * .021));
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #c5b0ff;
+}
+
+.tb-cover-title {
+  position: relative;
+  font-size: max(26px, calc(var(--pw) * .14));
+  line-height: .95;
+  letter-spacing: -.055em;
+}
+
+/* Counter */
+.tb-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  font-family: var(--font-plex), monospace;
+  font-size: max(var(--fs-floor), 11px);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #34352f;
+}
+
+.tb-count b {
+  display: inline-block;
+  font-weight: 500;
+  font-size: 1.4em;
+  color: #644be2;
+  animation: tb-tick .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes tb-tick {
+  from { opacity: 0; transform: translateY(60%); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 899px) {
+  .tb-stage {
+    --pw: min(47vw, 300px);
+    --ph: calc(var(--pw) * 1.6);
+  }
+
+  .tb-page {
+    padding: 14px 12px 22px;
+  }
+
+  .tb-quote {
+    line-height: 1.38;
+  }
+}
+
+/* ── Orbit offerings as glowing icon badges (desktop) ────────────────────────
+   A neon ring with the offering's icon and its name beside it. Phones (≤700px, the same
+   breakpoint HomeJourney uses) keep the white cards. */
+.orbit-card-icon {
+  display: none;
+}
+
+@media (min-width: 701px) {
+  .orbit-card {
+    width: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: #f4f1ff;
+  }
+
+  .orbit-card::before,
+  .orbit-card::after,
+  .orbit-card-dot,
+  .orbit-card-desc {
+    display: none;
+  }
+
+  .orbit-card-face {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .orbit-card-icon {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: clamp(62px, calc(4.4 * var(--vw)), 80px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #050505;
+    border: 2px solid #a280ff;
+    box-shadow:
+      0 0 0 4px rgba(162, 128, 255, .12),
+      0 0 22px rgba(162, 128, 255, .75),
+      0 0 54px rgba(100, 75, 226, .45),
+      inset 0 0 16px rgba(162, 128, 255, .45);
+    color: #f1ecff;
+    filter: drop-shadow(0 0 1px rgba(236, 230, 255, .6));
+    transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s;
+  }
+
+  .orbit-card-icon svg {
+    filter: drop-shadow(0 0 6px rgba(197, 176, 255, .9));
+  }
+
+  .orbit-card-title {
+    max-width: 9.5em;
+    color: #f4f1ff;
+    font-size: clamp(16px, calc(1.15 * var(--vw)), 21px);
+    line-height: 1.12;
+    text-shadow: 0 1px 14px rgba(8, 7, 12, .95);
+  }
+
+  .orbit-card:hover .orbit-card-icon {
+    transform: scale(1.08);
+    box-shadow:
+      0 0 0 5px rgba(162, 128, 255, .18),
+      0 0 30px rgba(162, 128, 255, .95),
+      0 0 70px rgba(100, 75, 226, .6),
+      inset 0 0 20px rgba(162, 128, 255, .6);
+  }
+
+  /* Service change: the ring flares as the new icon lands. */
+  .orbit-card.is-swapping .orbit-card-face[data-active] .orbit-card-icon {
+    animation: orbit-icon-flare .9s ease-out var(--swap-delay, 0ms) both;
+  }
+}
+
+@keyframes orbit-icon-flare {
+  0% { box-shadow: 0 0 0 4px rgba(162, 128, 255, .12), 0 0 22px rgba(162, 128, 255, .75), 0 0 54px rgba(100, 75, 226, .45), inset 0 0 16px rgba(162, 128, 255, .45); }
+  35% { box-shadow: 0 0 0 10px rgba(162, 128, 255, .28), 0 0 44px rgba(197, 176, 255, 1), 0 0 90px rgba(100, 75, 226, .7), inset 0 0 26px rgba(197, 176, 255, .8); }
+  100% { box-shadow: 0 0 0 4px rgba(162, 128, 255, .12), 0 0 22px rgba(162, 128, 255, .75), 0 0 54px rgba(100, 75, 226, .45), inset 0 0 16px rgba(162, 128, 255, .45); }
+}
+
+/* Testimonials section: heading, button and book fit one screen, pinned together. */
+.tb-section {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 560px;
+  padding-top: clamp(84px, 11vh, 120px);
+  padding-bottom: clamp(14px, 2.5vh, 28px);
+  /* Clip sideways only (no horizontal scroll); the opening cover may rise over the heading. */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.tb-section > .section-heading {
+  flex: none;
+  margin: 0 0 clamp(6px, 1.5vh, 18px);
+  padding-bottom: 0;
+}
+
+.tb-section > .section-heading h2 {
+  font-size: clamp(38px, min(5.4vw, 8.5vh), 92px);
+}
+
+/* --pw is set by BookTestimonials from the measured free space; this is the pre-JS fallback. */
+.tb-section .tb-stage {
+  --pw: min(460px, 40vw, calc((100svh - 440px) / 1.28));
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  padding-top: 0;
+  gap: clamp(10px, 2vh, 22px);
+}
+
+@media (max-width: 899px) {
+  .tb-section > .section-heading {
+    gap: 10px;
+  }
+
+  .tb-section > .section-heading h2 {
+    font-size: clamp(34px, 10vw, 46px);
+  }
+
+  .tb-section > .section-heading p {
+    margin-bottom: 8px;
+  }
+
+  .tb-section .tb-stage {
+    --pw: min(47vw, 300px, calc((100svh - 440px) / 1.6));
+  }
+}
+
+/* Services process: the growth-session contact card under the heading. */
+.srv-process-cta {
+  max-width: 480px;
+  margin-top: clamp(28px, 4vh, 44px);
+}
+
+@media (max-width: 700px) {
+  .srv-process-cta {
+    max-width: none;
+  }
+}
+
+/* Phone menu: "Services" opens a vertical dropdown instead of a sideways chip row. */
+.menu-row {
+  position: relative;
+}
+
+.menu-sub-toggle {
+  position: absolute;
+  top: 50%;
+  right: 46px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border: 1px solid #24222c33;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  animation: menu-link-in .7s both;
+  transition: background-color .25s, color .25s, border-color .25s;
+}
+
+.menu-sub-toggle svg {
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.menu-sub-toggle[aria-expanded="true"] {
+  background: #24222c;
+  border-color: #24222c;
+  color: #f4f1ff;
+}
+
+.menu-sub-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.menu-body nav .menu-sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-bottom: 0;
+  transition: grid-template-rows .45s cubic-bezier(.22, 1, .36, 1), padding .45s;
+}
+
+.menu-body nav .menu-sub.is-open {
+  grid-template-rows: 1fr;
+  padding: 6px 0 12px;
+  border-bottom: 1px solid #24222c24;
+}
+
+.menu-sub-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.menu-body nav .menu-sub .menu-sub-link {
+  display: flex;
+  padding: 11px 4px 11px 18px;
+  border: 0;
+  border-left: 2px solid #24222c1f;
+  border-radius: 0;
+  font-size: 16px;
+  white-space: normal;
+}
+
+.menu-body nav .menu-sub .menu-sub-link:hover,
+.menu-body nav .menu-sub .menu-sub-link[aria-current="page"] {
+  background: transparent;
+  color: #644be2;
+  border-left-color: #644be2;
+}
+
+/* Phones: no globe and no orbit. Past the hero the canvas fades out (and stops drawing,
+   see ExperienceCanvas); the service copy stands on its own. */
+.experience-canvas {
+  transition: opacity .5s ease;
+}
+
+html[data-noglobe] .experience-canvas {
+  opacity: 0;
+}
+
+@media (max-width: 700px) {
+  .journey-ring,
+  .orbit-card {
+    display: none !important;
+  }
+}
+
+/* The menu body grows with its content (open services dropdown) instead of shrinking and
+   spilling over the contact strip; the dialog itself scrolls. */
+.menu-dialog[open] .menu-body {
+  flex: 1 0 auto;
 }

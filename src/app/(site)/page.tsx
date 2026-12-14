@@ -26,7 +26,7 @@ import { Reveal, SplitWords } from "@/components/ui/Reveal";
 const ProjectBendGallery = dynamic(() => import("@/components/home/ProjectBendGallery"), {
   loading: () => <Loader minHeight={500} />,
 });
-const VerticalTestimonials = dynamic(() => import("@/components/home/VerticalTestimonials"), {
+const BookTestimonials = dynamic(() => import("@/components/home/BookTestimonials"), {
   loading: () => <Loader minHeight={300} />,
 });
 const Accordion = dynamic(() => import("@/components/ui/Accordion"), {
@@ -231,7 +231,7 @@ export default async function HomePage() {
             </section>
 
             {/* 4. TESTIMONIALS */}
-            <section className="testimonials-section section-pad">
+            <section className="testimonials-section section-pad tb-section">
               <div className="section-heading">
                 <h2>
                   <CmsText field="home.testimonials.title" split><SplitWords text="In their" /></CmsText>
@@ -254,8 +254,8 @@ export default async function HomePage() {
                 </Reveal>
               </div>
 
-              {/* Scroll-driven 3D testimonial ring (pins this section) */}
-              <VerticalTestimonials />
+              {/* Testimonials book: pins this whole section (heading + book in one screen) */}
+              <BookTestimonials projects={projectCards} />
             </section>
 
             {/* 5. ABOUT US */}

@@ -4,7 +4,26 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { CmsText } from '@/components/cms/Canvas';
 import { SecondaryButton } from '@/components/ui/SiteButton';
-import { ArrowUpRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Bot,
+  Gauge,
+  Layers,
+  LayoutTemplate,
+  Mail,
+  MessagesSquare,
+  Monitor,
+  Palette,
+  PenLine,
+  Plug,
+  Search,
+  Share2,
+  ShoppingCart,
+  Target,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react';
 import { ensureGsap } from '@/lib/gsap';
 import { motion, sampleHomeJourney, type SceneState } from '@/lib/motion';
 import { SERVICES } from '@/lib/content';
@@ -17,33 +36,33 @@ const CHAPTERS = [
   { at: 0.74, out: 0.92 },
 ];
 
-type Offering = { title: string; description: string; href?: string };
+type Offering = { title: string; description: string; href?: string; icon?: LucideIcon };
 
 // The four offerings that orbit the globe for each featured service.
 const OFFERINGS: Record<string, Offering[]> = {
   'digital-marketing': [
-    { title: 'Content Marketing', description: 'Strategic content that attracts, engages and converts your ideal audience.', href: '/content-marketing' },
-    { title: 'Social Media Marketing', description: 'Results-driven social campaigns that boost brand visibility and engagement.', href: '/social-media-marketing' },
-    { title: 'SEO Services', description: 'Data-backed SEO that strengthens your presence and organic rankings.' },
-    { title: 'Email Marketing', description: 'Targeted campaigns that nurture high-quality leads into loyal customers.' },
+    { icon: PenLine, title: 'Content Marketing', description: 'Strategic content that attracts, engages and converts your ideal audience.', href: '/content-marketing' },
+    { icon: Share2, title: 'Social Media Marketing', description: 'Results-driven social campaigns that boost brand visibility and engagement.', href: '/social-media-marketing' },
+    { icon: Search, title: 'SEO Services', description: 'Data-backed SEO that strengthens your presence and organic rankings.' },
+    { icon: Mail, title: 'Email Marketing', description: 'Targeted campaigns that nurture high-quality leads into loyal customers.' },
   ],
   'website-development': [
-    { title: 'Business Websites', description: 'Fast, responsive sites that present your business with clarity and credibility.' },
-    { title: 'E-Commerce Platforms', description: 'Online stores built for smooth browsing, secure checkout and repeat sales.' },
-    { title: 'Landing Pages', description: 'Focused, conversion-led pages that turn campaign traffic into enquiries.' },
-    { title: 'CRO & Speed', description: 'Performance tuning and testing that lift load speed and conversion rates.' },
+    { icon: Monitor, title: 'Business Websites', description: 'Fast, responsive sites that present your business with clarity and credibility.' },
+    { icon: ShoppingCart, title: 'E-Commerce Platforms', description: 'Online stores built for smooth browsing, secure checkout and repeat sales.' },
+    { icon: LayoutTemplate, title: 'Landing Pages', description: 'Focused, conversion-led pages that turn campaign traffic into enquiries.' },
+    { icon: Gauge, title: 'CRO & Speed', description: 'Performance tuning and testing that lift load speed and conversion rates.' },
   ],
   'brand-strategy': [
-    { title: 'Brand Positioning', description: 'A clear market position that sets you apart from competitors.' },
-    { title: 'Visual Identity', description: 'Logo, colour and type systems that make your brand instantly recognisable.' },
-    { title: 'Messaging', description: 'A consistent voice and key messages that communicate your value clearly.' },
-    { title: 'Brand Guidelines', description: 'Practical rules that keep every touchpoint professional and on-brand.' },
+    { icon: Target, title: 'Brand Positioning', description: 'A clear market position that sets you apart from competitors.' },
+    { icon: Palette, title: 'Visual Identity', description: 'Logo, colour and type systems that make your brand instantly recognisable.' },
+    { icon: MessagesSquare, title: 'Messaging', description: 'A consistent voice and key messages that communicate your value clearly.' },
+    { icon: BookOpen, title: 'Brand Guidelines', description: 'Practical rules that keep every touchpoint professional and on-brand.' },
   ],
   'workflow-automation': [
-    { title: 'Process Automation', description: 'Automated workflows that take repetitive manual work off your team.' },
-    { title: 'Marketing Workflows', description: 'Lead capture, follow-ups and nurturing that run on their own.' },
-    { title: 'System Integrations', description: 'Your CRM, forms, payments and tools connected into one flow.' },
-    { title: 'AI Assistants', description: 'AI chat assistants that answer customers around the clock.' },
+    { icon: Workflow, title: 'Process Automation', description: 'Automated workflows that take repetitive manual work off your team.' },
+    { icon: Layers, title: 'Marketing Workflows', description: 'Lead capture, follow-ups and nurturing that run on their own.' },
+    { icon: Plug, title: 'System Integrations', description: 'Your CRM, forms, payments and tools connected into one flow.' },
+    { icon: Bot, title: 'AI Assistants', description: 'AI chat assistants that answer customers around the clock.' },
   ],
 };
 
@@ -57,6 +76,22 @@ const TOTAL = String(SERVICES.length).padStart(2, '0');
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
 const TAU = Math.PI * 2;
+// The ring crosses the globe at a slant, like a planet's ring.
+const TILT = (-16 * Math.PI) / 180; // rises to the right, dips to the left
+const GLYPHS = '!<>-_/[]{}=+*^?#01';
+
+/** Reveal `text` left→right, unrevealed tail rendered as signal noise. */
+function decode(text: string, k: number, seed: number) {
+  if (k >= 1) return text;
+  if (k <= 0) return '';
+  const shown = Math.floor(text.length * k);
+  let out = text.slice(0, shown);
+  const noise = Math.min(text.length - shown, 6);
+  for (let i = 0; i < noise; i++) {
+    out += text[shown + i] === ' ' ? ' ' : GLYPHS[(seed + i * 7 + shown * 3) % GLYPHS.length];
+  }
+  return out;
+}
 
 const scratch: SceneState = { ...motion.target };
 
@@ -110,17 +145,23 @@ export default function HomeJourney() {
     const serviceCards = serviceRefs.current;
     const slots = slotRefs.current;
     const lock = lockRef.current!;
-    const odo = lock.querySelector<HTMLElement>('[data-odo]')!;
     const rail = lock.querySelector<HTMLElement>('[data-rail]')!;
     const railItems = Array.from(rail.querySelectorAll<HTMLElement>('[data-rail-item]'));
     const ringSvgs = Array.from(lock.querySelectorAll<SVGSVGElement>('[data-ring-svg]'));
     const ringLines = Array.from(lock.querySelectorAll<SVGEllipseElement>('[data-ring-line]'));
     const ringDust = Array.from(lock.querySelectorAll<SVGEllipseElement>('[data-ring-dust]'));
     const ringClips = Array.from(lock.querySelectorAll<SVGRectElement>('[data-ring-clip]'));
+    const ringTilts = Array.from(lock.querySelectorAll<SVGGElement>('[data-ring-tilt]'));
     const globeMask = lock.querySelector<SVGCircleElement>('[data-globe-mask]')!;
     const parts = serviceCards.map((card) => ({
       chars: Array.from(card.querySelectorAll<HTMLElement>('[data-char]')),
       fades: Array.from(card.querySelectorAll<HTMLElement>('[data-fade]')),
+      caps: Array.from(card.querySelectorAll<HTMLElement>('[data-decode]')).map((n) => ({
+        n,
+        text: n.dataset.decode ?? '',
+        last: '',
+      })),
+      ring: card.querySelector<HTMLElement>('[data-ring]'),
     }));
     const faces = slots.map((slot) => Array.from(slot.querySelectorAll<HTMLElement>('[data-face]')));
 
@@ -165,23 +206,33 @@ export default function HomeJourney() {
       // Approximate on-screen radius of the globe (camera framing in motion.ts).
       const R = small ? Math.min(W * 0.36, H * 0.2) : H * 0.3;
       // A tilted ring: wide and flat, so its far side passes behind the globe.
-      const rx = small ? W * 0.42 : Math.min(W * 0.3, R * 1.95);
+      // Wide enough to sweep well past the globe; the service text sits below it.
+      const rx = small ? W * 0.44 : Math.min(W * 0.26, R * 1.7);
       const ry = rx * (small ? 0.42 : 0.28);
 
+      const tc = Math.cos(TILT);
+      const ts = Math.sin(TILT);
       slots.forEach((card, j) => {
         const th = rot + (j * TAU) / 4;
         const sin = Math.sin(th);
-        const x = cx + rx * Math.cos(th);
-        const y = cy + ry * sin;
+        const lx = rx * Math.cos(th);
+        const ly = ry * sin;
+        const x = cx + lx * tc - ly * ts;
+        const y = cy + lx * ts + ly * tc;
         const depth = (sin + 1) / 2; // 0 = far side, 1 = near side
         const s = 0.8 + 0.2 * depth;
         // On the far side a card fades out as the globe passes in front of it,
         // and fades back in as it comes out the other side.
-        const half = (card.offsetWidth * s) / 2;
+        // Desktop badges ride the ring by their icon (label trailing); phone cards by their centre.
+        const icon = card.querySelector<HTMLElement>('[data-active] .orbit-card-icon');
+        const iconW = icon?.offsetWidth ?? 0;
+        const half = ((iconW || card.offsetWidth) * s) / 2;
+        const anchor = iconW ? `${(-iconW / 2).toFixed(1)}px` : '-50%';
         const behind = smooth(clamp01(-sin * 1.6));
-        const cover = smooth(clamp01((R + half * 0.9 - Math.abs(x - cx)) / (half * 2.2)));
+        const cover = smooth(clamp01((R + half * 0.9 - Math.hypot(x - cx, (y - cy) * 0.6)) / (half * 2.2)));
         const vis = (0.6 + 0.4 * depth) * (1 - behind * cover);
-        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`;
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(${anchor}, -50%) scale(${s.toFixed(3)})`;
+        card.style.transformOrigin = iconW ? `${(iconW / 2).toFixed(1)}px 50%` : '';
         card.style.opacity = vis.toFixed(3);
         card.style.visibility = vis < 0.02 ? 'hidden' : 'visible';
         card.style.zIndex = String(2 + Math.round(depth * 10));
@@ -198,15 +249,19 @@ export default function HomeJourney() {
         e.setAttribute('ry', ry.toFixed(1));
       });
       ringDust.forEach((d) => (d.style.strokeDashoffset = dustOffset.toFixed(1)));
+      // Clip rects live in the ring's tilted frame: far half above its long axis, near half below.
+      ringTilts.forEach((g) =>
+        g.setAttribute('transform', `rotate(${((TILT * 180) / Math.PI).toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)})`),
+      );
       ringClips.forEach((c, k) => {
-        c.setAttribute('x', '0');
-        c.setAttribute('width', String(W));
-        c.setAttribute('y', k === 0 ? '0' : cy.toFixed(1));
-        c.setAttribute('height', (k === 0 ? cy : H - cy).toFixed(1));
+        c.setAttribute('x', (cx - W).toFixed(1));
+        c.setAttribute('width', String(W * 2));
+        c.setAttribute('y', (k === 0 ? cy - H : cy).toFixed(1));
+        c.setAttribute('height', String(H));
       });
       globeMask.setAttribute('cx', cx.toFixed(1));
       globeMask.setAttribute('cy', cy.toFixed(1));
-      globeMask.setAttribute('r', (R * 0.98).toFixed(1));
+      globeMask.setAttribute('r', (R * 0.95).toFixed(1));
     };
 
     // The cards keep orbiting; only their text swaps to the active service.
@@ -282,17 +337,25 @@ export default function HomeJourney() {
             f.style.opacity = body.toFixed(3);
             f.style.transform = `translate3d(0, ${((1 - body) * 14).toFixed(1)}px, 0)`;
           });
+
+          pt.caps.forEach((cap, j) => {
+            const k = exit > 0 ? 1 - exit * 1.6 : clamp01((enter - 0.62 - j * 0.07) / 0.22);
+            const next = decode(cap.text, k, i * 11 + j * 5);
+            if (next !== cap.last) {
+              cap.n.textContent = next || '\u00a0';
+              cap.last = next;
+            }
+          });
+
+          if (pt.ring) pt.ring.style.transform = `rotate(${(p * 900).toFixed(1)}deg)`;
         });
 
-        // Chrome (rail, odometer, orbit) spans the four chapters.
-        let lockVis = 0;
-        CHAPTERS.forEach((c) => {
-          const e = clamp01((p - c.at + 0.01) / 0.05);
-          const x = clamp01((p - c.out + 0.01) / 0.05);
-          lockVis = Math.max(lockVis, e * (1 - x));
-        });
-        // Phones: the copy sits over the organism, so it dims while a service is up.
-        if (narrow.matches) motion.target.dim = Math.max(scratch.dim, lockVis * 0.6);
+        // Phones show no globe: past the hero the canvas fades out and stops drawing.
+        const noGlobe = narrow.matches && p > 0.11;
+        if (noGlobe !== (document.documentElement.dataset.noglobe === '1')) {
+          if (noGlobe) document.documentElement.dataset.noglobe = '1';
+          else delete document.documentElement.dataset.noglobe;
+        }
         const span = clamp01((p - CHAPTERS[0].at + 0.02) / 0.04) * (1 - clamp01((p - CHAPTERS[3].out) / 0.04));
         lock.style.visibility = span <= 0.001 ? 'hidden' : 'visible';
         lock.style.opacity = span.toFixed(3);
@@ -301,7 +364,6 @@ export default function HomeJourney() {
 
         let idx = 0;
         for (let i = 1; i < CHAPTERS.length; i++) idx += smooth(clamp01((p - CHAPTERS[i].at + 0.03) / 0.05));
-        odo.style.transform = `translate3d(0, ${(-idx * 100 / CHAPTERS.length).toFixed(3)}%, 0)`;
 
         const active = Math.round(idx);
         showFace(active);
@@ -338,6 +400,7 @@ export default function HomeJourney() {
       lockOn = false;
       if (raf) cancelAnimationFrame(raf);
       if (intro) intro.kill();
+      delete document.documentElement.dataset.noglobe;
     };
   }, []);
 
@@ -389,14 +452,25 @@ export default function HomeJourney() {
               <clipPath id="ring-clip-back">
                 <rect data-ring-clip />
               </clipPath>
+              {/* Soft fade, not a hard edge: the globe tapers top and bottom, so a hard circle
+                  left the far ring cut off in empty space before it reached the globe. */}
+              <radialGradient id="ring-globe-fade">
+                <stop offset="0.55" stopColor="#000" />
+                <stop offset="0.8" stopColor="#000" stopOpacity="0.7" />
+                <stop offset="1" stopColor="#000" stopOpacity="0" />
+              </radialGradient>
               <mask id="ring-globe-mask" maskUnits="userSpaceOnUse" x="-10000" y="-10000" width="20000" height="20000">
                 <rect x="-10000" y="-10000" width="20000" height="20000" fill="#fff" />
-                <circle data-globe-mask r="0" fill="#000" />
+                <circle data-globe-mask r="0" fill="url(#ring-globe-fade)" />
               </mask>
             </defs>
-            <g clipPath="url(#ring-clip-back)" mask="url(#ring-globe-mask)">
-              <ellipse data-ring-line className="journey-ring-line" rx="0" ry="0" />
-              <ellipse data-ring-dust className="journey-ring-dust" rx="0" ry="0" />
+            <g mask="url(#ring-globe-mask)">
+              <g data-ring-tilt clipPath="url(#ring-clip-back)">
+                <ellipse data-ring-line className="journey-ring-band" rx="0" ry="0" />
+                <ellipse data-ring-line className="journey-ring-line" rx="0" ry="0" />
+                <ellipse data-ring-dust className="journey-ring-dust" rx="0" ry="0" />
+                <ellipse data-ring-dust className="journey-ring-dust journey-ring-dust--fine" rx="0" ry="0" />
+              </g>
             </g>
           </svg>
           {/* Near half of the ring: passes in front of the globe. */}
@@ -406,19 +480,13 @@ export default function HomeJourney() {
                 <rect data-ring-clip />
               </clipPath>
             </defs>
-            <g clipPath="url(#ring-clip-front)">
+            <g data-ring-tilt clipPath="url(#ring-clip-front)">
+              <ellipse data-ring-line className="journey-ring-band" rx="0" ry="0" />
               <ellipse data-ring-line className="journey-ring-line" rx="0" ry="0" />
               <ellipse data-ring-dust className="journey-ring-dust" rx="0" ry="0" />
+              <ellipse data-ring-dust className="journey-ring-dust journey-ring-dust--fine" rx="0" ry="0" />
             </g>
           </svg>
-
-          <div className="journey-odo" aria-hidden="true">
-            <div data-odo className="journey-odo-reel">
-              {JOURNEY_SERVICES.map((s) => (
-                <span key={s.id}>{s.index}</span>
-              ))}
-            </div>
-          </div>
 
           <nav data-rail className="journey-rail" aria-label="Featured services">
             <span className="micro-label journey-rail-label">What we do</span>
@@ -454,10 +522,12 @@ export default function HomeJourney() {
                     href={o.href ?? `/services/${s.id}`}
                     className="orbit-card-face"
                   >
-                    <span className="orbit-card-head">
-                      <span className="orbit-card-num">{String(j + 1).padStart(2, '0')}</span>
-                      <span className="orbit-card-dot" aria-hidden="true" />
-                    </span>
+                    <span className="orbit-card-dot" aria-hidden="true" />
+                    {o.icon && (
+                      <span className="orbit-card-icon" aria-hidden="true">
+                        <o.icon size={26} strokeWidth={1.6} />
+                      </span>
+                    )}
                     <span className="orbit-card-title">
                       <CmsText field={`hero.service.${i}.offer.${j}.title`}>{o.title}</CmsText>
                     </span>
@@ -482,7 +552,7 @@ export default function HomeJourney() {
               style={{ visibility: 'hidden' }}
             >
               <span data-fade className="micro-label journey-service-kicker">
-                Service {s.index} / {TOTAL}
+                Service {s.index} / {TOTAL} · {s.layer}
               </span>
               <h3 className="journey-service-title" aria-label={s.title}>
                 {s.title.split(' ').map((word, w) => (
@@ -498,9 +568,37 @@ export default function HomeJourney() {
               <p data-fade className="journey-service-summary">
                 <CmsText field={`hero.service.${i}.summary`}>{s.summary}</CmsText>
               </p>
-              <Link data-fade href={`/services/${s.id}`} className="journey-service-link">
-                Explore {s.title} <ArrowUpRight size={14} />
-              </Link>
+              <div className="journey-service-foot">
+                <ul className="journey-service-caps">
+                  {s.capabilities.slice(0, 3).map((cap) => (
+                    <li key={cap}>
+                      <span className="journey-cap-tick">+</span>
+                      <span data-decode={cap} aria-label={cap}>{cap}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  data-fade
+                  href={`/services/${s.id}`}
+                  className="journey-orbit-cta"
+                  aria-label={`Explore ${s.title}`}
+                >
+                  <svg data-ring className="journey-orbit-ring" viewBox="0 0 120 120" aria-hidden="true">
+                    <defs>
+                      <path id={`orbit-${s.id}`} d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
+                    </defs>
+                    <text>
+                      <textPath href={`#orbit-${s.id}`} textLength="287" lengthAdjust="spacingAndGlyphs">
+                        EXPLORE SERVICE · EXPLORE SERVICE ·
+                      </textPath>
+                    </text>
+                  </svg>
+                  <span className="journey-orbit-label">Explore {s.title}</span>
+                  <span className="journey-orbit-core">
+                    <ArrowUpRight size={22} />
+                  </span>
+                </Link>
+              </div>
             </div>
           ))}
         </div>

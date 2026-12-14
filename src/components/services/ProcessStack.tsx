@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { ABOUT } from '@/lib/content';
 import { CmsText } from '@/components/cms/Canvas';
 import { SplitWords } from '@/components/ui/Reveal';
+import GrowCtaCard from '@/components/ui/GrowCtaCard';
 
 const STAGES = ABOUT.process.stages;
 
@@ -40,6 +41,9 @@ export default function ProcessStack() {
               Four stages, the same for every engagement. You always know what happens next and why.
             </CmsText>
           </p>
+          {/* Contact card in the free space under the heading; it stays with it while the stages
+              scroll. Not wrapped in <Reveal>: inside this sticky column its trigger never fires. */}
+          <GrowCtaCard lazy className="srv-process-cta" />
         </div>
         <ol ref={list} className="srv-stages">
           {STAGES.map((s, i) => (

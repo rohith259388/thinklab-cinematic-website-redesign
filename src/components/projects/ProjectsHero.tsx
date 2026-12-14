@@ -88,12 +88,6 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
 
   return (
     <section ref={hero} className="pj-hero" aria-label="Projects">
-      <div className="pj-hero-top">
-        <span className="micro-label">
-          <span className="status-dot" />
-          <CmsText field="hero.kicker">Selected work</CmsText> / THINKLAB®
-        </span>
-      </div>
 
       <div className="pj-hero-copy">
         <h1 className="pj-hero-title">

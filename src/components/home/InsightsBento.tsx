@@ -65,9 +65,9 @@ function CardImage({
 
 /**
  * Editorial 5-card Asymmetric Bento Grid for Homepage Insights:
- *  - 01: Dark obsidian spotlight, clean cover above its copy (7 cols)
- *  - 02: Lilac architectural visual split card (5 cols)
- *  - 03..05: Tactile editorial cards with framed imagery & kinetic hover bar (4 cols each)
+ *  - Featured spotlight card in clean light editorial palette (7 cols)
+ *  - Lilac architectural visual split card (5 cols)
+ *  - Tactile editorial cards with framed imagery & kinetic hover bar (4 cols each)
  */
 export default function InsightsBento({ insights }: { insights: HomeInsightItem[] }) {
   const lead = insights[0];
@@ -78,12 +78,12 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 mt-12">
-      {/* 01 — HERO OBSIDIAN SPOTLIGHT (7 cols) */}
+      {/* HERO FEATURED SPOTLIGHT (7 cols) */}
       {lead && (
         <Reveal delay={0.04} className="md:col-span-2 lg:col-span-7">
           <Link
             href={lead.slug ? `/blog/${lead.slug}` : '/blog'}
-            className="group flex h-full flex-col rounded-[28px] bg-[#100e18] border border-white/10 p-5 md:p-6 shadow-[0_24px_60px_-20px_rgba(16,14,24,0.45)] transition-all duration-500 hover:-translate-y-1 hover:border-[#7e6ff0]/60"
+            className="group flex h-full flex-col rounded-[28px] bg-white/90 border border-[#27291d]/12 p-5 md:p-6 shadow-[0_18px_45px_-20px_rgba(24,23,32,0.14)] transition-all duration-500 hover:-translate-y-1 hover:border-[#644be2]/50 hover:shadow-[0_24px_55px_-18px_rgba(100,75,226,0.2)]"
           >
             {/* The cover carries its own lettering: shown whole and clean, with nothing over it. */}
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px]">
@@ -99,13 +99,13 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.18em] px-3 py-1 rounded-full bg-[#644be2] text-white font-medium">
-                  01 · FEATURED
+                  FEATURED
                 </span>
-                <span className="font-mono text-[length:max(var(--fs-floor),11px)] px-3 py-1 rounded-full bg-white/12 text-white/90 border border-white/15">
+                <span className="font-mono text-[length:max(var(--fs-floor),11px)] px-3 py-1 rounded-full bg-[#ebe6fb] text-[#3d2e8c] border border-[#644be2]/20">
                   {lead.tag}
                 </span>
               </div>
-              <div className="flex items-center gap-3 font-mono text-[length:max(var(--fs-floor),11px)] text-white/75">
+              <div className="flex items-center gap-3 font-mono text-[length:max(var(--fs-floor),11px)] text-[#34352f]">
                 {lead.date && <span>{lead.date}</span>}
                 {lead.readTime && (
                   <span className="inline-flex items-center gap-1">
@@ -118,16 +118,16 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
 
             <div className="mt-4 flex flex-1 items-end justify-between gap-6">
               <div className="max-w-2xl self-start">
-                <h3 className="text-xl sm:text-2xl lg:text-[26px] font-medium text-white leading-[1.18] tracking-[-0.025em] group-hover:text-[#d0baff] transition-colors duration-300">
+                <h3 className="text-xl sm:text-2xl lg:text-[26px] font-medium text-[#181720] leading-[1.18] tracking-[-0.025em] group-hover:text-[#573ed9] transition-colors duration-300">
                   <CmsText field="home.blog.0.title">{lead.title}</CmsText>
                 </h3>
                 {leadIntro && (
-                  <p className="mt-2.5 text-sm text-white/75 leading-relaxed line-clamp-2">
+                  <p className="mt-2.5 text-sm text-[#34352f] leading-relaxed line-clamp-2">
                     {leadIntro}
                   </p>
                 )}
               </div>
-              <span className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-full bg-white text-[#100e18] group-hover:bg-[#7e6ff0] group-hover:text-white group-hover:rotate-45 transition-all duration-500 shadow-lg">
+              <span className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#181720] text-white group-hover:bg-[#644be2] group-hover:rotate-45 transition-all duration-500 shadow-lg">
                 <ArrowUpRight size={20} />
               </span>
             </div>
@@ -135,7 +135,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
         </Reveal>
       )}
 
-      {/* 02 — ARCHITECTURAL LILAC FEATURE CARD (5 cols) */}
+      {/* ARCHITECTURAL LILAC FEATURE CARD (5 cols) */}
       {secondary && (
         <Reveal delay={0.1} className="md:col-span-1 lg:col-span-5">
           <Link
@@ -152,9 +152,6 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                   className="transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                <span className="absolute top-3 left-3 font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.14em] px-2.5 py-1 rounded-full bg-[#100e18]/80 text-white backdrop-blur-md border border-white/15">
-                  02
-                </span>
                 <span className="absolute bottom-3 left-3 font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.08em] uppercase px-2.5 py-1 rounded-full bg-white/90 text-[#181524] font-medium">
                   {secondary.tag}
                 </span>
@@ -164,14 +161,14 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                 <CmsText field="home.blog.1.title">{secondary.title}</CmsText>
               </h3>
               {secondaryIntro && (
-                <p className="mt-2.5 text-sm text-[#3d3e39] leading-relaxed line-clamp-3 lg:line-clamp-6">
+                <p className="mt-2.5 text-sm text-[#34352f] leading-relaxed line-clamp-3 lg:line-clamp-6">
                   {secondaryIntro}
                 </p>
               )}
             </div>
 
             <div className="pt-5 mt-5 border-t border-[#27291d]/12 flex items-center justify-between">
-              <div className="flex items-center gap-2.5 font-mono text-[length:max(var(--fs-floor),11px)] text-[#3d3e39]">
+              <div className="flex items-center gap-2.5 font-mono text-[length:max(var(--fs-floor),11px)] text-[#34352f]">
                 {secondary.date && <span>{secondary.date}</span>}
                 {secondary.date && secondary.readTime && <span>·</span>}
                 {secondary.readTime && <span>{secondary.readTime}</span>}
@@ -187,10 +184,9 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
         </Reveal>
       )}
 
-      {/* 03, 04, 05 — TACTILE EDITORIAL TRIO (4 cols each) */}
+      {/* TACTILE EDITORIAL TRIO (4 cols each) */}
       {rowTwo.map((blog, idx) => {
         const i = idx + 2;
-        const numLabel = `0${i + 1}`;
         const intro = getVisibleIntro(blog.summary);
         return (
           <Reveal key={blog.slug || blog.title} delay={0.12 + idx * 0.06} className="md:col-span-1 lg:col-span-4">
@@ -208,16 +204,13 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                     className="transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0d0c14]/70 via-[#0d0c14]/15 to-transparent" />
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                    <span className="font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-[#0d0c14]/75 text-white backdrop-blur-md border border-white/15">
-                      {numLabel}
-                    </span>
-                    {blog.readTime && (
+                  {blog.readTime && (
+                    <div className="absolute top-3 right-3">
                       <span className="font-mono text-[length:max(var(--fs-floor),10px)] px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-md">
                         {blog.readTime}
                       </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <span className="absolute bottom-3 left-3 font-mono text-[length:max(var(--fs-floor),10px)] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full bg-[#c5b0ff] text-[#180a40] font-medium">
                     {blog.tag}
                   </span>
@@ -233,7 +226,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                     <CmsText field={`home.blog.${i}.title`}>{blog.title}</CmsText>
                   </h3>
                   {intro && (
-                    <p className="mt-2 text-xs sm:text-sm text-[#3d3e39] leading-relaxed line-clamp-2">
+                    <p className="mt-2 text-xs sm:text-sm text-[#34352f] leading-relaxed line-clamp-2">
                       {intro}
                     </p>
                   )}
@@ -241,7 +234,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
               </div>
 
               <div className="px-5 pb-5 pt-4 flex items-center justify-between text-xs font-mono">
-                <span className="text-[#3d3e39]">{blog.date || 'Thinklab Journal'}</span>
+                <span className="text-[#34352f]">{blog.date || 'Thinklab Journal'}</span>
                 <span className="inline-flex items-center gap-1.5 text-[#573ed9] font-medium">
                   Explore
                   <ArrowUpRight

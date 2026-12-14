@@ -47,8 +47,10 @@ export default function SmoothScroll() {
 
       // Initialize Lenis with smooth physics matching lusion.co
       const lenis = new Lenis({
-        lerp: 0.085, // Silky smooth inertia curve (tested on Windows & Mac)
-        duration: 1.2,
+        // Lenis's own default: responsive but still smooth. The heavier 0.085 made the page
+        // trail noticeably behind the wheel, which read as lag in the scroll-driven hero.
+        // (duration is ignored when lerp is set, so it is not passed.)
+        lerp: 0.1,
         smoothWheel: true,
         wheelMultiplier: 0.85, // Prevents harsh steps on Windows mouse wheels
         touchMultiplier: 1.15,

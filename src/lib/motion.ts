@@ -70,11 +70,11 @@ export const HOME_KEYS: HomeKey[] = [
   // Reverse-gravity melt: the liquid rises and breaks into particles.
   { at: 0.07, stage: 1.2, melt: 0.9, bulb: 0.55, lattice: 0.1, flow: 0.3, warmth: 0.1, dim: 0, camZ: 6.6, camY: 0.3, spin: 0.08 },
   // The particles close into a globe, pulled back so the service cards can orbit it.
-  { at: 0.15, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.14 },
+  { at: 0.15, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.32 },
   // SERVICES 01–04 and finale — the same globe, only turning. No later formation stages.
-  { at: 0.95, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.14 },
-  // Content takes over — the globe recedes but stays alive behind it.
-  { at: 1.0, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.5, warmth: 0.3, dim: 0.78, camZ: 9.8, camY: -0.2, spin: 0.12 },
+  { at: 0.95, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.32 },
+  // Finale: the globe keeps turning at full brightness (no dimming).
+  { at: 1.0, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.6, camY: -0.1, spin: 0.32 },
 ];
 
 const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);

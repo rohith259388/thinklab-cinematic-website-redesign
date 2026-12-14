@@ -134,6 +134,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
+              // A reload must not restore a mid-page scroll before the scroll-driven scenes
+              // exist: the hero's pieces would show half-placed until JS caught up. Start at the top.
+              if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+              if (!location.hash) window.scrollTo(0, 0);
+            } catch (e) {} try{
               if (location.pathname.indexOf('/admin') === 0 || location.search.indexOf('__cms_preview=') !== -1) return;
               if (sessionStorage.getItem('thinklab-intro-seen')) return;
               document.documentElement.classList.add('js');

@@ -53,6 +53,8 @@ export default function Nav() {
   const [light, setLight] = useState(false);
   const { menu, global } = useCanvasContent();
   const [open, setOpen] = useState(false);
+  // Phone menu: the services list is a dropdown under "Services", closed by default.
+  const [subOpen, setSubOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -286,7 +288,7 @@ export default function Nav() {
               </CmsText>
             </p>
           </div>
-          <nav aria-label="Main navigation">{NAV.map((item, i) => <Fragment key={item.href}><CmsLink global field={`nav.${i}`} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${i * 45}ms` }}><span className="micro-label">0{i + 1}</span><span><CmsText global field={`nav.${i}.label`}>{item.label}</CmsText></span><ArrowUpRight /></CmsLink>{item.href === '/services' && <div className="menu-sub" style={{ animationDelay: `${i * 45 + 20}ms` }}>{SERVICES.map((s) => <Link key={s.id} href={`/services/${s.id}`} className="menu-sub-link" aria-current={pathname === `/services/${s.id}` ? 'page' : undefined} onClick={() => setOpen(false)}>{s.title}</Link>)}</div>}</Fragment>)}{(menu ?? []).map((item, j) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${(NAV.length + j) * 45}ms` }}><span className="micro-label">{String(NAV.length + j + 1).padStart(2, '0')}</span><span>{item.title}</span><ArrowUpRight /></Link>)}</nav>
+          <nav aria-label="Main navigation">{NAV.map((item, i) => <Fragment key={item.href}><div className="menu-row"><CmsLink global field={`nav.${i}`} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${i * 45}ms` }}><span className="micro-label">0{i + 1}</span><span><CmsText global field={`nav.${i}.label`}>{item.label}</CmsText></span><ArrowUpRight /></CmsLink>{item.href === '/services' && <button type="button" className="menu-sub-toggle" aria-expanded={subOpen} aria-controls="menu-sub-services" aria-label={subOpen ? 'Hide services' : 'Show services'} onClick={() => setSubOpen((v) => !v)} style={{ animationDelay: `${i * 45}ms` }}><ChevronDown size={18} aria-hidden="true" /></button>}</div>{item.href === '/services' && <div id="menu-sub-services" className={`menu-sub${subOpen ? ' is-open' : ''}`} style={{ animationDelay: `${i * 45 + 20}ms` }}><div className="menu-sub-inner">{SERVICES.map((s) => <Link key={s.id} href={`/services/${s.id}`} className="menu-sub-link" aria-current={pathname === `/services/${s.id}` ? 'page' : undefined} tabIndex={subOpen ? undefined : -1} onClick={() => setOpen(false)}>{s.title}</Link>)}</div></div>}</Fragment>)}{(menu ?? []).map((item, j) => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setOpen(false)} style={{ animationDelay: `${(NAV.length + j) * 45}ms` }}><span className="micro-label">{String(NAV.length + j + 1).padStart(2, '0')}</span><span>{item.title}</span><ArrowUpRight /></Link>)}</nav>
         </div>
         <div className="menu-bottom">
           <span><CmsText global field="menu.bottom">GOOD THINGS BEGIN WITH A CONVERSATION.</CmsText></span>

@@ -24,12 +24,6 @@ export default function ServicesHero() {
 
   return (
     <section className="srv-hero" aria-label="Services">
-      <div className="srv-hero-top">
-        <span className="micro-label">
-          <span className="status-dot" /> <CmsText field="hero.kicker">Services</CmsText> / THINKLAB®
-        </span>
-      </div>
-
       <h1 className="srv-hero-title" aria-label={`Services that ${OUTCOMES.join(' ')}`}>
         <span className="srv-hero-line" aria-hidden="true">
           <span>Services that</span>

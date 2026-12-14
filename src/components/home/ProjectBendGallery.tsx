@@ -447,7 +447,7 @@ export default function ProjectBendGallery({
                 <h3 className="text-[26px] font-semibold leading-tight text-[#20211f] group-hover:text-black">
                   {p.title}
                 </h3>
-                <p className="text-[18px] leading-tight text-[#3d3e39] mt-1 line-clamp-1">{p.tags}</p>
+                <p className="text-[18px] leading-tight text-[#34352f] mt-1 line-clamp-1">{p.tags}</p>
               </div>
               <ArrowUpRight className="text-[#20211f] shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
             </div>

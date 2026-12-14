@@ -152,11 +152,15 @@ function Rig({ fx }: { fx: boolean }) {
 // True while a project card ↔ hero transition covers the screen (html[data-pt]).
 const subscribePt = (cb: () => void) => {
   const mo = new MutationObserver(cb);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-pt', 'data-road'] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-pt', 'data-road', 'data-noglobe'] });
   return () => mo.disconnect();
 };
-// Also paused while the services road's opaque stage covers the screen (data-road).
-const ptActive = () => Boolean(document.documentElement.dataset.pt || document.documentElement.dataset.road);
+// Also paused while the services road's opaque stage covers the screen (data-road), and on
+// phones once the home hero is past (data-noglobe): phones show no globe.
+const ptActive = () => {
+  const d = document.documentElement.dataset;
+  return Boolean(d.pt || d.road || d.noglobe);
+};
 
 // True while the tab is in the background — no point spending GPU/CPU on an invisible frame.
 const subscribeVisibility = (cb: () => void) => {

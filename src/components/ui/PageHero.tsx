@@ -18,8 +18,7 @@ export default function PageHero({ page, kicker, title, accent, body, aside, chi
       {aside ? (
         <div className="hero-grid">
           <div className="hero-main">
-            <Reveal y={14}><span className="micro-label"><span className="status-dot" /><CmsText field="hero.kicker">{kicker}</CmsText> / THINKLAB®</span></Reveal>
-            <h1><CmsText field="hero.title" split><SplitWords text={title} /></CmsText>{accent && <><br /><span><CmsText field="hero.accent" split><SplitWords text={accent} delay={0.12} /></CmsText></span></>}</h1>
+                        <h1><CmsText field="hero.title" split><SplitWords text={title} /></CmsText>{accent && <><br /><span><CmsText field="hero.accent" split><SplitWords text={accent} delay={0.12} /></CmsText></span></>}</h1>
             {body && <Reveal y={22} delay={0.25} className="inner-hero-body"><CmsText field="hero.body">{body}</CmsText></Reveal>}
             {children}
           </div>
@@ -29,8 +28,7 @@ export default function PageHero({ page, kicker, title, accent, body, aside, chi
         </div>
       ) : (
         <>
-          <Reveal y={14}><span className="micro-label"><span className="status-dot" /><CmsText field="hero.kicker">{kicker}</CmsText> / THINKLAB®</span></Reveal>
-          <h1><CmsText field="hero.title" split><SplitWords text={title} /></CmsText>{accent && <><br /><span><CmsText field="hero.accent" split><SplitWords text={accent} delay={0.12} /></CmsText></span></>}</h1>
+                    <h1><CmsText field="hero.title" split><SplitWords text={title} /></CmsText>{accent && <><br /><span><CmsText field="hero.accent" split><SplitWords text={accent} delay={0.12} /></CmsText></span></>}</h1>
           {body && <Reveal y={22} delay={0.25} className="inner-hero-body"><CmsText field="hero.body">{body}</CmsText></Reveal>}
           {children}
         </>
