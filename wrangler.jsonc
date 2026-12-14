@@ -26,15 +26,14 @@
 			"service": "thinklab-website"
 		}
 	],
-	"r2_buckets": [
-		// Use R2 incremental cache
+	"kv_namespaces": [
+		// Use Workers KV incremental cache (replaces R2)
 		// See https://opennext.js.org/cloudflare/caching
 		{
-			"binding": "NEXT_INC_CACHE_R2_BUCKET",
-			// Create the bucket before deploying
-			// You can change the bucket name if you want
-			// See https://developers.cloudflare.com/workers/wrangler/commands/#r2-bucket-create
-			"bucket_name": "thinklab-website-opennext-cache"
+			"binding": "NEXT_INC_CACHE_KV",
+			// Create via Cloudflare Dashboard (Storage & Databases -> KV) or:
+			// npx wrangler kv namespace create NEXT_INC_CACHE_KV
+			"id": "ad7e50363ad44ba1a99b44abda482c2d"
 		}
 	],
 	"images": {
