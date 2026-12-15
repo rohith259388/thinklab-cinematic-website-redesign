@@ -66,6 +66,15 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
       <div ref={paper} className="studio-content read-paper art-paper">
         {entry.image && (
           <figure data-cms-entry="image" className="art-cover">
+            <Image
+              unoptimized={entry.image.startsWith('/api/cms-media/') || entry.image.startsWith('http')}
+              src={entry.image}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes="64px"
+              className="art-cover-fill"
+            />
             {dims(entry.imageSize).width ? (
               // Resized per device (a phone gets ~400px, not the full upload).
               <Image

@@ -8248,8 +8248,9 @@ html.js .intro-overlay {
 .art-cover {
   position: relative;
   z-index: 2;
-  width: fit-content;
-  max-width: min(1240px, 91vw);
+  /* One 16:9 frame for every article, whatever the upload's own shape. */
+  width: min(1240px, 91vw, calc(78vh * 16 / 9));
+  aspect-ratio: 16 / 9;
   margin: 0 auto;
   border-radius: 28px;
   overflow: hidden;
@@ -8258,11 +8259,21 @@ html.js .intro-overlay {
 }
 
 .art-cover img {
+  position: relative;
   display: block;
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: 78vh;
+  width: 100%;
+  height: 100%;
+  /* Never cropped: the artwork carries lettering close to its edges. */
+  object-fit: contain;
+}
+
+/* Blurred copy of the artwork behind it, filling the sides of narrower images. */
+.art-cover .art-cover-fill {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  filter: blur(28px);
+  transform: scale(1.35);
 }
 
 .art-layout {
@@ -8855,8 +8866,7 @@ html.js .intro-overlay {
   }
 
   .art-cover {
-    width: fit-content;
-    max-width: calc(100% - 28px);
+    width: calc(100% - 28px);
     margin-top: 0;
     border-radius: 20px;
   }
