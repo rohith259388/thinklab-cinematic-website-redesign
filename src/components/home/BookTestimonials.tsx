@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { Star } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
 import { TESTIMONIALS } from '@/lib/content';
@@ -215,7 +216,14 @@ export default function BookTestimonials({ projects = [] }: { projects?: Project
           {/* Cover */}
           <div data-leaf className="tb-leaf">
             <div className="tb-face tb-face--front tb-cover">
-              <span className="tb-cover-kicker">Thinklab Digital Solutions</span>
+              <Image
+                src="/images/thinklab-logo-white.png"
+                alt="Thinklab Digital Solutions"
+                width={913}
+                height={292}
+                sizes="220px"
+                className="tb-cover-logo"
+              />
               <span className="tb-cover-title">
                 In their
                 <br />

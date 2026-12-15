@@ -9477,7 +9477,12 @@ html.js .intro-overlay {
   background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent);
 }
 
-.tb-cover-kicker,
+.tb-cover-logo {
+  position: relative;
+  width: max(110px, calc(var(--pw) * .4));
+  height: auto;
+}
+
 .tb-cover-foot {
   position: relative;
   font-family: var(--font-plex), monospace;
