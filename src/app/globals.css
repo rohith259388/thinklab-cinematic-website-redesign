@@ -2033,7 +2033,8 @@ button {
 
 .service-row p {
   color: #818378;
-  font-size: max(var(--fs-floor), 9px);
+  font-size: 16px;
+  line-height: 1.5;
   margin-top: 10px;
 }
 
@@ -2413,11 +2414,6 @@ button {
 
   .service-row {
     gap: 13px;
-  }
-
-  .service-row p {
-    max-width: 240px;
-    line-height: 1.6;
   }
 
   .process-grid {
@@ -2866,11 +2862,6 @@ button {
 
   .service-row h3 {
     font-size: 21px;
-  }
-
-  .service-row p {
-    max-width: none;
-    font-size: max(var(--fs-floor), 8px);
   }
 
   .service-row>.micro-label {

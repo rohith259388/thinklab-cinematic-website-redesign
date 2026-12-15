@@ -149,7 +149,7 @@ export default async function HomePage() {
                             </CmsText>
                           </h3>
                           <div className="service-row-desc">
-                            <p className="line-clamp-2">
+                            <p>
                               <CmsText field={`home.service.${i}.desc`}>
                                 {s.description}
                               </CmsText>
