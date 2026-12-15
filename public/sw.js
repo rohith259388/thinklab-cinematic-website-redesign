@@ -3,15 +3,17 @@
  *
  *  - /_next/static/* (hashed, never change)   → cache first
  *  - images, fonts, icons                      → cache first, refreshed in background
- *  - pages (HTML navigations)                  → cached copy shown instantly,
- *                                                fresh copy fetched in background for next time
+ *  - pages (HTML navigations)                  → from the network, so published changes show at
+ *                                                once; the cached copy only when offline or slow
  *
  * Never cached: /admin, /api, CMS previews (?__cms_preview), dev HMR, non-GET,
  * cross-origin requests, and assets marked no-store / private.
  *
  * Bump VERSION to drop every cached file for all visitors.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
+// How long a page may take before a returning visitor gets their cached copy instead.
+const PAGE_TIMEOUT_MS = 4000;
 const STATIC_CACHE = `tl-static-${VERSION}`;
 const ASSET_CACHE = `tl-assets-${VERSION}`;
 const PAGE_CACHE = `tl-pages-${VERSION}`;
@@ -112,11 +114,10 @@ async function page(event) {
     if (pageCacheable(res)) event.waitUntil(put(PAGE_CACHE, key, res.clone(), pageCacheable));
     return res;
   });
-  if (cached) {
-    event.waitUntil(network.catch(() => {}));
-    return cached;
-  }
-  return network;
+  if (!cached) return network;
+  event.waitUntil(network.catch(() => {}));
+  const late = new Promise((resolve) => setTimeout(() => resolve(cached), PAGE_TIMEOUT_MS));
+  return Promise.race([network.catch(() => cached), late]);
 }
 
 self.addEventListener('fetch', (event) => {

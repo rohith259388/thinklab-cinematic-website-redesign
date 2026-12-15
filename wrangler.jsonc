@@ -34,14 +34,17 @@
 			// Create via Cloudflare Dashboard (Storage & Databases -> KV) or:
 			// npx wrangler kv namespace create NEXT_INC_CACHE_KV
 			"id": "ad7e50363ad44ba1a99b44abda482c2d"
-		},
-		{
-			// Tag cache so CMS publish (revalidatePath) invalidates pages instantly.
-			// Shares the namespace above; tag keys ("<buildId>/<tag>") never collide
-			// with incremental-cache keys ("incremental-cache/...").
-			"binding": "NEXT_TAG_CACHE_KV",
-			"id": "ad7e50363ad44ba1a99b44abda482c2d"
 		}
+	],
+	// Records CMS publishes (revalidatePath) so cached pages are rebuilt, see
+	// open-next.config.ts. Created by the deploy; nothing to set up in the dashboard.
+	"durable_objects": {
+		"bindings": [
+			{ "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+		]
+	},
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["DOShardedTagCache"] }
 	],
 	"images": {
 		// Enable image optimization

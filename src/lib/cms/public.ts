@@ -53,6 +53,9 @@ async function withQuickTimeout<T>(promise: Promise<T>, ms = 2000): Promise<T> {
 // share between requests on Cloudflare Workers. Publishing clears it in the isolate
 // that handled the publish; other isolates pick the change up within PUBLISHED_TTL_MS.
 const PUBLISHED_TTL_MS = 15_000;
+// For rendering a page that will be cached for hours: a snapshot another isolate took just
+// before a publish would otherwise be cached as if it were the new content.
+const RENDER_TTL_MS = 2_000;
 type Snapshot = { at: number; docs: Document[] };
 type RedirectSnapshot = { at: number; rules: RedirectRule[] };
 const snap = globalThis as typeof globalThis & {
@@ -162,11 +165,11 @@ export async function publicDocuments(kind: Kind) {
  * refreshes in the background). A page published moments ago must never 404 just
  * because this isolate's snapshot hasn't caught up yet.
  */
-const publishedDocumentsFresh = cache(async (): Promise<Document[] | null> => {
+const publishedDocumentsFresh = cache(async (maxAge: number = PUBLISHED_TTL_MS): Promise<Document[] | null> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return null;
   const current = snap.__cmsPublished;
-  if (current && Date.now() - current.at < PUBLISHED_TTL_MS) return current.docs;
+  if (current && Date.now() - current.at < maxAge) return current.docs;
   try {
     const docs = await fetchPublishedDocuments();
     snap.__cmsPublished = { at: Date.now(), docs };
@@ -190,7 +193,7 @@ const publishedDocumentsFresh = cache(async (): Promise<Document[] | null> => {
  */
 async function documentsForRender(): Promise<Document[] | null> {
   const building = process.env.NEXT_PHASE === 'phase-production-build';
-  const docs = await (building ? publishedDocuments() : publishedDocumentsFresh());
+  const docs = await (building ? publishedDocuments() : publishedDocumentsFresh(RENDER_TTL_MS));
   if (docs === null && (process.env.MONGODB_URI || process.env.DATABASE_URL)) {
     throw new Error('Content temporarily unavailable');
   }
