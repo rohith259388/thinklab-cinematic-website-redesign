@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { countWords, MAX_BLOG_WORDS, type Kind, type Content } from '@/lib/cms/schema';
 import ImageField from './ImageField';
 import InsightRichEditor from './InsightRichEditor';
+import { BLOG_CATEGORIES } from '@/lib/blog-categories';
 import {
   buildProjectContent,
   buildBlogContent,
@@ -36,7 +37,7 @@ export default function TemplateModal({
   // Form States
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
-  const [category, setCategory] = useState(kind === 'blog' ? 'Strategy' : '');
+  const [category, setCategory] = useState('');
   const [tags, setTags] = useState(kind === 'projects' ? 'Design · Development · Strategy' : '');
   const [image, setImage] = useState('');
   const [summary, setSummary] = useState('');
@@ -349,12 +350,9 @@ export default function TemplateModal({
                 <div className="cms-form-grid">
                   <div className="cms-form-group">
                     <label>Category</label>
-                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                      <option value="Strategy">Strategy</option>
-                      <option value="Marketing">Marketing</option>
-                      <option value="Web Development">Web Development</option>
-                      <option value="Brand Strategy">Brand Strategy</option>
-                      <option value="AI & Automation">AI & Automation</option>
+                    <select value={category} onChange={(e) => setCategory(e.target.value)} required>
+                      <option value="" disabled>Choose a category</option>
+                      {BLOG_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </div>
                   <div className="cms-form-group">

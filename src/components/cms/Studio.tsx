@@ -17,6 +17,7 @@ import { blocksToHtml } from "@/lib/cms/html-migration";
 import { baseLinks } from "./builder/shared";
 import { builtInPages } from "@/lib/cms/blocks";
 import { compressImageForUpload } from "@/lib/image-compress";
+import { BLOG_CATEGORIES, blogCategory } from "@/lib/blog-categories";
 import "./studio.css";
 import "./builder/builder.css";
 type Field = { key: string; value: string; global: boolean };
@@ -2047,7 +2048,17 @@ export default function Studio({
                         <span className="text-[10px] text-white/40">▼</span>
                       </summary>
                       <div className="space-y-4 pt-3">
-                        {field("category", "Category")}
+                        <label className="cms-field" data-edit-path="e:category">
+                          Category
+                          <select
+                            value={blogCategory(draft.category)}
+                            onChange={(e) => change({ ...draft, category: e.target.value })}
+                          >
+                            {[...new Set([...BLOG_CATEGORIES, blogCategory(draft.category)])].map((c) => (
+                              <option key={c} value={c}>{c || "Choose a category"}</option>
+                            ))}
+                          </select>
+                        </label>
                         {field("tags", "Tags, separated by commas")}
                         {field("date", "Display date")}
                         {field("source", "Original source link (optional)")}

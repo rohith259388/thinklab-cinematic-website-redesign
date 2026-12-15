@@ -8,6 +8,7 @@ import { type RedirectRule } from './redirects';
 import { projects, articles, careers } from '../live';
 import { preferWebp } from '../webp';
 import { withImageSizes } from '../image-size';
+import { blogCategory } from '../blog-categories';
 
 /**
  * The draft being previewed in Admin Studio, or null.
@@ -261,7 +262,12 @@ export async function entries(kind: 'projects' | 'blog' | 'careers', { preview: 
   }));
   const result = rows
     ? rows
-        .map((d) => ({ ...d.published!, slug: d.slug, updated: d.updated }))
+        .map((d) => ({
+          ...d.published!,
+          ...(kind === 'blog' ? { category: blogCategory(d.published!.category) } : {}),
+          slug: d.slug,
+          updated: d.updated,
+        }))
         .sort((a, b) => {
           const ai = fallback.findIndex((e) => e.slug === a.slug);
           const bi = fallback.findIndex((e) => e.slug === b.slug);

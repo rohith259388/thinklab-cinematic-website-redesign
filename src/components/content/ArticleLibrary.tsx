@@ -4,11 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { coverProps } from '@/lib/dims';
+import { BLOG_CATEGORIES } from '@/lib/blog-categories';
 type Article = { slug: string; title: string; summary?: string; image: string; imageSize?: [number, number]; alt?: string; category: string; date: string };
 export default function ArticleLibrary({ articles }: { articles: Article[] }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
-  const categories = ['All', ...new Set(articles.map(a => a.category))];
+  // Fixed order, topics with no posts hidden; any other category typed in Studio goes last.
+  const used = new Set(articles.map(a => a.category).filter(Boolean));
+  const categories = ['All', ...new Set([...BLOG_CATEGORIES.filter(c => used.has(c)), ...used])];
   const shown = articles.filter(a => (category === 'All' || a.category === category) && `${a.title} ${a.category} ${a.summary || ''}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <div className="editorial-wrap">
