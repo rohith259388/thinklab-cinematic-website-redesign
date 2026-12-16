@@ -185,12 +185,12 @@ export default function ReviewsPage() {
               </Reveal>
             )}
 
-            {/* 02..05 — 2×2 Transparent Apple Liquid Glass Review Cards */}
+            {/* 02 onwards — two columns; a leftover last card spans both */}
             <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-7 lg:gap-7">
               {gridReviews.map((review, offset) => {
                 const i = offset + 1;
                 return (
-                  <Reveal key={review.name} delay={(offset % 2) * 0.08 + 0.06} className="h-full">
+                  <Reveal key={review.name} delay={(offset % 2) * 0.08 + 0.06} className="h-full md:last:odd:col-span-2">
                     <Glass
                       id={`review-${i}`}
                       variant="clear"

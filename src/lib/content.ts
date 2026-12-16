@@ -238,36 +238,44 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
 ];
 
-export const TESTIMONIALS = [
+export const TESTIMONIALS: {
+  name: string;
+  role: string;
+  company: string;
+  quote: string;
+  /** Company logo, trimmed to the artwork, for the card's left panel. */
+  logo: string;
+  /** Panel colour for a logo that has its own solid backdrop. */
+  logoBg?: string;
+}[] = [
   {
     name: 'Jonathan Zrihen',
     role: 'CEO',
     company: 'Clarins',
+    logo: '/images/testimonials/clarins.webp',
     quote: 'They refined our brand’s digital presence and increased customer retention. The personalised strategies made a huge impact.',
   },
   {
     name: 'Laurie Kane',
     role: 'CEO',
     company: 'SolarPlus',
+    logo: '/images/testimonials/solarplus.webp',
     quote: 'Their marketing approach brought in more foot traffic and online orders. The data driven insights made all the difference.',
   },
   {
     name: 'Ollie Gordon',
     role: 'Founder',
     company: 'Local Valuers',
+    logo: '/images/testimonials/local-valuers.webp',
     quote: 'Their system improved our client engagement and lead conversions. The easy to use tools streamlined our entire sales process.',
   },
   {
     name: 'Brian White',
     role: 'MD',
     company: 'Ray White',
+    logo: '/images/testimonials/ray-white.webp',
+    logoBg: '#fee334',
     quote: 'Their platform transformed how we approach campaigns. The intuitive tools and seamless integrations saved us a lot of time.',
-  },
-  {
-    name: 'Arpan Choudhary',
-    role: 'Founder',
-    company: 'Architecture',
-    quote: 'Their platform enhanced project coordination and design workflow. The advanced tools helped us meet deadlines stress-free.',
   },
 ];
 

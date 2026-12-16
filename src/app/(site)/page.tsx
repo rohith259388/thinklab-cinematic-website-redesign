@@ -4,7 +4,6 @@ import CmsPage from "@/components/cms/Page";
 import { toProjectCard } from "@/lib/live";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ArrowUpRight, Mail, Phone, Star } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/SiteButton";
 import {
@@ -18,6 +17,7 @@ import {
 } from "@/lib/content";
 import StageSetter from "@/components/experience/StageSetter";
 import HomeJourney from "@/components/home/HomeJourney";
+import ContactBook from "@/components/home/ContactBook";
 import InsightsBento from "@/components/home/InsightsBento";
 import { entries, siteContent } from "@/lib/cms/public";
 import { CmsText } from "@/components/cms/Canvas";
@@ -31,9 +31,6 @@ const BookTestimonials = dynamic(() => import("@/components/home/BookTestimonial
 });
 const Accordion = dynamic(() => import("@/components/ui/Accordion"), {
   loading: () => <Loader minHeight={200} />,
-});
-const LeadForm = dynamic(() => import("@/components/ui/LeadForm"), {
-  loading: () => <div className="glass p-9"><Loader minHeight={420} /></div>,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -231,7 +228,7 @@ export default async function HomePage() {
             </section>
 
             {/* 4. TESTIMONIALS */}
-            <section className="testimonials-section section-pad tb-section">
+            <section className="testimonials-section section-pad">
               <div className="section-heading">
                 <h2>
                   <CmsText field="home.testimonials.title" split><SplitWords text="In their" /></CmsText>
@@ -254,8 +251,7 @@ export default async function HomePage() {
                 </Reveal>
               </div>
 
-              {/* Testimonials book: pins this whole section (heading + book in one screen) */}
-              <BookTestimonials projects={projectCards} />
+              <BookTestimonials />
             </section>
 
             {/* 5. ABOUT US */}
@@ -347,7 +343,7 @@ export default async function HomePage() {
 
             {/* 9. CONTACT */}
             <section id="contact" className="home-contact" aria-label="Contact Thinklab">
-              <div className="home-contact-intro">
+              <ContactBook>
                 <h2>
                   <CmsText field="home.contact.title" split><SplitWords text="It starts with" /></CmsText>
                   <br />
@@ -357,7 +353,7 @@ export default async function HomePage() {
                 </h2>
                 <p>
                   <CmsText field="home.contact.body">
-                    Share a few details about your project and our team will get back to you within one business day.
+                    Share a few details about your project and we’ll take it from there.
                   </CmsText>
                 </p>
                 <ul className="home-contact-lines">
@@ -376,12 +372,15 @@ export default async function HomePage() {
                     </li>
                   ))}
                 </ul>
-              </div>
-              <Reveal>
-                <Suspense fallback={<div className="glass p-9"><Loader minHeight={420} /></div>}>
-                  <LeadForm source="home" />
-                </Suspense>
-              </Reveal>
+                <div className="home-contact-next">
+                  <h3><CmsText field="home.contact.next.title">What happens next</CmsText></h3>
+                  <ol>
+                    <li><CmsText field="home.contact.next.1">We reply within one business day.</CmsText></li>
+                    <li><CmsText field="home.contact.next.2">We get to know your goals on an introductory call.</CmsText></li>
+                    <li><CmsText field="home.contact.next.3">We propose the right scope of work for you.</CmsText></li>
+                  </ol>
+                </div>
+              </ContactBook>
             </section>
           </div>
         </>

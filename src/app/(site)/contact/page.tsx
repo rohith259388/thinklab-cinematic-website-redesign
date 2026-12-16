@@ -15,7 +15,7 @@ import { SecondaryButton } from '@/components/ui/SiteButton';
 import { pageMetadata } from '@/lib/seo';
 
 const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
-  loading: () => <div className="glass p-9"><Loader minHeight={420} /></div>,
+  loading: () => <div className="lf-sheet"><Loader minHeight={420} /></div>,
 });
 
 const defaultMetadata: Metadata = pageMetadata({
@@ -42,7 +42,7 @@ export default function ContactPage() {
       <section className="mx-auto max-w-[1500px] px-5 pb-16 md:px-10 md:pb-24">
         <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
           <Reveal>
-            <Suspense fallback={<div className="glass p-9"><Loader minHeight={420} /></div>}>
+            <Suspense fallback={<div className="lf-sheet"><Loader minHeight={420} /></div>}>
               <LeadForm source="contact" />
             </Suspense>
           </Reveal>

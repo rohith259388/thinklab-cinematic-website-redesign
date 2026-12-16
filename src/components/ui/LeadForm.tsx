@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { SERVICES } from '@/lib/content';
@@ -8,10 +8,22 @@ import { SecondaryButton } from '@/components/ui/SiteButton';
 
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
+/** The sheet of paper the form is written on. */
+function Sheet({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`lf-sheet ${className}`}>{children}</div>;
+}
+
 /**
  * The final chamber — a visitor's idea re-enters the laboratory.
  */
-export default function LeadForm({ source = 'contact' }: { source?: string }) {
+export default function LeadForm({
+  source = 'contact',
+  onSent,
+}: {
+  source?: string;
+  /** Given: the caller supplies the page around the form and shows the thank-you (ContactBook). */
+  onSent?: (name: string) => void;
+}) {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [doneMsg, setDoneMsg] = useState('');
@@ -59,9 +71,14 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
         setStatus('error');
         return;
       }
+      form.reset();
+      if (onSent) {
+        setStatus('idle');
+        onSent(String(payload.name ?? '').trim());
+        return;
+      }
       setDoneMsg(json.message ?? 'The idea has been received.');
       setStatus('done');
-      form.reset();
     } catch {
       setError('We couldn’t send your message. Please check your connection and try again.');
       setStatus('error');
@@ -70,43 +87,35 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
 
   if (status === 'done') {
     return (
-      <div className="glass sheen flex flex-col items-center px-8 py-14 text-center">
-        <span className="spark-core h-12 w-12" />
-        <h3 className="mt-8 font-display text-3xl tracking-tight text-[#fcfcf7]">
-          Thanks for <em className="not-italic text-[#c5b0ff]">saying hello.</em>
-        </h3>
-        <p className="mt-4 max-w-sm text-[14.5px] leading-relaxed text-[#9a97a8]">{doneMsg}</p>
-        <SecondaryButton onClick={() => setStatus('idle')} className="mt-8">
-          Send another enquiry
-        </SecondaryButton>
-      </div>
+      <Sheet className="lf-done">
+        <h3 className="lf-title" role="status">Thanks for saying hello.</h3>
+        <p className="lf-note">{doneMsg}</p>
+        <SecondaryButton onClick={() => setStatus('idle')}>Send another enquiry</SecondaryButton>
+      </Sheet>
     );
   }
 
-  return (
-    <form onSubmit={submit} className="glass sheen p-6 md:p-9" aria-label="Project enquiry form">
-      <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.34em] text-[#7e6ff0] uppercase">LET’S START SOMETHING</p>
-      <h3 className="mt-3 font-display text-2xl tracking-tight text-[#fcfcf7] md:text-[28px]">Tell us what you have in mind.</h3>
+  const fields = (
+    <form onSubmit={submit} aria-label="Project enquiry form">
+      <h3 className="lf-title">Tell us what you have in mind.</h3>
 
-      <div className="mt-7 grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">Your name *</span>
-          <input required minLength={2} maxLength={160} name="name" className="field" placeholder="Enter your full name" autoComplete="name" />
+      <div className="lf-grid">
+        <label className="lf-label">
+          Your name *
+          <input required minLength={2} maxLength={160} name="name" className="lf-input" placeholder="Full name" autoComplete="name" />
         </label>
-        <label className="block">
-          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">Email *</span>
-          <input required type="email" name="email" className="field" placeholder="Enter your email address" autoComplete="email" />
+        <label className="lf-label">
+          Email *
+          <input required type="email" name="email" className="lf-input" placeholder="you@company.com" autoComplete="email" />
         </label>
-        <label className="block">
-          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">
-            Phone number <span className="text-[#a280ff] font-bold">*</span>
-          </span>
+        <label className="lf-label">
+          Phone number *
           <input
             required
             type="tel"
             name="phone"
-            className="field"
-            placeholder="Enter your phone number"
+            className="lf-input"
+            placeholder="Include your country code"
             autoComplete="tel"
             minLength={7}
             maxLength={25}
@@ -114,42 +123,42 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
             title="Please enter a valid phone number (at least 7 digits)"
           />
         </label>
-        <label className="block">
-          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">Company</span>
-          <input name="company" className="field" placeholder="Enter your company or brand name" autoComplete="organization" />
-        </label>
-        <label className="block sm:col-span-2">
-          <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">What can we help with?</span>
-          <select name="service" className="field" defaultValue={preselect} key={preselect}>
-            <option value="">Not sure yet, guide me</option>
-            {SERVICES.map((s) => (
-              <option key={s.id} value={s.title}>
-                {s.title}
-              </option>
-            ))}
-          </select>
+        <label className="lf-label">
+          Company
+          <input name="company" className="lf-input" placeholder="Company or brand name" autoComplete="organization" />
         </label>
       </div>
-      <label className="mt-4 block">
-        <span className="mb-2 block font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.24em] text-[#9a97a8] uppercase">The idea *</span>
+
+      <fieldset className="lf-services" key={preselect}>
+        <legend className="lf-label">What can we help with?</legend>
+        {['', ...SERVICES.map((s) => s.title)].map((title) => (
+          <label key={title} className="lf-tag">
+            <input type="radio" name="service" value={title} defaultChecked={title === preselect} />
+            <span>{title || 'Not sure yet, guide me'}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <label className="lf-label">
+        The idea *
         <textarea
           required
           name="message"
           minLength={10}
           maxLength={4000}
-          rows={5}
-          className="field resize-none"
+          rows={3}
+          className="lf-input"
           placeholder="Tell us about your project, goals and timeline"
         />
       </label>
 
       {status === 'error' && (
-        <p role="alert" className="mt-4 rounded-xl border border-[rgba(247,173,133,0.35)] bg-[rgba(247,173,133,0.08)] px-4 py-3 text-[13px] text-[#f7ad85]">
+        <p role="alert" className="lf-error">
           {error}
         </p>
       )}
 
-      <div className="mt-7 flex flex-wrap items-center gap-5">
+      <div className="lf-foot">
         <SecondaryButton
           type="submit"
           disabled={status === 'sending'}
@@ -157,8 +166,11 @@ export default function LeadForm({ source = 'contact' }: { source?: string }) {
         >
           {status === 'sending' ? 'Sending your message' : 'Send your enquiry'}
         </SecondaryButton>
-        <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.2em] text-[#9a97a8] uppercase">Response within one business day</p>
+        {/* The home page already says this in the steps beside the form. */}
+        {source !== 'home' && <p className="lf-note">We reply within one business day.</p>}
       </div>
     </form>
   );
+
+  return onSent ? fields : <Sheet>{fields}</Sheet>;
 }

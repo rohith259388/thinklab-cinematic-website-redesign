@@ -323,30 +323,171 @@ h6 {
 }
 
 /* Input surfaces */
-.field {
+/* Enquiry form (LeadForm): a sheet of paper, matching the testimonials book. */
+.lf-sheet {
+  position: relative;
+  padding: clamp(26px, 3.4vw, 52px);
+  border-radius: 14px;
+  background: #fcfcf7;
+  color: #16161d;
+  box-shadow:
+    4px 4px 0 -1px #ece9e2,
+    8px 8px 0 -2px #d8d4c8,
+    0 40px 70px -34px rgba(5, 5, 5, .6);
+}
+
+.lf-sheet .lf-corner {
+  --pw: clamp(74px, 8vw, 118px);
+  --size: 1;
+  top: 12px;
+  right: 12px;
+  transform: scaleX(-1);
+}
+
+.lf-title {
+  max-width: 11em;
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-size: clamp(28px, calc(2.5 * var(--vw)), 42px);
+  line-height: 1.04;
+  letter-spacing: -.035em;
+  color: #16161d;
+}
+
+.lf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 32px;
+  margin-top: clamp(28px, 3vw, 44px);
+}
+
+.lf-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: #34352f;
+}
+
+.lf-input {
+  display: block;
   width: 100%;
-  border-radius: 0.9rem;
-  border: 1px solid rgba(197, 176, 255, 0.14);
-  background: rgba(13, 13, 13, 0.55);
-  padding: 0.95rem 1.15rem;
-  color: var(--color-paper);
+  padding: 10px 0 11px;
+  border: 0;
+  border-bottom: 1px solid rgba(22, 22, 29, .45);
+  border-radius: 0;
   outline: none;
-  transition: border-color 0.4s var(--ease-liquid), box-shadow 0.4s var(--ease-liquid), background 0.4s var(--ease-liquid);
+  resize: none;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #16161d;
+  transition: border-color .25s, box-shadow .25s;
 }
 
-.field::placeholder {
-  color: rgba(154, 151, 168, 0.55);
+.lf-input::placeholder {
+  color: rgba(22, 22, 29, .6);
+  opacity: 1;
 }
 
-.field:focus {
-  border-color: rgba(162, 128, 255, 0.65);
-  box-shadow: 0 0 0 3px rgba(126, 111, 240, 0.18), 0 0 30px -6px rgba(126, 111, 240, 0.45);
-  background: rgba(13, 13, 13, 0.8);
+.lf-input:focus {
+  border-color: #644be2;
+  box-shadow: 0 1px 0 #644be2;
 }
 
-select.field option {
-  background: #0d0d0d;
-  color: #fcfcf7;
+/* Keep the paper colour when the browser fills a field in. */
+.lf-input:-webkit-autofill {
+  -webkit-text-fill-color: #16161d;
+  box-shadow: inset 0 0 0 100px #fcfcf7;
+}
+
+.lf-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 30px 0;
+  padding: 0;
+  border: 0;
+}
+
+.lf-services legend {
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.lf-tag {
+  position: relative;
+  cursor: pointer;
+}
+
+.lf-tag input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lf-tag span {
+  display: block;
+  padding: 10px 16px;
+  border: 1px solid rgba(22, 22, 29, .28);
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1.2;
+  color: #34352f;
+  transition: background .25s, border-color .25s, color .25s;
+}
+
+.lf-tag:hover span {
+  border-color: #644be2;
+  color: #644be2;
+}
+
+.lf-tag input:checked + span {
+  background: #644be2;
+  border-color: #644be2;
+  color: #fff;
+}
+
+.lf-tag input:focus-visible + span {
+  outline: 2px solid #644be2;
+  outline-offset: 3px;
+}
+
+.lf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 32px;
+}
+
+.lf-note {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #34352f;
+}
+
+.lf-error {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fbe9e3;
+  font-size: 15px;
+  color: #8f2d13;
+}
+
+.lf-done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+@media (max-width: 640px) {
+  .lf-grid { grid-template-columns: 1fr; gap: 22px; }
+  .lf-title { padding-right: 56px; }
 }
 
 /* Grain overlay for cinematic texture */
@@ -6184,49 +6325,42 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
 /* ── Home page contact section ─────────────────────────────────────── */
 .home-contact {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: start;
-  margin: 0 20px clamp(40px, 5vw, 80px);
-  padding: clamp(40px, 5vw, 72px) 4vw;
-  border-radius: 20px;
-  background:
-    radial-gradient(90% 70% at 0% 0%, rgba(126, 111, 240, 0.16), transparent 60%),
-    #0d0c14;
-  color: #eff0ea;
-  overflow: hidden;
+  margin: 0;
+  padding: clamp(28px, 4vw, 56px) 4vw clamp(48px, 5vw, 80px);
+  color: #16161d;
+  /* Sideways only: the book's cover swings up out of the panel as it turns. */
+  overflow-x: clip;
 }
 
 .home-contact-intro .micro-label {
-  color: #a280ff;
+  color: #644be2;
 }
 
 .home-contact-intro h2 {
   margin-top: 22px;
   font-family: var(--font-display);
-  font-size: clamp(38px, calc(4.4 * var(--vw)), 72px);
+  font-size: clamp(36px, calc(4.2 * var(--vw)), 68px);
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
 .home-contact-intro h2 .muted {
-  color: #8d8a99;
+  color: #6b6978;
 }
 
 .home-contact-intro>p {
-  margin-top: 24px;
+  margin-top: 20px;
   max-width: 420px;
   font-size: 15px;
   line-height: 1.65;
-  color: rgba(239, 240, 234, 0.72);
+  color: #34352f;
 }
 
 .home-contact-lines {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 36px;
+  gap: 12px;
+  margin-top: 28px;
 }
 
 .home-contact-lines a {
@@ -6234,18 +6368,52 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   align-items: center;
   gap: 14px;
   font-size: 15px;
-  color: #fcfcf7;
+  color: #16161d;
   transition: color .3s;
   word-break: break-all;
 }
 
 .home-contact-lines a:hover {
-  color: #c5b0ff;
+  color: #644be2;
 }
 
 .home-contact-lines .micro-label {
-  color: #9a97a8;
+  color: #5c5a66;
   word-break: normal;
+}
+
+.home-contact-next {
+  max-width: 420px;
+  margin-top: clamp(28px, 3vw, 44px);
+  padding-top: 22px;
+  border-top: 1px solid rgba(22, 22, 29, .14);
+}
+
+.home-contact-next h3 {
+  font-size: 20px;
+  letter-spacing: -.02em;
+}
+
+.home-contact-next ol {
+  margin-top: 14px;
+  counter-reset: step;
+}
+
+.home-contact-next li {
+  display: flex;
+  gap: 16px;
+  padding: 7px 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #34352f;
+  counter-increment: step;
+}
+
+.home-contact-next li::before {
+  content: counter(step);
+  flex: none;
+  width: 1ch;
+  color: #644be2;
 }
 
 .home-contact-icon {
@@ -6253,24 +6421,43 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(162, 128, 255, 0.3);
-  background: rgba(24, 10, 64, 0.35);
-  color: #c5b0ff;
+  border: 1px solid rgba(126, 111, 240, 0.3);
+  background: rgba(126, 111, 240, 0.1);
+  color: #644be2;
 }
 
-@media (max-width: 1000px) {
-  .home-contact {
-    grid-template-columns: 1fr;
+/* Two-column home page enquiry: matter on the left, paper form sheet on the right. */
+.home-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 4.5vw, 72px);
+  max-width: 1360px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.home-contact-form {
+  min-width: 0;
+}
+
+.home-contact-intro h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 960px) {
+  .home-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
   }
 }
 
 @media (max-width: 700px) {
   .home-contact {
-    margin: 0 12px 40px;
-    padding: 36px 18px;
+    margin: 0;
+    padding: 32px 18px 48px;
   }
 }
 
@@ -9517,6 +9704,16 @@ html.js .intro-overlay {
   justify-content: center;
   gap: calc(var(--pw) * .06);
   text-align: center;
+  background:
+    radial-gradient(90% 60% at 0% 0%, rgba(162, 128, 255, .24), transparent 68%),
+    #180a40;
+  box-shadow: inset 0 0 0 1px rgba(197, 176, 255, .14);
+  color: #fcfcf7;
+}
+
+.tb-page--left .tb-folio,
+.tb-page--left .tb-client-kicker {
+  color: #c5b0ff;
 }
 
 .tb-page--left::after {
@@ -9534,6 +9731,61 @@ html.js .intro-overlay {
   font-size: max(9px, calc(var(--pw) * .018));
   letter-spacing: .1em;
   color: #9a97a8;
+}
+
+/* Corner flourishes: outer corners only (the spine side carries the gutter shadow). One large
+   and one small per page, swapped across the spread, so it reads hand-drawn. */
+.tb-corner {
+  position: absolute;
+  width: calc(var(--pw) * var(--size));
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  stroke: #7e6ff0;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.tb-corner--top { top: calc(var(--pw) * .025); }
+.tb-corner--bottom { bottom: calc(var(--pw) * .025); }
+.tb-page--left .tb-corner { left: calc(var(--pw) * .025); stroke: #ece9e2; }
+.tb-page--right .tb-corner { right: calc(var(--pw) * .025); }
+.tb-page--left .tb-corner--top,
+.tb-page--right .tb-corner--bottom { --size: .27; }
+.tb-page--left .tb-corner--bottom,
+.tb-page--right .tb-corner--top { --size: .19; }
+.tb-page--left .tb-corner--bottom { transform: scaleY(-1); }
+.tb-page--right .tb-corner--top { transform: scaleX(-1); }
+.tb-page--right .tb-corner--bottom { transform: scale(-1); }
+
+.tb-corner > path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1s cubic-bezier(.45, 0, .2, 1);
+}
+
+.tb-corner > path:nth-child(2) { transition-delay: .25s; }
+.tb-corner > path:nth-child(3) { transition-delay: .35s; }
+.tb-corner > path:nth-child(4) { transition-delay: .45s; }
+
+.tb-corner-dots {
+  fill: #a280ff;
+  stroke: none;
+  opacity: 0;
+  transition: opacity .5s .9s;
+}
+
+.tb-page--left .tb-corner-dots { fill: #fff; }
+.is-drawn .tb-corner,
+.is-drawn .tb-corner-dots { opacity: 1; }
+.is-drawn .tb-corner > path { stroke-dashoffset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-corner,
+  .tb-corner > path,
+  .tb-corner-dots { transition: none; }
 }
 
 /* Left page: the client */
@@ -9569,15 +9821,15 @@ html.js .intro-overlay {
   width: 58%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(120% 120% at 30% 20%, #a280ff 0%, #7e6ff0 45%, #644be2 100%);
-  box-shadow: 0 24px 50px -26px rgba(100, 75, 226, .7), inset 0 2px 0 rgba(255, 255, 255, .35);
+  background: #fcfcf7;
+  box-shadow: 0 24px 50px -22px rgba(22, 22, 29, .55);
 }
 
 .tb-monogram span {
   font-size: calc(var(--pw) * .17);
   font-weight: 500;
   letter-spacing: -.04em;
-  color: #fff;
+  color: #7e6ff0;
 }
 
 .tb-client {
@@ -9598,7 +9850,6 @@ html.js .intro-overlay {
   font-size: max(9px, calc(var(--pw) * .02));
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: #644be2;
 }
 
 /* Right page: the review */
@@ -9609,12 +9860,23 @@ html.js .intro-overlay {
 }
 
 .tb-quote {
-  flex: 1;
-  margin: calc(var(--pw) * .05) 0 0;
-  font-size: clamp(13px, calc(var(--pw) * .056), 30px);
-  line-height: 1.28;
-  letter-spacing: -.02em;
+  margin: auto 0;
+  font-size: calc(max(14px, var(--pw) * .078) * var(--qs, 1));
+  line-height: 1.16;
+  letter-spacing: -.03em;
   color: #16161d;
+}
+
+/* Large opening quote mark, on its own line above the words. The glyph only fills the top
+   quarter of its em box, so the height is set to the mark plus a small gap. */
+.tb-quote::before {
+  content: "“";
+  display: block;
+  height: .38em;
+  margin: -.08em 0 0 -.01em;
+  font-size: calc(var(--pw) * .42);
+  line-height: 1;
+  color: #a280ff;
 }
 
 .tb-by {
@@ -9623,6 +9885,7 @@ html.js .intro-overlay {
   gap: 3px;
   padding-top: calc(var(--pw) * .035);
   margin-bottom: calc(var(--pw) * .04);
+  margin-right: calc(var(--pw) * .2); /* clear of the corner flourish */
   border-top: 1px solid rgba(22, 22, 29, .12);
 }
 
@@ -9731,7 +9994,7 @@ html.js .intro-overlay {
   }
 
   .tb-quote {
-    line-height: 1.38;
+    line-height: 1.24;
   }
 }
 
@@ -9869,6 +10132,161 @@ html.js .intro-overlay {
 
   .tb-section .tb-stage {
     --pw: min(47vw, 300px, calc((100svh - 440px) / 1.6));
+  }
+}
+
+/* Desktop and mobile testimonials: clean infinite scrolling cards (no book, corners, or numbers). */
+.tp-track {
+  display: flex;
+  gap: clamp(16px, 2vw, 26px);
+  width: 100vw;
+  margin: 28px 0 0 calc(50% - 50vw);
+  padding: 8px clamp(20px, 4vw, 56px) 36px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.tp-track.is-dragging {
+  cursor: grabbing;
+}
+
+.tp-track::-webkit-scrollbar { display: none; }
+
+.tp-page {
+  position: relative;
+  display: grid;
+  flex: 0 0 min(820px, 80vw);
+  grid-template-columns: 40% minmax(0, 1fr);
+  min-height: 400px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 26px;
+  /* Lilac curve in the bottom-right corner, over the card's white. */
+  background:
+    radial-gradient(circle at 100% 100%, #d9ccff 0, #efe9ff 149px, transparent 150px) #fff;
+  color: #16161d;
+  box-shadow: 0 22px 34px -24px rgba(22, 22, 29, .45);
+}
+
+.tp-brand {
+  display: grid;
+  place-items: center;
+  border-radius: 19px;
+  background: #f1edff;
+}
+
+.tp-brand > div {
+  position: relative;
+  width: 76%;
+  height: 160px;
+}
+
+.tp-brand img { object-fit: contain; }
+
+.tp-page figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 28px 32px 26px 44px;
+}
+
+.tp-mark {
+  flex: none;
+  width: 48px;
+  height: 36px;
+  color: #644be2;
+}
+
+.tp-page blockquote {
+  margin: 22px 0 26px;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+}
+
+.tp-page figcaption {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  color: #34352f;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+/* Short rule between the review and the person. */
+.tp-page figcaption::before {
+  content: "";
+  width: 44px;
+  height: 2px;
+  margin-bottom: 20px;
+  background: #7e6ff0;
+}
+
+.tp-page figcaption b {
+  color: #16161d;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tp-count {
+  position: absolute;
+  right: 28px;
+  bottom: 30px;
+  font-size: 16px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .tp-track {
+    gap: 14px;
+    margin-top: 22px;
+    padding: 4px 20px 34px;
+  }
+
+  /* Stacked: beside the review, a wide logo would be too small to read. */
+  .tp-page {
+    flex-basis: min(86vw, 440px);
+    grid-template-rows: 128px 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 6px;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 100% 100%, #d9ccff 0, #efe9ff 99px, transparent 100px) #fff;
+  }
+
+  .tp-brand { border-radius: 17px; }
+
+  .tp-brand > div {
+    width: 62%;
+    height: 92px;
+  }
+
+  .tp-page figure { padding: 22px 18px 18px; }
+
+  .tp-mark {
+    width: 36px;
+    height: 27px;
+  }
+
+  .tp-page blockquote {
+    margin: 16px 0 22px;
+    font-size: 21px;
+  }
+
+  .tp-page figcaption::before { margin-bottom: 16px; }
+
+  .tp-count {
+    right: 22px;
+    bottom: 24px;
   }
 }
 
