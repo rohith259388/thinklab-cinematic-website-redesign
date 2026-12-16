@@ -5,7 +5,7 @@
  *
  * Forward: the clicked card itself opens to fill the viewport — drawn with the gallery's own
  * WebGL card shader, so it starts from exactly where and how the card sits (including its 3D
- * bend near the top of the screen) and straightens as it grows. The logo glides into its hero
+ * roll near the top and bottom of the screen) and straightens as it grows. The logo glides into its hero
  * position, the route changes underneath, and the layer dissolves over the identical hero.
  *
  * Back: the reverse — the layer covers the hero, the gallery is restored at the scroll position
@@ -33,15 +33,16 @@ import type * as THREE_NS from 'three';
 import { gsap } from '@/lib/gsap';
 import { hasWebGL } from '@/components/experience/WebGLGate';
 import {
-  BEND_DEPTH,
   CAM_Z,
   CARD_FRAG,
   CARD_PAD,
   CARD_RADIUS,
   CARD_VERT,
-  bendRange,
+  fadeRange,
   isDarkLogoCard,
   isProjectCover,
+  rollPoint,
+  rollShape,
 } from './cardShader';
 
 type OpenPayload = { slug: string; href: string; image?: string; bent?: boolean; cover?: boolean; dark?: boolean };
@@ -132,13 +133,8 @@ const lerpInsets = (a: Insets, b: Insets, t: number): Insets => ({
   bottom: lerp(a.bottom, b.bottom, t),
   left: lerp(a.left, b.left, t),
 });
-/** Bend amount 0..1 of a point at this screen y — the vertex shader's smoothstep. */
-const bendK = (screenY: number) => {
-  const H = window.innerHeight;
-  const [e0, e1] = bendRange(H);
-  const x = Math.min(1, Math.max(0, (H / 2 - screenY - e0) / (e1 - e0)));
-  return x * x * (3 - 2 * x);
-};
+/** Depth and fade of a point at this screen y on the gallery's rollers. */
+const rollAt = (screenY: number) => rollPoint(window.innerHeight / 2 - screenY, window.innerHeight);
 
 /**
  * Where the card sits on screen and how its logo is framed. Cards drawn by the WebGL gallery use
@@ -258,13 +254,15 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
             uIns: { value: new THREE.Vector4(CARD_PAD, CARD_PAD, CARD_PAD, CARD_PAD) },
             uVel: { value: 0 },
             uTime: { value: 0 },
-            uBend: { value: new THREE.Vector2(...bendRange(window.innerHeight)) },
+            uFade: { value: new THREE.Vector2(...fadeRange(window.innerHeight)) },
+            uRoll: { value: new THREE.Vector4(...rollShape(window.innerHeight)) },
             uBg: { value: new THREE.Color('#ffffff') },
             uFog: { value: new THREE.Color(PAGE_BG) },
             uScrimColor: { value: new THREE.Color('#0a0714') },
           },
         });
         const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 32, 32), mat);
+        mesh.frustumCulled = false; // the shader moves it
         scene.add(mesh);
         renderer.compile(scene, camera); // no shader-compile hitch on the first animated frame
         glRef.current = { THREE, renderer, scene, camera, mesh, mat, textures: new Map() };
@@ -344,7 +342,8 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
       camera.aspect = W / H;
       camera.fov = (2 * Math.atan(H / 2 / CAM_Z) * 180) / Math.PI;
       camera.updateProjectionMatrix();
-      (mat.uniforms.uBend.value as THREE_NS.Vector2).set(...bendRange(H));
+      (mat.uniforms.uFade.value as THREE_NS.Vector2).set(...fadeRange(H));
+      (mat.uniforms.uRoll.value as THREE_NS.Vector4).set(...rollShape(H));
     }
     const x = lerp(m.card.x, 0, t);
     const y = lerp(m.card.y, 0, t);
@@ -393,10 +392,11 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
 
     // Approximate bend (only used if WebGL failed here after the gallery bent its cards).
     const u = 1 - t;
-    const kTop = m.bent ? bendK(card.y) : 0;
-    const kBot = m.bent ? bendK(card.y + card.h) : 0;
-    const zTop = -BEND_DEPTH * kTop * u;
-    const zBot = -BEND_DEPTH * kBot * u;
+    const flat = { z: 0, k: 0 };
+    const { z: rollTop, k: kTop } = m.bent ? rollAt(card.y) : flat;
+    const { z: rollBot, k: kBot } = m.bent ? rollAt(card.y + card.h) : flat;
+    const zTop = rollTop * u;
+    const zBot = rollBot * u;
     if (Math.abs(zTop) + Math.abs(zBot) > 0.05) {
       const slope = (zBot - zTop) / Math.max(1, h);
       const z0 = zTop - slope * (y - vp.h / 2);

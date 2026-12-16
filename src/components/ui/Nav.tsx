@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Plus, X } from 'lucide-react';
 import { NAV, BRAND, SERVICES } from '@/lib/content';
 import LiquidGlass from '@/components/ui/LiquidGlass';
+import ServicesMegaMenu from '@/components/ui/ServicesMegaMenu';
 
 /** Relative luminance (0–1) of an `rgb()/rgba()` colour, or null if mostly transparent. */
 function luminance(color: string): number | null {
@@ -64,10 +65,8 @@ export default function Nav() {
   // on any navigation (link, back button) without an effect.
   const [dropAt, setDropAt] = useState<string | null>(null);
   const drop = dropAt === pathname;
-  const [dropSeen, setDropSeen] = useState(false);
   const setDrop = (open: boolean) => {
     setDropAt(open ? pathname : null);
-    if (open) setDropSeen(true);
   };
 
   // Desktop bar: Home is the logo and Contact is "Let's talk", so the bar
@@ -223,35 +222,7 @@ export default function Nav() {
                   onKeyDown={(e) => { if (e.key === 'Escape') setDrop(false); }}
                 >
                   {link}
-                  <div className="bar-drop-panel" aria-label="Services">
-                    <div className="bar-drop-cards">
-                      {SERVICES.map((s) => (
-                        <Link
-                          key={s.id}
-                          href={`/services/${s.id}`}
-                          className="bar-drop-card"
-                          aria-current={pathname === `/services/${s.id}` ? 'page' : undefined}
-                          onClick={() => setDrop(false)}
-                        >
-                          <span className="bar-drop-thumb">
-                            {/* Loaded when the menu is first opened, so a closed menu costs nothing. */}
-                            {dropSeen && <Image src={s.image} alt="" width={1600} height={1200} sizes="128px" />}
-                          </span>
-                          <span>
-                            <strong>{s.title}</strong>
-                            <small>{s.tagline}</small>
-                          </span>
-                        </Link>
-                      ))}
-                      <Link href="/contact" className="bar-drop-card bar-drop-card--help" onClick={() => setDrop(false)}>
-                        <span className="bar-drop-thumb"><ArrowUpRight size={24} aria-hidden="true" /></span>
-                        <span>
-                          <strong>Book a strategy call</strong>
-                          <small>Not sure where to start?</small>
-                        </span>
-                      </Link>
-                    </div>
-                  </div>
+                  <ServicesMegaMenu pathname={pathname} onNavigate={() => setDrop(false)} />
                 </div>
               );
             })}

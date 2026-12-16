@@ -12,10 +12,11 @@ import {
   CARD_VERT,
   CARD_FRAG,
   CAM_Z,
-  BEND_DEPTH,
   CARD_PAD,
   CARD_RADIUS,
-  bendRange,
+  fadeRange,
+  rollShape,
+  rollPoint,
   isDarkLogoCard,
   isProjectCover,
 } from '@/components/transition/cardShader';
@@ -129,7 +130,8 @@ export default function ProjectBendGallery({
     const geo = new THREE.PlaneGeometry(1, 1, 32, 32);
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin('anonymous');
-    const bend = new THREE.Vector2(...bendRange(H));
+    const fade = new THREE.Vector2(...fadeRange(H));
+    const roll = new THREE.Vector4(...rollShape(H));
 
     const items: Item[] = [];
     visualRefs.current.forEach((el, i) => {
@@ -158,7 +160,8 @@ export default function ProjectBendGallery({
           },
           uVel: { value: 0 },
           uTime: { value: 0 },
-          uBend: { value: bend },
+          uFade: { value: fade },
+          uRoll: { value: roll },
           uBg: { value: new THREE.Color(isCover || isDark ? '#120d21' : cardBg) },
           uFog: { value: new THREE.Color(pageBg) },
           uScrimColor: { value: new THREE.Color('#0a0714') },
@@ -166,6 +169,7 @@ export default function ProjectBendGallery({
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.visible = false;
+      mesh.frustumCulled = false; // the shader moves it; visibility is set per frame below
       scene.add(mesh);
       items.push({
         el,
@@ -230,7 +234,8 @@ export default function ProjectBendGallery({
       camera.aspect = W / H;
       camera.fov = (2 * Math.atan(H / 2 / camZ) * 180) / Math.PI;
       camera.updateProjectionMatrix();
-      bend.set(...bendRange(H));
+      fade.set(...fadeRange(H));
+      roll.set(...rollShape(H));
     };
     window.addEventListener('resize', onResize);
 
@@ -262,7 +267,8 @@ export default function ProjectBendGallery({
       let anyVisible = false;
       items.forEach((it, i) => {
         const r = it.el.getBoundingClientRect();
-        const off = r.bottom < -300 || r.top > H + 300;
+        const margin = Math.max(300, H * 0.3); // the bottom roll shows cards a little early
+        const off = r.bottom < -margin || r.top > H + margin;
         it.mesh.visible = !off;
         if (off) return;
         anyVisible = true;
@@ -279,28 +285,28 @@ export default function ProjectBendGallery({
         u.uVel.value = vel;
         u.uTime.value = t;
 
-        // Project the DOM text with the exact same camera + bend as the WebGL card,
-        // so it recedes toward the same vanishing point (viewport centre) in the same direction.
-        // Glue the text to the card's projected bottom edge (same math as the vertex shader),
-        // so it moves, shrinks and fades exactly with the card instead of drifting on its own.
+        // Carry the DOM text over the same rollers with the same camera as the WebGL card: its
+        // top and bottom edges are projected like the card's, so it stays glued to the card,
+        // shrinks and foreshortens with it, and fades out as it turns away.
         if (it.textEl) {
-          const textTop = r.bottom + 16; // untransformed layout top (mt-4 below the card)
+          const textH = it.textEl.offsetHeight;
           const bx = r.left + r.width / 2 - W / 2;
           const by = H / 2 - r.bottom; // world y of the card's bottom edge
-          const k = THREE.MathUtils.smoothstep(by, bend.x, bend.y);
           const ripple = Math.sin((bx - by) * 0.02 - t * 2.0) * 14.0 * Math.min(Math.abs(vel), 1.0);
-          const z = -BEND_DEPTH * k + ripple;
+          const top = rollPoint(by - 16, H); // mt-4 below the card
+          const bot = rollPoint(by - 16 - textH, H);
 
-          if (k > 0.001 || Math.abs(ripple) > 0.05) {
-            const s = camZ / (camZ - z); // perspective scale at the card's bottom edge
-            const projLeft = W / 2 + (r.left - W / 2) * s;
-            const projBottom = H / 2 + (r.bottom - H / 2) * s;
-            const dx = projLeft - r.left;
-            const dy = projBottom + 16 * s - textTop;
+          if (top.k > 0.001 || bot.z < -0.05 || Math.abs(ripple) > 0.05) {
+            const sTop = camZ / (camZ - top.z - ripple); // perspective scale at each edge
+            const sBot = camZ / (camZ - bot.z - ripple);
+            const s = (sTop + sBot) / 2;
+            const squash = textH ? (top.y * sTop - bot.y * sBot) / textH : s;
+            const dx = W / 2 + (r.left - W / 2) * s - r.left;
+            const dy = H / 2 - top.y * sTop - (r.bottom + 16);
             it.textEl.style.transformOrigin = '0 0';
-            it.textEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`;
-            const fade = (1 - 0.85 * k) * (1 - THREE.MathUtils.smoothstep(k, 0.85, 1));
-            it.textEl.style.opacity = `${Math.max(0, fade)}`;
+            it.textEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s}, ${Math.max(0, squash)})`;
+            const facing = THREE.MathUtils.smoothstep(squash / s, 0.15, 0.6);
+            it.textEl.style.opacity = `${(1 - 0.85 * top.k) * (1 - THREE.MathUtils.smoothstep(top.k, 0.85, 1)) * facing}`;
           } else {
             it.textEl.style.transform = 'none';
             it.textEl.style.opacity = '1';
@@ -436,7 +442,7 @@ export default function ProjectBendGallery({
               )}
             </div>
 
-            {/* Content text container: follows 3D perspective bend backwards without detaching or shifting upward */}
+            {/* Content text container: carried over the rollers with its card (see the frame loop) */}
             <div
               ref={(el) => {
                 textRefs.current[i] = el;
