@@ -222,7 +222,7 @@ export default function Nav() {
                   onKeyDown={(e) => { if (e.key === 'Escape') setDrop(false); }}
                 >
                   {link}
-                  <ServicesMegaMenu pathname={pathname} onNavigate={() => setDrop(false)} />
+                  <ServicesMegaMenu open={drop} pathname={pathname} onNavigate={() => setDrop(false)} />
                 </div>
               );
             })}
