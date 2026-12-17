@@ -9,8 +9,8 @@
  * For public pages this layer:
  *   1. answers from the region's edge cache without starting Next.js, refreshing the copy in
  *      the background once it is FRESH_MS old, so publishes still appear almost at once;
- *   2. otherwise renders through the service binding to this same worker, as a separate
- *      invocation that can be retried when it runs out of CPU or is cut off half-way;
+ *   2. otherwise renders in a separate invocation of this same worker, which can be retried
+ *      when it runs out of CPU or is cut off half-way;
  *   3. as a last resort serves the last good copy of the page from Workers KV.
  *
  * Signed-in editors, CMS previews, /admin, /api and anything that isn't a plain page view go
@@ -26,10 +26,17 @@ const APEX_HOST = 'thinklabdigitalsolutions.com';
 const INNER = 'x-tl-render'; // marks our own render requests, so they aren't intercepted again
 const FRESH_MS = 15_000;
 const EDGE_TTL_S = 7 * 24 * 60 * 60;
-const ATTEMPTS = 4;
+// Wait before each render attempt. The first goes through the service binding, which is quick
+// but runs on this same machine; if that isolate is cold, instant retries all fail with it.
+// The others go through the public address, so they can land on an isolate that is warm.
+const ATTEMPT_DELAYS_MS = [0, 50, 250, 600, 1200, 2000];
+// The only request headers a page depends on. Nothing personal is passed on, as the result is
+// shared between visitors.
+const FORWARD = ['accept', 'user-agent', 'sec-fetch-dest', 'rsc', 'next-url', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch'];
 // One KV write per page per day at most: the free plan has 1,000 writes a day in total.
 const BACKUP_EVERY_MS = 24 * 60 * 60 * 1000;
-const BACKUP_PREFIX = 'last-good:';
+const BACKUP_PREFIX = 'last-good:2:';
+const BACKUP_TTL_S = 60 * 24 * 60 * 60;
 
 // Query parameters that only track where a visitor came from; the page is the same without them.
 const TRACKING = /^(utm_\w+|gclid|gbraid|wbraid|fbclid|msclkid|igshid|srsltid|ref)$/;
@@ -59,30 +66,45 @@ function cacheKey(request, url, env) {
   return key.href;
 }
 
-/** A complete answer: an invocation that dies mid-stream otherwise looks like a short 200. */
-function isComplete(response, body) {
+/**
+ * A usable answer. An invocation killed mid-stream looks like a short or empty 200, and one
+ * killed while loading its code can leave an isolate that answers 405 to every page.
+ */
+function isGood(response, body) {
+  if (response.status >= 500 || response.status === 405) return false;
   if (response.status !== 200) return true;
+  if (!body.byteLength) return false;
   if (!(response.headers.get('content-type') || '').includes('text/html')) return true;
   return new TextDecoder().decode(body.slice(-64)).trimEnd().endsWith('</html>');
 }
 
 /** Renders the page in its own invocation, retrying failures. Null when every attempt failed. */
 async function render(request, url, env) {
-  const headers = new Headers(request.headers);
-  headers.set(INNER, '1');
-  // A cached copy is shared, so it must be a full answer, not a 304 for this one browser.
-  headers.delete('if-none-match');
-  headers.delete('if-modified-since');
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+  const headers = new Headers({ [INNER]: '1', 'accept-encoding': 'identity' });
+  for (const name of FORWARD) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+  for (const [attempt, delay] of ATTEMPT_DELAYS_MS.entries()) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     try {
-      const response = await env.WORKER_SELF_REFERENCE.fetch(new Request(url, { headers, redirect: 'manual' }));
+      const inner = new Request(url, { headers, redirect: 'manual' });
+      const viaPublic = attempt > 0 && url.hostname === PROD_HOST;
+      const response = await (viaPublic ? fetch(inner) : env.WORKER_SELF_REFERENCE.fetch(inner));
       const body = await response.arrayBuffer();
-      if (response.status < 500 && isComplete(response, body)) return { response, body };
+      if (isGood(response, body)) return { response: withoutTransport(response), body };
     } catch {
-      // Out of CPU or cut off: try again, the isolate is usually warm by now.
+      // Out of CPU or cut off: try again.
     }
   }
   return null;
+}
+
+/** The body has been read in full, so headers about how it was sent no longer apply. */
+function withoutTransport(response) {
+  const headers = new Headers(response.headers);
+  for (const name of ['content-encoding', 'content-length', 'transfer-encoding', 'cf-ray', 'cf-cache-status', 'server', 'date', 'nel', 'report-to', 'alt-svc']) headers.delete(name);
+  return { status: response.status, headers };
 }
 
 function isStorable(response) {
@@ -108,7 +130,7 @@ async function store(key, url, { response, body }, env) {
   const existing = await kv.getWithMetadata(name, 'stream');
   await existing.value?.cancel();
   if (Date.now() - (existing.metadata?.at || 0) < BACKUP_EVERY_MS) return;
-  await kv.put(name, body, { metadata: { at: Date.now(), type } });
+  await kv.put(name, body, { metadata: { at: Date.now(), type }, expirationTtl: BACKUP_TTL_S });
 }
 
 /** The page is gone: drop every copy, so it can't come back from a cache. */

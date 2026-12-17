@@ -24,12 +24,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: 325993927136-77ovcct1qf1j8l3mfqukg9guqq0tdnmn.apps.googleusercontent.com
-      # No prerendered pages are uploaded (see open-next.config.ts), so load the main pages
-      # once to have them rendered from the CMS before visitors arrive.
-      - name: Warm the main pages
+      # No prerendered pages are uploaded (see open-next.config.ts), so load every page in the
+      # sitemap once: it is rendered from the CMS and saved before visitors and Google arrive.
+      - name: Warm all pages
         continue-on-error: true
+        timeout-minutes: 8
         run: |
           sleep 20
-          for p in / /blog /projects /services /about /reviews /careers /contact; do
-            curl -sS -o /dev/null --max-time 60 -w "%{http_code} %{time_total}s $p\n" "https://www.thinklabdigitalsolutions.com$p"
-          done
+          curl -sS --retry 5 --retry-all-errors --max-time 60 https://www.thinklabdigitalsolutions.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' > urls.txt
+          wc -l < urls.txt
+          xargs -P 3 -I{} curl -sS -f -o /dev/null --retry 4 --retry-delay 3 --retry-all-errors --max-time 60 -w "%{http_code} %{time_total}s {}\n" {} < urls.txt
