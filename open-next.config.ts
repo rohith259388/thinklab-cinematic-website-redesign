@@ -20,6 +20,9 @@ incrementalCache.name = "thinklab-kv-regional";
 
 export default defineCloudflareConfig({
 	incrementalCache,
+	// Answer cached pages before the Next.js server is loaded: loading it alone can use up the
+	// free plan's 10ms of CPU (see cloudflare-worker.mjs).
+	enableCacheInterception: true,
 	// Rebuilds a cached page in the background once its `revalidate` time has passed
 	// (6 hours, set in src/app/(site)/layout.tsx; CMS publishes refresh pages at once).
 	queue: memoryQueue,

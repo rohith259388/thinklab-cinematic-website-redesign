@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     url: 'https://www.thinklabdigitalsolutions.com',
     siteName: 'Thinklab Digital Solutions',
     type: 'website',
+    // A plain file, not a generated opengraph-image.tsx: drawing it per request ran the
+    // Cloudflare Worker out of CPU, so link previews often got an error instead.
+    images: [{ url: '/images/og-default.png', width: 1200, height: 630, alt: 'Thinklab Digital Solutions' }],
   },
   twitter: {
     card: 'summary_large_image',

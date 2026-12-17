@@ -15,6 +15,10 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  ];
  if(process.env.MONGODB_URI || process.env.DATABASE_URL){const lists=await Promise.all(['page','projects','blog','careers'].map(k=>publicDocuments(k as 'page'|'projects'|'blog'|'careers')));
   // Keep the built-in list if the database did not answer, instead of publishing an empty sitemap.
-  if(lists.every(Boolean)){routes=lists.flatMap(list=>list!.filter(d=>!d.published?.archive).map(d=>({path:documentPath(d),lastmod:d.updated||undefined})));}}
+  if(lists.every(Boolean)){
+   const fromCms=lists.flatMap(list=>list!.filter(d=>!d.published?.archive).map(d=>({path:documentPath(d),lastmod:d.updated||undefined})));
+   // The service landing pages live in code, not in the CMS, so they must be added here too.
+   const known=new Set(fromCms.map(r=>r.path));
+   routes=[...fromCms,...LANDING_PAGES.filter(p=>!known.has(p.href)).map(p=>({path:p.href}))];}}
  return [...routes,...serviceDetails.map(p=>({path:`/services/${p.slug}`,lastmod:undefined as string|undefined}))].map(({path,lastmod})=>({url:origin+path,lastModified:lastmod,changeFrequency:'monthly' as const,priority:path==='/'?1:.7}));
 }

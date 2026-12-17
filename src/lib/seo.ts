@@ -62,7 +62,7 @@ export function pageMetadata({
   title,
   description,
   path,
-  image = '/opengraph-image',
+  image = '/images/og-default.png',
 }: {
   title: string;
   description: string;

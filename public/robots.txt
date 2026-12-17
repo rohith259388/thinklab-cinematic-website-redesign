@@ -1,0 +1,8 @@
+User-Agent: *
+Allow: /
+Allow: /api/cms-media/
+Disallow: /api/
+Disallow: /admin
+Disallow: /*?__cms_preview=
+
+Sitemap: https://www.thinklabdigitalsolutions.com/sitemap.xml

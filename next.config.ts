@@ -39,6 +39,14 @@ const nextConfig: NextConfig = {
       ['/case-studies/amigohelp-ai', '/projects/amigo-ai'],
       ['/blog/digital-marketing-agency-in-vijayawada', '/blog/best-digital-marketing-agency-in-vijayawada'],
       ['/careers/web-developer-intern', '/careers/web-developer-vijayawada'],
+      // Old addresses Google still has, whose project now lives under a new slug.
+      ['/case-studies/clarins', '/projects/clarins-australia-seo-ads'],
+      ['/projects/clarins', '/projects/clarins-australia-seo-ads'],
+      ['/case-studies/all-aces', '/projects/all-aces-australia'],
+      ['/case-studies/sell-buy-legal', '/projects/s-b-legal-australia'],
+      // The share image used to be generated at these addresses.
+      ['/opengraph-image', '/images/og-default.png'],
+      ['/twitter-image', '/images/og-default.png'],
     ];
     const entries = [
       ...data.projects.filter(p => !p.archive).map(p => [new URL(p.source).pathname, `/projects/${p.slug}`]),

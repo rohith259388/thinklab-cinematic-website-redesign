@@ -1,6 +1,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
+	// Wraps .open-next/worker.js: edge cache, retries and a last-good copy for public pages.
+	"main": "cloudflare-worker.mjs",
 	"name": "thinklab-website",
 	"account_id": "3e435eb64685de19ce88077319828541",
 	"compatibility_date": "2026-10-30",
@@ -46,6 +47,8 @@
 	"migrations": [
 		{ "tag": "v1", "new_sqlite_classes": ["DOShardedTagCache"] }
 	],
+	// Names the running deployment, so pages cached from an older one are never served.
+	"version_metadata": { "binding": "CF_VERSION_METADATA" },
 	"images": {
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image

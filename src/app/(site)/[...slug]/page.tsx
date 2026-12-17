@@ -53,6 +53,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: page.canonical || undefined },
-    openGraph: { title, description, url: page.canonical || undefined, images: ['/opengraph-image'] },
+    openGraph: { title, description, url: page.canonical || undefined, images: ['/images/og-default.png'] },
   };
 }

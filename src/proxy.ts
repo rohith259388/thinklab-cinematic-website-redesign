@@ -11,13 +11,13 @@ const PUBLIC_ADMIN_PATHS = ['/admin/login', '/admin/register'];
 const KNOWN_NON_ROUTES = new Set(['/sitemap_index.xml', '/llms.txt']);
 
 // Single-segment paths that are real routes, not the CMS catch-all — every src/app/*
-// root file convention (robots.ts, sitemap.ts, opengraph-image.tsx, twitter-image.tsx)
+// root file convention (sitemap.ts)
 // plus the real static page folders. Confirmed the hard way: without this, the new
-// check below 404s robots.txt, sitemap.xml, opengraph-image and twitter-image too.
+// check below 404s sitemap.xml too. (robots.txt is a static file in public/.)
 const STATIC_TOP_LEVEL_ROUTES = new Set([
   'about', 'admin', 'blog', 'careers', 'contact', 'hammer-time', 'projects', 'reviews', 'services',
   'digital-marketing-agency', 'social-media-marketing', 'content-marketing', 'social-media-agency', 'reels-shorts', 'video-editing',
-  'robots.txt', 'sitemap.xml', 'opengraph-image', 'twitter-image',
+  'robots.txt', 'sitemap.xml',
 ]);
 
 const NOT_FOUND_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Page not found | Thinklab</title><meta name="robots" content="noindex"/></head><body style="margin:0;display:flex;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:#050505;color:#fcfcf7;font-family:system-ui,sans-serif;text-align:center;padding:1.5rem"><p style="font-family:monospace;font-size:0.85rem;letter-spacing:0.2em;text-transform:uppercase;opacity:0.5">404</p><h1 style="font-size:1.5rem;font-weight:500;margin:0">Page not found</h1><p style="max-width:24rem;opacity:0.7;margin:0">The page you're looking for doesn't exist or may have moved.</p><a href="/" style="margin-top:0.5rem;text-decoration:underline;color:#fcfcf7">Back to home</a></body></html>`;

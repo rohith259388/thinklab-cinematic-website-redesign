@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = SEO_TITLE_OVERRIDES[slug] || normalizeTitle(entry.title);
   const description = entry.summary.slice(0, 160);
   const path = `/services/${slug}`;
-  return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, images: ['/opengraph-image'] } };
+  return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, images: ['/images/og-default.png'] } };
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;
