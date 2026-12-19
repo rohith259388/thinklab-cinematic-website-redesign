@@ -73,7 +73,7 @@ const px = (id: number, w = 1600) =>
 
 export const LANDING_IMG = {
   social: {
-    hero: "/images/landing/social-hero.jpg",
+    hero: "/images/landing/social-media-marketing-hero.webp",
     intro: px(7481393, 1400),
     strategy: px(6592358, 800),
     planning: px(7583440, 800),
@@ -86,7 +86,7 @@ export const LANDING_IMG = {
     work3: px(12811301, 1400),
   },
   content: {
-    hero: px(9040555, 1400),
+    hero: "/images/landing/content-marketing-hero.webp",
     workspace: px(8085942, 2200),
     svc1: px(4271613, 700),
     svc2: px(4271611, 700),
@@ -97,7 +97,7 @@ export const LANDING_IMG = {
     article5: px(1766604, 1000),
   },
   agency: {
-    hero: px(6883801, 2400),
+    hero: "/images/landing/social-media-agency-hero.webp",
     intro: px(39204845, 1400),
     cap1: px(39219951, 900),
     cap2: px(15141512, 900),
@@ -142,7 +142,7 @@ export const LANDING_IMG = {
     cta: px(39694481, 2200),
   },
   digital: {
-    hero: "/images/landing/digital-hero.jpg",
+    hero: "/images/landing/digital-marketing-agency-hero.webp",
     intro: px(6803525, 2400),
     smm: px(6333757, 1200),
     cm: px(6392984, 1200),
@@ -166,6 +166,9 @@ export const SERVICE_WORK_ALT: Record<string, string> = {
   "crm-services": "Sales pipeline board with leads moving from new to won",
   "strategic-planning": "Yearly growth roadmap with five workstreams across four quarters",
   "pr-events": "Event seating plan, invitation with check-in code and promotion channels",
+  "seo-company-vijayawada": "Organic clicks chart, site health score and keyword ranking gains",
+  "google-ads-agency-vijayawada": "Live Google Ads campaigns for search, display, YouTube, Performance Max and remarketing",
+  "social-media-marketing-agency-vijayawada": "Monthly social media content calendar beside an Instagram post",
 };
 
 /**
@@ -213,6 +216,26 @@ export const SERVICE_PROJECTS: Record<string, string[]> = {
   ],
   "workflow-automation": ["amigo-ai"],
   "strategic-planning": ["udyaan-projects", "bliss-valley", "bhaskara-homes-by-pvr-group", "reform-studios", "avocado-brownies"],
+  "seo-company-vijayawada": [
+    "elevex-rentals",
+    "clarins-australia-seo-ads",
+    "sandhatri-amaraone",
+    "urbanfit-gym",
+    "all-aces-australia",
+    "s-b-legal-australia",
+    "lcmb-electricals",
+    "just-in-time-electricals",
+  ],
+  "google-ads-agency-vijayawada": [
+    "clarins-australia-seo-ads",
+    "clarins",
+    "sandhatri-amaraone",
+    "urbanfit-gym",
+    "all-aces-australia",
+    "s-b-legal-australia",
+    "bliss-valley",
+    "bhaskara-homes-by-pvr-group",
+  ],
 };
 
 /**

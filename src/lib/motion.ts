@@ -73,8 +73,8 @@ export const HOME_KEYS: HomeKey[] = [
   { at: 0.15, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.32 },
   // SERVICES 01–04 and finale — the same globe, only turning. No later formation stages.
   { at: 0.95, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.32 },
-  // Finale: the globe keeps turning at full brightness (no dimming).
-  { at: 1.0, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.6, camY: -0.1, spin: 0.32 },
+  // Finale: the globe keeps turning at full brightness in the same frame as the orbit.
+  { at: 1.0, stage: 3.0, melt: 1, bulb: 0, lattice: 1, flow: 0.55, warmth: 0.3, dim: 0, camZ: 9.4, camY: 0.05, spin: 0.32 },
 ];
 
 const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);

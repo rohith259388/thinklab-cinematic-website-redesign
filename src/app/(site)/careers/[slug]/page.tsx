@@ -4,7 +4,7 @@ import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/cms/public";
 import { withSafeHtml } from '@/lib/cms/safe-html';
 import JobTemplate from "@/components/content/JobTemplate";
-import { BRAND } from "@/lib/content";
+import { BRAND, CAREERS_OPEN } from "@/lib/content";
 import { isoDate, stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 // Prebuild every published, non-archived entry (archived ones only redirect away).
@@ -96,33 +96,37 @@ export default async function Page({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
-            {
-              "@context": "https://schema.org",
-              "@type": "JobPosting",
-              title: entry.title,
-              description: descriptionHtml || entry.summary,
-              datePosted: isoDate(entry.date),
-              employmentType,
-              hiringOrganization: {
-                "@type": "Organization",
-                name: BRAND.name,
-                sameAs: "https://www.thinklabdigitalsolutions.com/",
-                url: "https://www.thinklabdigitalsolutions.com/",
-                logo: "https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png",
-              },
-              jobLocation: city
-                ? {
-                    "@type": "Place",
-                    address: {
-                      "@type": "PostalAddress",
-                      streetAddress: officeDetail,
-                      addressLocality: city,
-                      addressRegion: CITY_REGION[city],
-                      addressCountry: "IN",
+            ...(CAREERS_OPEN
+              ? [
+                  {
+                    "@context": "https://schema.org",
+                    "@type": "JobPosting",
+                    title: entry.title,
+                    description: descriptionHtml || entry.summary,
+                    datePosted: isoDate(entry.date),
+                    employmentType,
+                    hiringOrganization: {
+                      "@type": "Organization",
+                      name: BRAND.name,
+                      sameAs: "https://www.thinklabdigitalsolutions.com/",
+                      url: "https://www.thinklabdigitalsolutions.com/",
+                      logo: "https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png",
                     },
-                  }
-                : undefined,
-            },
+                    jobLocation: city
+                      ? {
+                          "@type": "Place",
+                          address: {
+                            "@type": "PostalAddress",
+                            streetAddress: officeDetail,
+                            addressLocality: city,
+                            addressRegion: CITY_REGION[city],
+                            addressCountry: "IN",
+                          },
+                        }
+                      : undefined,
+                  },
+                ]
+              : []),
             breadcrumbSchema([
               { name: "Careers", path: "/careers" },
               { name: entry.title, path: `/careers/${slug}` },

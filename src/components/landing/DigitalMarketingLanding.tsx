@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ClientOrbit from "@/components/ui/ClientOrbit";
 import { LANDING_IMG, landingPathFor, type ClientLogo } from "@/lib/landing-pages";
+import WallHero from "./WallHero";
 import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
 
 const testimonial = landingTestimonial(0);
@@ -33,30 +34,13 @@ const faqs: QA[] = [
 export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[] }) {
   return (
     <div className="lp-root">
-      {/* HERO — asymmetric */}
-      <section className="relative overflow-hidden bg-lp-ink">
-        <div className="pointer-events-none absolute right-0 top-0 h-[700px] w-[700px] rounded-full bg-lp-lav/10 blur-[160px]" />
-        <div className="relative mx-auto grid min-h-[85vh] max-w-[1440px] gap-12 px-6 pb-20 pt-28 md:px-10 md:pb-24 md:pt-32 lg:grid-cols-12 lg:items-center">
-          <div className="animate-lp-rise lg:col-span-7">
-            <Eyebrow className="text-lp-lav">Digital Marketing Agency</Eyebrow>
-            <h1 className="mt-6 text-[12.5vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[112px]">
-              Turn your digital presence into your next <span className="text-lp-lav">advantage.</span>
-            </h1>
-            <div className="mt-9 flex flex-col items-start gap-7">
-              <p className="max-w-lg text-lg leading-relaxed text-lp-cream/65">
-                Your audience is online. Your competitors are online. Your next opportunity is online too. We bring creativity, strategy and digital expertise together to help your business build a stronger presence.
-              </p>
-              <Btn>Let&apos;s Talk Growth</Btn>
-            </div>
-          </div>
-          <div className="relative lg:col-span-5">
-            <div className="relative overflow-hidden rounded-t-[200px] rounded-b-[32px]">
-              <img src={LANDING_IMG.digital.hero} alt="Creative agency team planning a campaign in a modern studio" className="animate-lp-kenburns aspect-[4/5] w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-lp-ink/70 via-transparent to-transparent" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <WallHero
+        wall="digital-marketing-agency"
+        title="Digital Marketing"
+        accent="Agency"
+        lead="Turn your digital presence into your next advantage. We bring creativity, strategy and digital expertise together to help your business build a stronger presence."
+        cta="Let's Talk Growth"
+      />
 
       {/* 02 INTRO */}
       <section data-light-surface className="bg-lp-cream text-lp-ink">

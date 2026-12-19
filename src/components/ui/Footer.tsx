@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CmsText, CmsLink } from "@/components/cms/Canvas";
 import { ArrowUpRight } from "lucide-react";
-import { BRAND, NAV, SERVICES } from "@/lib/content";
+import { BRAND, LOCAL_SERVICES, NAV, SERVICES } from "@/lib/content";
 import { LANDING_PAGES } from "@/lib/landing-pages";
 
 export default function Footer() {
@@ -90,13 +90,19 @@ export default function Footer() {
         <div className="footer-landing-links">
           <span className="micro-label">
             <CmsText global field="footer.specialties.heading">
-              SOLUTIONS
+              RESOURCES
             </CmsText>
           </span>
           <div className="footer-links-list">
             {LANDING_PAGES.map((p) => (
               <Link key={p.key} href={p.href}>
                 {p.label}
+                <ArrowUpRight size={14} />
+              </Link>
+            ))}
+            {LOCAL_SERVICES.map((s) => (
+              <Link key={s.id} href={`/services/${s.id}`}>
+                {s.title}
                 <ArrowUpRight size={14} />
               </Link>
             ))}

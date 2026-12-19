@@ -124,7 +124,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // before hydration on purpose, so its className never matches the server HTML.
     // This only silences that one attribute check on <html>, not its children.
     <html lang="en" className={leagueSpartan.variable} suppressHydrationWarning>
-      <body className="grain overflow-x-clip bg-[#050505] text-[#fcfcf7]">
+      <body className="overflow-x-clip bg-[#050505] text-[#fcfcf7]">
         {/*
           Runs synchronously before paint. Without it the intro overlay stays
           display:none (see .intro-overlay in globals.css), so the real page is what

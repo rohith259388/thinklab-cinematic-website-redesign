@@ -12,7 +12,7 @@ type ServiceLink = {
 
 type ServiceGroup = {
   title: string;
-  /** Rendered 3D loop: /public/videos/menu/<scene>.mp4, with its first frame as <scene>.webp. */
+  /** Rendered 3D loop: /public/videos/menu/<scene>.mp4, with its first frame as <scene>.webp. Cached for 30 days: raise ?v= below when a file changes. */
   scene: string;
   items: ServiceLink[];
 };
@@ -119,8 +119,8 @@ export default function ServicesMegaMenu({
             >
               <div className="dd-stage" aria-hidden="true">
                 <video
-                  src={warm ? `/videos/menu/${group.scene}.mp4` : undefined}
-                  poster={warm ? `/videos/menu/${group.scene}.webp` : undefined}
+                  src={warm ? `/videos/menu/${group.scene}.mp4?v=2` : undefined}
+                  poster={warm ? `/videos/menu/${group.scene}.webp?v=2` : undefined}
                   width={720}
                   height={450}
                   preload="auto"

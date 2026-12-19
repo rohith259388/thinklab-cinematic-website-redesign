@@ -1,6 +1,7 @@
 'use client';
 
 import { LANDING_IMG } from "@/lib/landing-pages";
+import WallHero from "./WallHero";
 import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
 
 const testimonial = landingTestimonial(3);
@@ -38,37 +39,14 @@ const faqs: QA[] = [
 
 export default function ContentMarketingLanding() {
   return (
-    <div data-light-surface className="lp-root bg-lp-cream text-lp-ink">
-      {/* HERO — editorial masthead */}
-      <section data-light-surface className="relative bg-lp-cream text-lp-ink">
-        <div className="mx-auto max-w-[1440px] px-6 pt-28 md:px-10 md:pt-32">
-          <div className="grid gap-12 pb-24 lg:grid-cols-12 lg:gap-16">
-            <div className="animate-lp-rise flex flex-col justify-between lg:col-span-7">
-              <div>
-                <Eyebrow className="text-lp-ink/50">Content Marketing</Eyebrow>
-                <h1 className="mt-10 text-[12vw] font-black leading-[0.9] tracking-[-0.045em] sm:text-7xl xl:text-[112px]">
-                  Don&apos;t just create content. <span className="font-lp-serif font-normal italic tracking-[-0.02em] text-[#7a5bc7]">Create a reason to remember.</span>
-                </h1>
-              </div>
-              <div className="mt-14 flex flex-col items-start gap-8 border-t border-lp-ink/15 pt-10">
-                <p className="max-w-xl text-lg leading-relaxed text-lp-ink/65">
-                  Good content gets attention. Great content builds trust. We develop meaningful content strategies that help your brand communicate, connect and stay relevant.
-                </p>
-                <Btn variant="dark">Create With Us</Btn>
-              </div>
-            </div>
-            <div className="relative lg:col-span-5">
-              <div className="group overflow-hidden rounded-[6px]">
-                <img src={LANDING_IMG.content.hero} alt="Writer planning content with notebook and laptop" className="animate-lp-kenburns aspect-[3/4] w-full object-cover lg:aspect-auto lg:h-[720px]" />
-              </div>
-              <p className="mt-3 flex justify-between text-xs text-lp-ink/45">
-                <span className="font-lp-serif text-base italic">Fig. 1 · The draft before the story.</span>
-                <span>p. 02</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="lp-root">
+      <WallHero
+        wall="content-marketing"
+        title="Content"
+        accent="Marketing"
+        lead="Don't just create content. Create a reason to remember. We develop meaningful content strategies that help your brand communicate, connect and stay relevant."
+        cta="Create With Us"
+      />
 
       {/* 02 BRAND STORY — typography-led */}
       <section data-light-surface className="border-t border-lp-ink/10 bg-lp-cream text-lp-ink">

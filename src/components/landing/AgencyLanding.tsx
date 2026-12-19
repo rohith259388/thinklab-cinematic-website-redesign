@@ -1,6 +1,7 @@
 'use client';
 
 import { LANDING_IMG } from "@/lib/landing-pages";
+import WallHero from "./WallHero";
 import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
 
 const testimonial = landingTestimonial(2);
@@ -38,26 +39,13 @@ const faqs: QA[] = [
 export default function AgencyLanding() {
   return (
     <div className="lp-root">
-      {/* HERO — full-width cinematic */}
-      <section className="relative h-screen min-h-[680px] overflow-hidden bg-lp-ink">
-        <img src={LANDING_IMG.agency.hero} alt="Creative team reviewing a campaign together in a studio" className="animate-lp-kenburns absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-lp-ink via-lp-ink/55 to-lp-ink/30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-lp-ink/80 via-lp-ink/20 to-transparent" />
-        <div className="relative mx-auto flex h-full max-w-[1440px] flex-col justify-end px-6 pb-16 md:px-10 md:pb-24">
-          <div className="animate-lp-rise max-w-4xl">
-            <Eyebrow className="text-lp-lav">Your Social Media Growth Partner</Eyebrow>
-            <h1 className="mt-8 text-[12vw] font-black leading-[0.92] tracking-[-0.045em] sm:text-7xl xl:text-[108px]">
-              Your brand deserves more than just another post.
-            </h1>
-          </div>
-          <div className="mt-10 flex flex-col items-start gap-8 border-t border-lp-cream/15 pt-8">
-            <p className="max-w-xl text-lg leading-relaxed text-lp-cream/75">
-              It deserves a presence people recognise, content people engage with and a strategy that moves your business forward.
-            </p>
-            <Btn>Work With Our Team</Btn>
-          </div>
-        </div>
-      </section>
+      <WallHero
+        wall="social-media-agency"
+        title="Social Media"
+        accent="Agency"
+        lead="Your brand deserves more than just another post. It deserves a presence people recognise, content people engage with and a strategy that moves your business forward."
+        cta="Work With Our Team"
+      />
 
       {/* 02 INTRO */}
       <section data-light-surface className="bg-lp-cream text-lp-ink">
@@ -206,7 +194,7 @@ export default function AgencyLanding() {
       </section>
 
       {/* 08 CTA */}
-      <section id="contact" className="lp-grain relative overflow-hidden bg-[#1b1229]">
+      <section id="contact" className="relative overflow-hidden bg-[#1b1229]">
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lp-lav/20 blur-[160px]" />
         <div className="relative mx-auto max-w-[1440px] px-6 py-32 text-center md:px-10 md:py-48">
           <Reveal>

@@ -8,6 +8,8 @@ import {
   ArrowUpRight,
   BookOpen,
   Bot,
+  Compass,
+  Database,
   Gauge,
   Layers,
   LayoutTemplate,
@@ -20,7 +22,9 @@ import {
   Search,
   Share2,
   ShoppingCart,
+  Sparkles,
   Target,
+  TrendingUp,
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
@@ -71,6 +75,23 @@ const JOURNEY_SERVICES = SERVICES.slice(0, CHAPTERS.length).map((s) => ({
   title: s.title.replace('Workflow/AI', 'Workflow / AI'),
   offerings: (OFFERINGS[s.id] ?? s.capabilities.map((c) => ({ title: c, description: '' }))).slice(0, 4),
 }));
+const SERVICE_ICONS: Record<string, LucideIcon> = {
+  'digital-marketing': TrendingUp,
+  'website-development': Monitor,
+  'brand-strategy': Palette,
+  'workflow-automation': Workflow,
+  'crm-services': Database,
+  'strategic-planning': Compass,
+  'pr-events': Sparkles,
+};
+const ALL_SERVICES: Offering[] = SERVICES.map((s) => ({
+  icon: SERVICE_ICONS[s.id] ?? Sparkles,
+  title: s.title.replace('Workflow/AI', 'Workflow / AI'),
+  description: s.summary,
+  href: `/services/${s.id}`,
+}));
+const ORBIT_SLOTS = Array.from({ length: Math.max(4, ALL_SERVICES.length) }, (_, i) => i);
+const FINALE_FACE = JOURNEY_SERVICES.length;
 const TOTAL = String(SERVICES.length).padStart(2, '0');
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -189,6 +210,8 @@ export default function HomeJourney() {
     const SPEED = reduced ? 0 : 0.18; // radians per second
     let drift = 0;
     let scrollRot = 0;
+    let slotStep = 4;
+    let finaleBlend = 0;
     let last = performance.now();
     let raf = 0;
     let lockOn = false;
@@ -199,21 +222,34 @@ export default function HomeJourney() {
       last = now;
       drift += dt * SPEED;
       const rot = -Math.PI / 2 + drift + scrollRot;
+      const inFinale = activeFace === FINALE_FACE;
+      const targetCount = inFinale ? ALL_SERVICES.length : 4;
+      const lerp = Math.min(1, dt * 8);
+      slotStep += (targetCount - slotStep) * lerp;
+      finaleBlend += ((inFinale ? 1 : 0) - finaleBlend) * lerp;
 
       const small = narrow.matches;
+      const stickyShift = Math.max(0, H - el.getBoundingClientRect().bottom);
       const cx = W / 2;
-      const cy = H * (small ? 0.56 : 0.5);
+      const cy = H * (small ? (inFinale ? 0.34 : 0.56) : 0.5) + stickyShift;
       // Approximate on-screen radius of the globe (camera framing in motion.ts).
       const R = small ? Math.min(W * 0.36, H * 0.2) : H * 0.3;
       // A tilted ring: wide and flat, so its far side passes behind the globe.
-      // Wide enough to sweep well past the globe; the service text sits below it.
-      const rx = small ? W * 0.44 : Math.min(W * 0.26, R * 1.7);
-      const ry = rx * (small ? 0.42 : 0.28);
+      // Expands slightly in the finale so all 7 services have clean breathing room.
+      const rxBase = Math.min(W * 0.26, R * 1.7);
+      const rxWide = Math.min(W * 0.34, R * 2.15);
+      const rx = small ? W * 0.44 : rxBase + (rxWide - rxBase) * finaleBlend;
+      const ry = rx * (small ? 0.42 : 0.28 + 0.04 * finaleBlend);
 
       const tc = Math.cos(TILT);
       const ts = Math.sin(TILT);
       slots.forEach((card, j) => {
-        const th = rot + (j * TAU) / 4;
+        if (!inFinale && j >= 4) {
+          card.style.opacity = '0';
+          card.style.visibility = 'hidden';
+          return;
+        }
+        const th = rot + (j * TAU) / slotStep;
         const sin = Math.sin(th);
         const lx = rx * Math.cos(th);
         const ly = ry * sin;
@@ -269,7 +305,7 @@ export default function HomeJourney() {
       if (i === activeFace) return;
       const first = activeFace < 0;
       activeFace = i;
-      faces.forEach((list) => list.forEach((f, k) => f.toggleAttribute('data-active', k === i)));
+      faces.forEach((list) => list.forEach((f) => f.toggleAttribute('data-active', Number(f.dataset.face) === i)));
       if (first) return;
       // Make the change obvious: each card glows and flips its new text in, one after another.
       slots.forEach((slot, j) => {
@@ -294,6 +330,13 @@ export default function HomeJourney() {
         raf = requestAnimationFrame(loop);
       }
     };
+
+    const onStageScroll = () => {
+      const active = lock.style.visibility !== 'hidden' && el.getBoundingClientRect().bottom > 0;
+      setLockOn(active);
+      if (active) placeOrbit(performance.now());
+    };
+    window.addEventListener('scroll', onStageScroll, { passive: true });
 
     const st = ScrollTrigger.create({
       trigger: el,
@@ -356,16 +399,22 @@ export default function HomeJourney() {
           if (noGlobe) document.documentElement.dataset.noglobe = '1';
           else delete document.documentElement.dataset.noglobe;
         }
-        const span = clamp01((p - CHAPTERS[0].at + 0.02) / 0.04) * (1 - clamp01((p - CHAPTERS[3].out) / 0.04));
+        const span = clamp01((p - CHAPTERS[0].at + 0.02) / 0.04);
         lock.style.visibility = span <= 0.001 ? 'hidden' : 'visible';
         lock.style.opacity = span.toFixed(3);
-        setLockOn(span > 0.001);
-        if (!lockOn) placeOrbit(performance.now());
+        const visible = span > 0.001 && el.getBoundingClientRect().bottom > 0;
+        setLockOn(visible);
+        if (!visible) placeOrbit(performance.now());
+
+        const railVis = 1 - clamp01((p - CHAPTERS[3].out) / 0.04);
+        rail.style.opacity = railVis.toFixed(3);
+        rail.style.visibility = railVis <= 0.001 ? 'hidden' : 'visible';
 
         let idx = 0;
         for (let i = 1; i < CHAPTERS.length; i++) idx += smooth(clamp01((p - CHAPTERS[i].at + 0.03) / 0.05));
 
-        const active = Math.round(idx);
+        const finaleAt = clamp01((p - CHAPTERS[3].out + 0.005) / 0.03);
+        const active = finaleAt >= 0.5 ? FINALE_FACE : Math.round(idx);
         showFace(active);
         railItems.forEach((item, i) => {
           const from = CHAPTERS[i].at;
@@ -374,7 +423,7 @@ export default function HomeJourney() {
           item.toggleAttribute('data-active', i === active);
         });
 
-        // Finale: small kicker → "This is" → the name, rising one after another.
+        // Finale: kicker -> brand name -> CTA, rising one after another over the rotating 7-service orbit.
         let any = 0;
         finItems.forEach((item, i) => {
           const a = smooth(clamp01((p - 0.93 - i * 0.012) / 0.03));
@@ -395,6 +444,7 @@ export default function HomeJourney() {
 
     return () => {
       window.removeEventListener('thinklab:ready', onReady);
+      window.removeEventListener('scroll', onStageScroll);
       st.kill();
       ro.disconnect();
       lockOn = false;
@@ -502,8 +552,8 @@ export default function HomeJourney() {
             </Link>
           </nav>
 
-          {/* Four cards orbit the globe; each holds one offering per service and shows the active one. */}
-          {[0, 1, 2, 3].map((j) => (
+          {/* Orbiting slots: 4 show the active service's offerings in chapters 0..3; all 7 show every service in the finale. */}
+          {ORBIT_SLOTS.map((j) => (
             <div
               key={j}
               ref={(n) => {
@@ -511,13 +561,13 @@ export default function HomeJourney() {
               }}
               className="orbit-card"
             >
-              {JOURNEY_SERVICES.map((s, i) => {
+              {j < 4 && JOURNEY_SERVICES.map((s, i) => {
                 const o = s.offerings[j];
                 if (!o) return null;
                 return (
                   <Link
                     key={s.id}
-                    data-face
+                    data-face={i}
                     data-active={i === 0 ? '' : undefined}
                     href={o.href ?? `/services/${s.id}`}
                     className="orbit-card-face"
@@ -539,6 +589,26 @@ export default function HomeJourney() {
                   </Link>
                 );
               })}
+              {ALL_SERVICES[j] && (() => {
+                const svc = ALL_SERVICES[j]!;
+                return (
+                  <Link
+                    key={`service-${svc.title}`}
+                    data-face={FINALE_FACE}
+                    href={svc.href ?? '/services'}
+                    className="orbit-card-face"
+                  >
+                    <span className="orbit-card-dot" aria-hidden="true" />
+                    {svc.icon && (
+                      <span className="orbit-card-icon" aria-hidden="true">
+                        <svc.icon size={26} strokeWidth={1.6} />
+                      </span>
+                    )}
+                    <span className="orbit-card-title">{svc.title}</span>
+                    {svc.description && <span className="orbit-card-desc">{svc.description}</span>}
+                  </Link>
+                );
+              })()}
             </div>
           ))}
 
@@ -551,9 +621,6 @@ export default function HomeJourney() {
               className="journey-service"
               style={{ visibility: 'hidden' }}
             >
-              <span data-fade className="micro-label journey-service-kicker">
-                Service {s.index} / {TOTAL} · {s.layer}
-              </span>
               <h3 className="journey-service-title" aria-label={s.title}>
                 {s.title.split(' ').map((word, w) => (
                   <span key={w} className="journey-word" aria-hidden="true">
@@ -606,9 +673,6 @@ export default function HomeJourney() {
         <div ref={finale} className="journey-finale" style={{ visibility: 'hidden' }}>
           <span data-fin className="micro-label journey-finale-kicker" style={{ opacity: 0 }}>
             <CmsText field="hero.finale.kicker">ONE IDEA. INFINITE POSSIBILITIES.</CmsText>
-          </span>
-          <span data-fin className="journey-finale-lead" style={{ opacity: 0 }}>
-            <CmsText field="hero.finale.lead">This is</CmsText>
           </span>
           <span data-fin className="journey-finale-name" style={{ opacity: 0 }}>
             <CmsText field="hero.finale.name">Thinklab Digital Solutions</CmsText>

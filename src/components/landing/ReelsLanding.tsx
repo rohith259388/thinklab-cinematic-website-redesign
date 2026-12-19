@@ -67,12 +67,12 @@ export default function ReelsLanding() {
   return (
     <div className="lp-root bg-black">
       {/* HERO — full-screen cinematic */}
-      <section className="relative h-screen min-h-[700px] overflow-hidden">
+      <section className="relative h-[calc(100svh+28px)] min-h-[728px] overflow-hidden max-[700px]:h-[calc(100svh+20px)] max-[700px]:min-h-[720px]">
         <img src={LANDING_IMG.reels.hero} alt="Videographer operating a cinema camera in a production studio" className="animate-lp-kenburns absolute inset-0 h-full w-full object-cover object-[70%_center]" />
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40" />
         {/* viewfinder */}
-        <div className="pointer-events-none absolute inset-6 hidden md:block md:inset-10 md:top-28">
+        <div className="pointer-events-none absolute inset-6 hidden md:block md:inset-10 md:bottom-14 md:top-28">
           {["left-0 top-0 border-l border-t", "right-0 top-0 border-r border-t", "left-0 bottom-0 border-l border-b", "right-0 bottom-0 border-r border-b"].map((c) => (
             <span key={c} className={`absolute h-8 w-8 border-lp-cream/50 ${c}`} />
           ))}
@@ -81,7 +81,7 @@ export default function ReelsLanding() {
           </div>
           <div className="absolute bottom-4 right-10 text-xs font-bold tracking-[0.2em] text-lp-cream/50">9:16 · 4K · 24FPS</div>
         </div>
-        <div className="relative mx-auto flex h-full max-w-[1440px] items-center px-6 md:px-16">
+        <div className="relative mx-auto flex h-full max-w-[1440px] items-center px-6 pb-[28px] max-[700px]:pb-[20px] md:px-16">
           <div className="animate-lp-rise max-w-3xl">
             <Eyebrow className="text-lp-lav">Short-Form Video Marketing</Eyebrow>
             <h1 className="mt-8 text-[15vw] font-black leading-[0.86] tracking-[-0.05em] sm:text-8xl xl:text-[140px]">

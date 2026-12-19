@@ -495,13 +495,19 @@ const SLIDES = 8;
 const CELL_W = 512;
 const CELL_H = 288;
 
+function siteFontFamily() {
+  if (typeof window === 'undefined') return 'sans-serif';
+  return getComputedStyle(document.body).fontFamily || 'sans-serif';
+}
+
 /** Eight 16:9 marketing visuals in the site palette, drawn once into one texture. */
 function billboardAtlas() {
   const c = document.createElement('canvas');
   c.width = CELL_W * 4;
   c.height = CELL_H * 2;
   const g = c.getContext('2d')!;
-  const font = (w: number, px: number) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const family = siteFontFamily();
+  const font = (w: number, px: number) => `${w} ${px}px ${family}`;
   const round = (x: number, y: number, w: number, h: number, r: number) => {
     g.beginPath();
     if (g.roundRect) g.roundRect(x, y, w, h, r);
@@ -988,6 +994,7 @@ function signAtlas() {
   c.width = cw * n;
   c.height = ch;
   const g = c.getContext('2d')!;
+  const family = siteFontFamily();
   SERVICES.forEach((svc, i) => {
     const x0 = i * cw;
     const grd = g.createLinearGradient(0, 0, 0, ch);
@@ -1001,12 +1008,12 @@ function signAtlas() {
     g.fillStyle = band;
     g.fillRect(x0, 0, cw, 8);
     g.fillStyle = '#c9b8ff';
-    g.font = '600 18px system-ui, sans-serif';
+    g.font = `600 18px ${family}`;
     g.fillText('SERVICE', x0 + 22, 46);
     g.fillStyle = '#ffffff';
-    g.font = '700 128px system-ui, sans-serif';
+    g.font = `700 128px ${family}`;
     g.fillText(svc.index, x0 + 16, 190);
-    g.font = '600 29px system-ui, sans-serif';
+    g.font = `600 29px ${family}`;
     const words = svc.title.split(/\s+/);
     let line = '';
     let y = 248;

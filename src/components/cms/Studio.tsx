@@ -1747,15 +1747,15 @@ export default function Studio({
                                 })
                               }
                             >
-                              <option value="">Inherit website font</option>
+                              <option value="">Inherit website font (League Spartan)</option>
                               <option value="var(--font-grotesk)">
-                                Space Grotesk
+                                League Spartan (display token)
                               </option>
                               <option value="var(--font-fraunces)">
-                                Fraunces
+                                League Spartan (serif token)
                               </option>
                               <option value="var(--font-plex)">
-                                IBM Plex Mono
+                                League Spartan (label token)
                               </option>
                             </select>
                           </label>

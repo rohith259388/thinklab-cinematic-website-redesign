@@ -258,9 +258,16 @@ export default async function HomePage() {
             <section id="studio" className="studio-intro section-pad">
               <div className="intro-grid">
                 <Reveal>
-                  <span className="intro-symbol" aria-hidden="true">
-                    ✳
-                  </span>
+                  <svg
+                    className="intro-symbol"
+                    viewBox="0 0 120 120"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <ellipse cx="60" cy="60" rx="16" ry="54" />
+                    <ellipse cx="60" cy="60" rx="16" ry="54" transform="rotate(60 60 60)" />
+                    <ellipse cx="60" cy="60" rx="16" ry="54" transform="rotate(120 60 60)" />
+                  </svg>
                   <p className="small-note">
                     <CmsText field="home.intro.note">
                       Helping Brands

@@ -128,7 +128,7 @@ export default function VideoEditingLanding() {
     <div className="lp-root bg-[#0b0810]">
       {/* HERO — wide cinematic split */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid min-h-screen max-w-[1600px] items-center gap-12 px-6 pb-16 pt-32 md:px-10 lg:grid-cols-12">
+        <div className="mx-auto grid min-h-[calc(100svh+28px)] max-w-[1600px] items-center gap-12 px-6 pb-[calc(4rem+28px)] pt-32 max-[700px]:min-h-[calc(100svh+20px)] max-[700px]:pb-[calc(4rem+20px)] md:px-10 lg:grid-cols-12">
           <div className="animate-lp-rise lg:col-span-5">
             <Eyebrow className="text-lp-lav">Professional Video Editing</Eyebrow>
             <h1 className="mt-8 text-[13vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[100px]">

@@ -7,7 +7,7 @@ import StageSetter from '@/components/experience/StageSetter';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import CareerApplyForm from '@/components/ui/CareerApplyForm';
-import { BRAND } from '@/lib/content';
+import { BRAND, CAREERS_OPEN } from '@/lib/content';
 import type { LiveEntry } from '@/lib/live';
 import RichContent from './RichContent';
 import { useDetailDoc } from './useDetailDoc';
@@ -54,8 +54,8 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
           <ArrowLeft size={15} /> Careers
         </GalleryBackLink>
         <div className="art-meta">
-          <span className="art-chip job-chip">
-            <span className="status-dot" /> We’re hiring
+          <span className={`art-chip job-chip${CAREERS_OPEN ? '' : ' is-closed'}`}>
+            <span className="status-dot" /> {CAREERS_OPEN ? 'We’re hiring' : 'Applications closed'}
           </span>
           {department && <span>{department}</span>}
           {entry.date && <span>Posted {entry.date}</span>}
@@ -77,9 +77,15 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
         )}
 
         <div className="job-actions">
-          <PrimaryButton href="#apply">
-            Apply for this role
-          </PrimaryButton>
+          {CAREERS_OPEN ? (
+            <PrimaryButton href="#apply">
+              Apply for this role
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton type="button" disabled>
+              Applications closed
+            </PrimaryButton>
+          )}
           <ShareRow title={`${entry.title} at ${BRAND.name}`} />
         </div>
       </header>
@@ -104,9 +110,15 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
                   ))}
                 </dl>
               )}
-              <SecondaryButton href="#apply" className="mt-4 w-full">
-                Apply now
-              </SecondaryButton>
+              {CAREERS_OPEN ? (
+                <SecondaryButton href="#apply" className="mt-4 w-full">
+                  Apply now
+                </SecondaryButton>
+              ) : (
+                <SecondaryButton type="button" disabled className="mt-4 w-full">
+                  Applications closed
+                </SecondaryButton>
+              )}
               <a href={`mailto:${BRAND.email}?subject=${encodeURIComponent(`Question about: ${entry.title}`)}`} className="job-card-mail">
                 <Mail size={14} /> Questions? Email us
               </a>
@@ -114,26 +126,51 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
           </aside>
         </div>
 
-        <section className="job-apply" aria-label="Apply for this role">
+        <section id={CAREERS_OPEN ? undefined : 'apply'} className="job-apply" aria-label={CAREERS_OPEN ? 'Apply for this role' : 'Applications closed'}>
           <div className="job-apply-intro">
-            <span className="micro-label">Application</span>
-            <h2>
-              Apply for
-              <br />
-              <span>{entry.title}.</span>
-            </h2>
-            <p>Share a few details and your CV. The team will get back to you about next steps.</p>
+            <span className="micro-label">{CAREERS_OPEN ? 'Application' : 'Status'}</span>
+            {CAREERS_OPEN ? (
+              <>
+                <h2>
+                  Apply for
+                  <br />
+                  <span>{entry.title}.</span>
+                </h2>
+                <p>Share a few details and your CV. The team will get back to you about next steps.</p>
+              </>
+            ) : (
+              <>
+                <h2>
+                  Applications
+                  <br />
+                  <span>are closed.</span>
+                </h2>
+                <p>This role is currently inactive and we are not accepting applications right now.</p>
+              </>
+            )}
           </div>
           <div className="job-apply-form">
-            <CareerApplyForm role={entry.title} roleSlug={entry.slug} />
+            {CAREERS_OPEN ? (
+              <CareerApplyForm role={entry.title} roleSlug={entry.slug} />
+            ) : (
+              <div className="job-closed-box glass">
+                <span className="micro-label">Inactive role</span>
+                <h3>{entry.title}</h3>
+                <p>We are not reviewing new applications for this position at the moment. Please check back later for future openings.</p>
+              </div>
+            )}
           </div>
         </section>
 
         {others.length > 0 && (
-          <nav className="art-more" aria-label="Other open roles">
+          <nav className="art-more" aria-label={CAREERS_OPEN ? 'Other open roles' : 'Other roles'}>
             <div className="art-more-head">
               <h2>
-                Other open <span className="muted">roles.</span>
+                {CAREERS_OPEN ? (
+                  <>Other open <span className="muted">roles.</span></>
+                ) : (
+                  <>Other <span className="muted">roles.</span></>
+                )}
               </h2>
               <SecondaryButton href="/careers">
                 All roles

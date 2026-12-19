@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useCanvasContent } from "@/components/cms/Canvas";
 import StageSetter from "@/components/experience/StageSetter";
-import { CONTACT_META, SERVICES } from "@/lib/content";
+import { CONTACT_META, LOCAL_SERVICES, SERVICES } from "@/lib/content";
 import { SERVICE_WORK_ALT, type ServiceProject } from "@/lib/landing-pages";
 import type { ContentBlock, LiveEntry } from "@/lib/live";
 import type { RelatedLinks } from "@/lib/related";
@@ -12,6 +12,8 @@ import { normalizeTitle } from "@/lib/seo";
 import ClientOrbit from "@/components/ui/ClientOrbit";
 import GrowCtaCard from "@/components/ui/GrowCtaCard";
 import { SecondaryButton } from "@/components/ui/SiteButton";
+import WallHero from "./WallHero";
+import type { WallKey } from "./walls";
 import { Arrow, Btn, Eyebrow, Reveal } from "./ui";
 
 /**
@@ -26,6 +28,17 @@ type Untitled = { why?: string[]; process?: string[] };
  * Per-service extras. `untitled` names the few steps the source copy has a
  * paragraph for but no heading, in the order they appear.
  */
+const WALL_HERO_SLUGS = new Set<WallKey>([
+  "digital-marketing",
+  "seo-company-vijayawada",
+  "google-ads-agency-vijayawada",
+  "social-media-marketing-agency-vijayawada",
+]);
+
+function isWallHeroSlug(slug: string): slug is WallKey {
+  return WALL_HERO_SLUGS.has(slug as WallKey);
+}
+
 const LAYOUT: Record<string, { untitled?: Untitled }> = {
   "brand-strategy": { untitled: { process: ["Brand Positioning"] } },
   "workflow-automation": { untitled: { process: ["Workflow Design", "Monitoring & Optimisation"] } },
@@ -91,7 +104,46 @@ function splitSummary(summary: string) {
   return { lead, rest: sentences.slice(k).join(" ") };
 }
 
-function parse(blocks: { type: string; text: string }[], summary: string, untitled: Untitled = {}) {
+/** An extra section's parts: intro, then items (h3 + paragraphs, or "Title: description" list items), then any closing note. */
+function toList(body: Block[]) {
+  const intro: Block[] = [];
+  const outro: Block[] = [];
+  const items: (Item & { li?: Block })[] = [];
+  for (const b of body) {
+    if (b.type === "h3") items.push({ title: b, body: [] });
+    else if (b.type === "li") items.push({ li: b, body: [] });
+    else if (!items.length) intro.push(b);
+    else if (items[items.length - 1].li) outro.push(b);
+    else items[items.length - 1].body.push(b);
+  }
+  return { intro, items, outro };
+}
+
+/** "Real Estate: Project pages…" -> ["Real Estate", "Project pages…"]. */
+const splitLi = (text: string) => {
+  const k = text.indexOf(": ");
+  return k > 0 && k < 48 ? [text.slice(0, k), text.slice(k + 2)] : ["", text];
+};
+
+/** The one place copy points at the projects page gets a real link. */
+function linkProjects(text: string) {
+  const name = "Projects & Case Studies";
+  const k = text.indexOf(name);
+  if (k < 0) return text;
+  return (
+    <>
+      {text.slice(0, k)}
+      <Link href="/projects" className="font-bold text-lp-lav underline decoration-lp-lav/40 underline-offset-4 hover:decoration-lp-lav">{name}</Link>
+      {text.slice(k + name.length)}
+    </>
+  );
+}
+
+/**
+ * `overviewFirst`: the first section is the overview (the footer-only Vijayawada pages); a
+ * closing "Ready to…" / "Let's…" section then feeds the contact band at the end.
+ */
+function parse(blocks: { type: string; text: string }[], summary: string, untitled: Untitled = {}, overviewFirst = false) {
   const groups: Group[] = [{ body: [] }];
   blocks.forEach((b, i) => {
     if (!b.text?.trim()) return;
@@ -104,10 +156,11 @@ function parse(blocks: { type: string; text: string }[], summary: string, untitl
     const k = rest.findIndex((g) => re.test(g.heading!.text));
     return k < 0 ? undefined : rest.splice(k, 1)[0];
   };
-  const what = take(/what we do/i);
+  const what = overviewFirst ? rest.shift() : take(/what we do/i);
+  const closing = overviewFirst && /^(ready|let['’]s)\b/i.test(rest[rest.length - 1]?.heading?.text ?? "") ? rest.pop() : undefined;
   const why = take(/^why\b/i);
   const voicesGroup = take(/brands that|testimonial|clients? say/i);
-  const process = take(/process|how we work/i);
+  const process = take(/process|how we work|approach/i);
   const solutions = rest.shift();
 
   const quotes = voicesGroup?.body.filter((b) => b.type === "li") ?? [];
@@ -126,7 +179,8 @@ function parse(blocks: { type: string; text: string }[], summary: string, untitl
     process: process && { heading: process.heading!, ...toItems(process.body, untitled.process) },
     voices: voicesGroup && voices.length ? { heading: voicesGroup.heading!, items: voices } : undefined,
     // Sections added later under a heading this template doesn't know still get shown.
-    extra: rest,
+    extra: rest.map((g) => ({ heading: g.heading!, ...toList(g.body) })),
+    closing,
   };
 }
 
@@ -177,9 +231,13 @@ export default function ServiceLanding({
   const ed = (b?: Block) => (editing && b ? { "data-cms-edit": `b:${b.i}` } : {});
 
   const layout = LAYOUT[entry.slug] ?? {};
-  const doc = useMemo(() => parse(entry.blocks, entry.summary, layout.untitled), [entry.blocks, entry.summary, layout.untitled]);
+  const local = LOCAL_SERVICES.find((s) => s.id === entry.slug);
+  const doc = useMemo(
+    () => parse(entry.blocks, entry.summary, layout.untitled, Boolean(local)),
+    [entry.blocks, entry.summary, layout.untitled, local],
+  );
   const index = SERVICES.findIndex((s) => s.id === entry.slug);
-  const service = index < 0 ? undefined : SERVICES[index];
+  const service = local ?? (index < 0 ? undefined : SERVICES[index]);
   const img = service && {
     hero: service.image,
     heroAlt: service.imageAlt,
@@ -199,13 +257,26 @@ export default function ServiceLanding({
   while (projects?.items.length && strip.length < 8) strip.push(...projects.items);
 
   const heading = (
-    <h1 data-cms-entry="title" className="text-[11.5vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[104px]">
+    <h1
+      data-cms-entry="title"
+      className={`font-black leading-[0.9] tracking-[-0.05em] ${title.length > 28 ? "text-[10vw] sm:text-6xl xl:text-[84px]" : "text-[11.5vw] sm:text-7xl xl:text-[104px]"}`}
+    >
       {cut > 0 ? <>{title.slice(0, cut)} <span className="text-lp-lav">{title.slice(cut + 1)}</span></> : title}
     </h1>
   );
   const deck = (className: string) => (
     <p data-cms-entry="summary" className={className}>{summary.lead}</p>
   );
+
+  /** What the wall hero shows; every other service keeps the arch below. */
+  const hero = {
+    cms: true,
+    title: cut > 0 ? title.slice(0, cut) : title,
+    accent: cut > 0 ? title.slice(cut + 1) : undefined,
+    lead: summary.lead,
+    cta: "Let's talk about your project",
+    ctaHref: "/contact",
+  };
 
   // Primary overview paragraph (strip any trailing colon intro to a list since only 3 lines are shown).
   const overviewBlock = [...(doc.what?.body ?? []), ...doc.opening].find((b) => b.type === "p");
@@ -218,14 +289,18 @@ export default function ServiceLanding({
       <StageSetter page="services" />
       <div className="lp-root">
         {/* HERO */}
+        {isWallHeroSlug(entry.slug) ? (
+          <WallHero key={entry.slug} wall={entry.slug} {...hero} cta={local?.cta ?? hero.cta} />
+        ) : (
           <section className="relative overflow-hidden bg-lp-ink">
             <div className="pointer-events-none absolute right-0 top-0 h-[700px] w-[700px] rounded-full bg-lp-lav/10 blur-[160px]" />
-            <div className="relative mx-auto grid min-h-[85vh] max-w-[1440px] gap-12 px-6 pb-20 pt-28 md:px-10 md:pb-24 md:pt-32 lg:grid-cols-12 lg:items-center">
+            <div className="relative mx-auto grid min-h-[calc(100svh+28px)] max-w-[1440px] gap-12 px-6 pb-[calc(5rem+20px)] pt-28 max-[700px]:min-h-[calc(100svh+20px)] md:px-10 md:pb-[calc(6rem+28px)] md:pt-32 lg:grid-cols-12 lg:items-center">
               <div className={`animate-lp-rise ${img ? "lg:col-span-7" : "lg:col-span-12"}`}>
+                {local && <Eyebrow className="mb-7 text-lp-lav">{local.eyebrow}</Eyebrow>}
                 {heading}
                 <div className="mt-9 flex flex-col items-start gap-7">
                   {deck("max-w-lg text-lg leading-relaxed text-lp-cream/65")}
-                  <Btn href="/contact" className="w-fit">Let&apos;s talk about your project</Btn>
+                  <Btn href="/contact" className="w-fit">{local?.cta ?? "Let's talk about your project"}</Btn>
                 </div>
               </div>
               {img && (
@@ -238,6 +313,7 @@ export default function ServiceLanding({
               )}
             </div>
           </section>
+        )}
 
         {/* COMPLETED PROJECTS — scrolling client strip */}
         {strip.length > 0 && (
@@ -273,13 +349,29 @@ export default function ServiceLanding({
         )}
 
         {/* OVERVIEW — what we do */}
-        <section data-light-surface className="bg-lp-cream text-lp-ink">
+        <section id="service-overview" data-light-surface className="bg-lp-cream text-lp-ink scroll-mt-24">
           <div className="mx-auto max-w-[1440px] px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20">
+            {local && doc.opening.length > 0 && (
+              <Reveal className="mb-20 grid gap-8 border-b border-lp-ink/15 pb-20 md:mb-28 md:pb-28 lg:grid-cols-12 lg:gap-12">
+                <p className="text-3xl font-black leading-[1.05] tracking-[-0.035em] md:text-5xl lg:col-span-5" {...ed(doc.opening[doc.opening.length - 1])}>
+                  {doc.opening[doc.opening.length - 1].text}
+                </p>
+                <div className="space-y-5 text-lg leading-relaxed text-lp-ink/70 lg:col-span-6 lg:col-start-7">
+                  {doc.opening.slice(0, -1).map((b, k) => (
+                    <p key={b.i} className={k === 0 && b.text.length < 80 ? "text-2xl font-bold tracking-tight text-[#7a5bc7]" : ""} {...ed(b)}>{b.text}</p>
+                  ))}
+                </div>
+              </Reveal>
+            )}
             <Reveal className="max-w-5xl">
               <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl xl:text-8xl" {...ed(doc.what?.heading)}>
                 {doc.what?.heading?.text ?? "What We Do"}
               </h2>
-              {overviewText && (
+              {local ? (
+                <div className="mt-8 grid gap-5 text-lg leading-relaxed text-lp-ink/70 lg:grid-cols-3 lg:gap-8">
+                  {doc.what?.body.map((b) => <p key={b.i} {...ed(b)}>{b.text}</p>)}
+                </div>
+              ) : overviewText && (
                 <p className="mt-5 line-clamp-3 text-lg leading-relaxed text-lp-ink/70" {...ed(overviewBlock)}>
                   {overviewText}
                 </p>
@@ -465,6 +557,91 @@ export default function ServiceLanding({
           </section>
         )}
 
+        {/* EXTRA SECTIONS — industries, platforms, FAQs and other headings the template doesn't name */}
+        {doc.extra.map((g, k) => {
+          const faq = /frequently asked/i.test(g.heading.text);
+          const light = faq || k % 2 === 0;
+          const muted = light ? "text-lp-ink/65" : "text-lp-cream/60";
+          return (
+            <section key={g.heading.i} {...(light ? { "data-light-surface": true } : {})} className={light ? "bg-lp-cream text-lp-ink" : "bg-lp-ink"}>
+              <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-36">
+                <div className={`grid gap-12 ${faq || !g.items.length ? "lg:grid-cols-12" : ""}`}>
+                  <Reveal className={faq || !g.items.length ? "lg:col-span-5" : "grid gap-8 md:grid-cols-2 md:items-end"}>
+                    <div className={faq ? "lg:sticky lg:top-28" : ""}>
+                      <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-6xl" {...ed(g.heading)}>{g.heading.text}</h2>
+                      {faq && <SecondaryButton href="/contact" className="mt-10">Ask us anything</SecondaryButton>}
+                    </div>
+                    {!faq && g.items.length > 0 && g.intro.length > 0 && (
+                      <div className={`max-w-md space-y-4 leading-relaxed md:justify-self-end ${muted}`}>
+                        {g.intro.map((b) => <p key={b.i} {...ed(b)}>{b.text}</p>)}
+                      </div>
+                    )}
+                  </Reveal>
+
+                  {/* Prose only: the paragraphs sit beside the heading. */}
+                  {!g.items.length && (
+                    <Reveal className={`space-y-6 text-lg leading-relaxed lg:col-span-6 lg:col-start-7 ${muted}`} delay={100}>
+                      {g.intro.map((b, j) => (
+                        <p key={b.i} className={j === 0 ? `text-2xl font-bold leading-snug tracking-tight ${light ? "text-lp-ink" : "text-lp-cream"}` : ""} {...ed(b)}>
+                          {linkProjects(b.text)}
+                        </p>
+                      ))}
+                    </Reveal>
+                  )}
+
+                  {/* FAQs: questions open in place. */}
+                  {faq && (
+                    <Reveal className="border-t border-lp-ink/15 lg:col-span-7" delay={100}>
+                      {g.items.map((it) => (
+                        <details key={it.title!.i} className="group border-b border-lp-ink/15">
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 [&::-webkit-details-marker]:hidden">
+                            <span className="text-xl font-bold tracking-tight md:text-2xl" {...ed(it.title)}>{it.title!.text}</span>
+                            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-lp-ink/15 text-xl transition-transform duration-300 group-open:rotate-45 group-open:bg-lp-ink group-open:text-lp-cream">+</span>
+                          </summary>
+                          {it.body.map((b) => (
+                            <p key={b.i} className="-mt-1 max-w-2xl pb-7 leading-relaxed text-lp-ink/65" {...ed(b)}>{b.text}</p>
+                          ))}
+                        </details>
+                      ))}
+                    </Reveal>
+                  )}
+                </div>
+
+                {/* Cards: industries, platforms and the like. */}
+                {!faq && g.items.length > 0 && (
+                  <>
+                    <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {g.items.map((it, j) => {
+                        const [name, text] = it.li ? splitLi(it.li.text) : [it.title?.text ?? "", ""];
+                        return (
+                          <Reveal key={j} delay={(j % 3) * 90} className="flex">
+                            <article
+                              className={`group flex w-full flex-col justify-between gap-12 rounded-[28px] border p-8 transition-colors duration-500 ${light ? "border-lp-ink/10 bg-white/60 hover:border-[#7a5bc7]/50" : "border-lp-cream/10 bg-lp-ink-2 hover:border-lp-lav/50"}`}
+                              {...ed(it.li ?? it.title)}
+                            >
+                              <span className={`text-sm font-bold ${light ? "text-[#7a5bc7]" : "text-lp-lav"}`}>{pad(j)}</span>
+                              <div>
+                                <h3 className="text-2xl font-bold leading-[1.1] tracking-tight md:text-[28px]">{name}</h3>
+                                {text && <p className={`mt-3 leading-relaxed ${muted}`}>{text}</p>}
+                                {it.body.map((b) => <p key={b.i} className={`mt-3 leading-relaxed ${muted}`}>{b.text}</p>)}
+                              </div>
+                            </article>
+                          </Reveal>
+                        );
+                      })}
+                    </div>
+                    {g.outro.map((b) => (
+                      <Reveal key={b.i}>
+                        <p className={`mt-10 max-w-2xl text-lg leading-relaxed ${muted}`} {...ed(b)}>{b.text}</p>
+                      </Reveal>
+                    ))}
+                  </>
+                )}
+              </div>
+            </section>
+          );
+        })}
+
         {/* RELATED READING */}
         {posts.length > 0 && (
           <section data-light-surface className="bg-[#f2efe7] text-lp-ink">
@@ -495,10 +672,23 @@ export default function ServiceLanding({
           <div className="relative mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
             <Reveal>
               <Eyebrow className="text-lp-ink/60" dot={false}>{CONTACT_META.title}</Eyebrow>
-              <h2 className="mt-8 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[88px] xl:text-[112px]">{CONTACT_META.finalHeadline}</h2>
-              <p className="mt-8 max-w-xl text-lg leading-relaxed text-lp-ink/70">{CONTACT_META.body}</p>
+              {doc.closing ? (
+                <>
+                  <h2 className="mt-8 text-5xl font-black leading-[0.95] tracking-[-0.05em] md:text-7xl" {...ed(doc.closing.heading)}>{doc.closing.heading!.text}</h2>
+                  <div className="mt-8 max-w-xl space-y-4 text-lg leading-relaxed text-lp-ink/70">
+                    {doc.closing.body.map((b, k, all) => (
+                      <p key={b.i} className={k === all.length - 1 ? "font-bold text-lp-ink" : ""} {...ed(b)}>{b.text}</p>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="mt-8 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[88px] xl:text-[112px]">{CONTACT_META.finalHeadline}</h2>
+                  <p className="mt-8 max-w-xl text-lg leading-relaxed text-lp-ink/70">{CONTACT_META.body}</p>
+                </>
+              )}
               <div className="mt-12 flex flex-wrap items-center gap-8">
-                <Btn href="/contact" variant="dark">Let&apos;s talk about your project</Btn>
+                <Btn href="/contact" variant="dark">{local?.closingCta ?? "Let's talk about your project"}</Btn>
                 <div className="flex flex-wrap gap-2">
                   {others.map((s) => (
                     <Link key={s.id} href={`/services/${s.id}`} className="rounded-full border border-lp-ink/20 px-4 py-2 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream">

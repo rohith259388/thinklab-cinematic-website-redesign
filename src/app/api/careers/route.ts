@@ -2,6 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { Binary } from 'mongodb';
 import { getDb, releaseDb } from '@/db';
 import { sendApplicationEmail } from '@/lib/career-email';
+import { CAREERS_OPEN } from '@/lib/content';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+()\-\s0-9]{7,20}$/;
@@ -22,6 +23,9 @@ const fail = (error: string, status = 422) => NextResponse.json({ ok: false, err
  * the business suite (CRM) imports them into Careers → Applications.
  */
 export async function POST(req: Request) {
+  if (!CAREERS_OPEN) {
+    return fail('Applications are currently closed for all roles.', 403);
+  }
   try {
     const form = await req.formData().catch(() => null);
     if (!form) return fail('Invalid submission.', 400);

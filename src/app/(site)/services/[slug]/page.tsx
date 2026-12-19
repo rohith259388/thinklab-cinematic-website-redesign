@@ -16,9 +16,25 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
   'digital-marketing': 'Digital Marketing Services in Vijayawada',
   'website-development': 'Website Development in Vijayawada',
   'crm-services': 'CRM Setup & Sales Pipeline Services',
+  'seo-company-vijayawada': 'SEO Company in Vijayawada',
+  'google-ads-agency-vijayawada': 'Google Ads Agency in Vijayawada',
+  'social-media-marketing-agency-vijayawada': 'Social Media Marketing Agency in Vijayawada',
 };
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Question/answer pairs under a "Frequently Asked Questions" heading, for FAQPage schema. */
+function faqOf(blocks: { type: string; text: string }[]) {
+  const start = blocks.findIndex((b) => b.type === 'h2' && /frequently asked/i.test(b.text));
+  if (start < 0) return [];
+  const faq: { q: string; a: string }[] = [];
+  for (const b of blocks.slice(start + 1)) {
+    if (b.type === 'h2') break;
+    if (b.type === 'h3') faq.push({ q: b.text, a: '' });
+    else if (b.type === 'p' && faq.length) faq[faq.length - 1].a = `${faq[faq.length - 1].a} ${b.text}`.trim();
+  }
+  return faq;
+}
 
 /** Completed projects for the service's logo strip; `matched` is false when it falls back to every client. */
 async function serviceProjects(slug: string): Promise<{ matched: boolean; items: ServiceProject[] }> {
@@ -57,6 +73,7 @@ export default async function Page({ params }: Props) {
   const entry = serviceDetails.find(e => e.slug === slug);
   if (!entry) notFound();
   if (entry.archive) redirect(entry.source);
+  const faq = faqOf(entry.blocks);
   return (
     <CmsPage path={`/services/${slug}`}>
       <script
@@ -79,6 +96,13 @@ export default async function Page({ params }: Props) {
                 { '@type': 'ListItem', position: 2, name: entry.title, item: `https://www.thinklabdigitalsolutions.com/services/${slug}` },
               ],
             },
+            ...(faq.length
+              ? [{
+                  '@context': 'https://schema.org',
+                  '@type': 'FAQPage',
+                  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+                }]
+              : []),
           ]),
         }}
       />

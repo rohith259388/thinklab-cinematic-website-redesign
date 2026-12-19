@@ -6,7 +6,7 @@
   --cms-text: #eeeef3;
   color: var(--cms-text);
   background: var(--cms-bg);
-  font-family: Arial, sans-serif;
+  font-family: var(--font-league-spartan), sans-serif;
   font-size: 12px;
   letter-spacing: 0;
   line-height: 1.5;
@@ -274,7 +274,7 @@ body:has(.cms-app)::after {
   padding: 9px;
   width: 100%;
   font:
-    12px/1.5 Arial,
+    12px/1.5 var(--font-league-spartan),
     sans-serif;
   outline-offset: 2px;
 }
@@ -287,7 +287,7 @@ body:has(.cms-app)::after {
   width: 100%;
   text-align: left;
   margin: 4px 0;
-  font-family: monospace !important;
+  font-family: var(--font-league-spartan), sans-serif !important;
   background: none !important;
 }
 .cms-section-edit {
@@ -480,7 +480,7 @@ body:has(.cms-app)::after {
   display: block;
   margin: 20px 0 8px;
   color: #d0b7ff;
-  font-family: monospace;
+  font-family: var(--font-league-spartan), sans-serif;
 }
 .cms-inspector fieldset {
   min-width: 0;
@@ -490,7 +490,7 @@ body:has(.cms-app)::after {
 }
 
 .cms-sidebar { overflow-y: auto; }
-.cms-layer { text-transform: capitalize; font-family: Arial,sans-serif !important; }
+.cms-layer { text-transform: capitalize; font-family: var(--font-league-spartan), sans-serif !important; }
 .cms-canvas-scroll { padding: 24px; }
 
 
@@ -801,7 +801,7 @@ body:has(.cms-app)::after {
   text-align: center;
   font-size: 24px !important;
   letter-spacing: 10px !important;
-  font-family: monospace !important;
+  font-family: var(--font-league-spartan), sans-serif !important;
   padding: 12px !important;
   font-weight: 700 !important;
   color: #c5b0ff !important;

@@ -1,6 +1,7 @@
 'use client';
 
 import { LANDING_IMG } from "@/lib/landing-pages";
+import WallHero from "./WallHero";
 import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
 
 const testimonial = landingTestimonial(1);
@@ -38,51 +39,13 @@ const faqs: QA[] = [
 export default function SocialMediaLanding() {
   return (
     <div className="lp-root">
-      {/* HERO — asymmetric split */}
-      <section className="relative overflow-hidden bg-lp-ink">
-        <div className="pointer-events-none absolute -left-40 top-20 h-[520px] w-[520px] rounded-full bg-lp-lav/10 blur-[120px]" />
-        <div className="mx-auto grid min-h-screen max-w-[1440px] items-center gap-12 px-6 pb-16 pt-32 md:px-10 lg:grid-cols-12 lg:pt-28">
-          <div className="animate-lp-rise lg:col-span-6 xl:col-span-6">
-            <Eyebrow className="text-lp-lav">Social Media Marketing</Eyebrow>
-            <h1 className="mt-8 text-[13vw] font-black leading-[0.92] tracking-[-0.04em] sm:text-7xl xl:text-[104px]">
-              Make your brand <span className="text-lp-lav">impossible</span> to scroll past.
-            </h1>
-            <p className="mt-8 max-w-lg text-lg leading-relaxed text-lp-cream/65">
-              Your audience is already scrolling. Give them something worth stopping for. We create social media strategies that bring your brand closer to the people who matter.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Btn>Let&apos;s Grow Together</Btn>
-              <Btn href="#work" variant="ghost-light">Explore Our Work</Btn>
-            </div>
-          </div>
-
-          <div className="relative lg:col-span-6 xl:col-span-6">
-            <div className="relative ml-auto aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-[28px] lg:rounded-[36px]">
-              <img src={LANDING_IMG.social.hero} alt="Content creator setting up a smartphone rig and camera in a studio" className="animate-lp-kenburns h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-lp-ink/60 via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-xs font-bold uppercase tracking-[0.2em] text-lp-cream/80">
-                <span>Studio session</span>
-                <span className="flex items-center gap-2"><span className="animate-lp-rec h-2 w-2 rounded-full bg-lp-lav" />Creating</span>
-              </div>
-            </div>
-            {/* floating content previews */}
-            <div className="absolute -left-2 top-10 hidden w-56 rotate-[-6deg] rounded-2xl bg-lp-cream p-3 text-lp-ink shadow-2xl shadow-black/40 md:block lg:-left-10">
-              <div className="flex items-center gap-2 px-1 pb-2">
-                <span className="h-6 w-6 rounded-full bg-lp-lav" />
-                <span className="text-[11px] font-bold">thinklab.studio</span>
-              </div>
-              <div className="grid aspect-square w-full place-items-center rounded-lg bg-lp-ink p-5 text-center">
-                <p className="text-2xl font-black leading-[0.95] tracking-tight text-lp-cream">Stop.<br />Scroll.<br /><span className="text-lp-lav">Remember.</span></p>
-              </div>
-              <p className="px-1 pt-2 text-[11px] font-medium text-lp-ink/60">Carousel concept · slide 1 of 6</p>
-            </div>
-            <div className="absolute -bottom-4 right-4 hidden rounded-2xl bg-lp-lav px-5 py-4 text-lp-ink shadow-2xl md:block lg:-right-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em]">Today&apos;s plan</p>
-              <p className="mt-1 text-sm font-bold">Reel · Carousel · Story</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <WallHero
+        wall="social-media-marketing"
+        title="Social Media"
+        accent="Marketing"
+        lead="Make your brand impossible to scroll past. Give your audience something worth stopping for, with social media strategies that bring your brand closer to the people who matter."
+        cta="Let's Grow Together"
+      />
 
       {/* 02 INTRO */}
       <section data-light-surface className="bg-lp-cream text-lp-ink">

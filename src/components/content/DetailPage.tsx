@@ -21,6 +21,7 @@ import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import type { RelatedLinks } from '@/lib/related';
 import CaseStudy, { type CaseProject } from '@/components/case-study/CaseStudy';
 import { PrimaryButton } from '@/components/ui/SiteButton';
+import { CAREERS_OPEN } from '@/lib/content';
 
 export default function DetailPage({ entry: originalEntry, page, back, label, related, project }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks; project?: CaseProject }) {
   const canvas=useCanvasContent();
@@ -111,9 +112,15 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
           <p data-cms-entry="summary" className="detail-deck mt-7">{entry.summary}</p>
           {isJob && (
             <div className="mt-7">
-              <PrimaryButton href="#apply">
-                {cta}
-              </PrimaryButton>
+              {CAREERS_OPEN ? (
+                <PrimaryButton href="#apply">
+                  {cta}
+                </PrimaryButton>
+              ) : (
+                <PrimaryButton type="button" disabled>
+                  Applications closed
+                </PrimaryButton>
+              )}
             </div>
           )}
         </Reveal>
@@ -159,7 +166,14 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
           </p>
         </div>
       )}
-      {isJob && <CareerApplyForm role={entry.title} roleSlug={entry.slug} />}
+      {isJob && CAREERS_OPEN && <CareerApplyForm role={entry.title} roleSlug={entry.slug} />}
+      {isJob && !CAREERS_OPEN && (
+        <div id="apply" className="job-closed-box glass mt-12">
+          <span className="micro-label">Inactive role</span>
+          <h3>Applications are closed.</h3>
+          <p>This role is currently inactive and we are not accepting applications right now.</p>
+        </div>
+      )}
       {related && (related.service || related.posts.length > 0) && (
         <nav className="related-links" aria-label="Related pages">
           {related.service && (

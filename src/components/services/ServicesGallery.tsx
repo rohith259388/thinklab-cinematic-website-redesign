@@ -110,9 +110,6 @@ export default function ServicesGallery() {
               <div className="srv-card-text">
                 <div className="srv-card-top">
                   <span className="srv-card-num">{s.index}</span>
-                  <span className="srv-card-layer">
-                    <CmsText field={`services.card.${i}.layer`}>{s.layer}</CmsText>
-                  </span>
                 </div>
                 <h3>
                   <CmsText field={`services.card.${i}.title`}>{label(s.title)}</CmsText>

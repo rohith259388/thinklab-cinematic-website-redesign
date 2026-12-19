@@ -18,6 +18,9 @@ export const BRAND = {
   copyright: 'Copyright © 2026 All Right Reserved to Thinklab Digital Solutions',
 };
 
+/** Master toggle for careers hiring status; set to true to re-open job roles and applications. */
+export const CAREERS_OPEN = false;
+
 export const NAV = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
@@ -143,6 +146,58 @@ export const SERVICES: Service[] = [
     capabilities: ['Event Promotion', 'Digital Registrations', 'Audience Engagement', 'Attendee Coordination'],
     image: '/images/services/pr-events.webp',
     imageAlt: 'Ugadi launch event invitation with a marigold toran and a diya',
+  },
+];
+
+/**
+ * Vijayawada pages built on the service template. They are linked from the footer only:
+ * not in the services menu, the home page or the "next service" loop.
+ */
+export const LOCAL_SERVICES: (Service & { eyebrow: string; cta: string; closingCta: string })[] = [
+  {
+    id: 'seo-company-vijayawada',
+    index: '',
+    title: 'SEO Company in Vijayawada',
+    tagline: 'Get found organically',
+    layer: '',
+    eyebrow: 'Get Found. Get Noticed. Grow Organically.',
+    cta: 'Start a Project',
+    closingCta: "Let's Talk",
+    summary: 'Search strategies built around your business, audience and growth goals.',
+    description: '',
+    capabilities: ['Local SEO', 'Technical SEO', 'SEO Content Strategy', 'On-Page & Off-Page SEO', 'SEO Audits & Reporting'],
+    image: '/images/services/seo-company-vijayawada.webp',
+    imageAlt: 'Phone showing a Vijayawada business as the top search result for a local search',
+  },
+  {
+    id: 'google-ads-agency-vijayawada',
+    index: '',
+    title: 'Google Ads Agency in Vijayawada',
+    tagline: 'Be seen when it counts',
+    layer: '',
+    eyebrow: 'Be Seen When Your Customers Are Searching.',
+    cta: 'Start a Campaign',
+    closingCta: "Let's Talk",
+    summary: 'Google Ads campaigns planned around your audience, objectives and budget.',
+    description: '',
+    capabilities: ['Google Search Ads', 'Display & YouTube Ads', 'Performance Max', 'Remarketing', 'Campaign Optimisation'],
+    image: '/images/services/google-ads-agency-vijayawada.webp',
+    imageAlt: 'Phone showing a sponsored Google search ad for a Vijayawada business, with a new enquiry coming in',
+  },
+  {
+    id: 'social-media-marketing-agency-vijayawada',
+    index: '',
+    title: 'Social Media Marketing Agency in Vijayawada',
+    tagline: 'Impossible to scroll past',
+    layer: '',
+    eyebrow: 'Make Your Brand Impossible to Scroll Past.',
+    cta: 'Work With Our Team',
+    closingCta: "Let's Grow Together",
+    summary: 'Strategy, creative production and management for a social presence with direction.',
+    description: '',
+    capabilities: ['Social Media Strategy', 'Content Planning', 'Creative Post Design', 'Reels & Short-Form Video', 'Social Media Management'],
+    image: '/images/services/social-media-marketing-agency-vijayawada.webp',
+    imageAlt: 'Phone showing a brand reel on social media, with new followers coming in',
   },
 ];
 

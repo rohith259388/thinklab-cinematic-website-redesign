@@ -64,10 +64,6 @@ export default function ServiceExplorer() {
         className="service-panel"
       >
         <span className="service-panel-index" aria-hidden="true">{service.index}</span>
-        <p className="service-panel-layer">
-          <span className="status-dot" />
-          Chamber {service.index} · {service.layer}
-        </p>
         <h2>{service.title}</h2>
         <p className="service-panel-summary">{service.summary}</p>
         <ul className="service-caps">

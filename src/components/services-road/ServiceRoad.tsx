@@ -249,7 +249,6 @@ export default function ServiceRoad() {
                   <div className="road-cloud-content">
                     <div className="road-cloud-meta">
                       <span className="road-board-index">{s.index}</span>
-                      <span className="road-cloud-tag">{s.layer}</span>
                     </div>
                     <h3>{s.title}</h3>
                     <p>{s.summary}</p>
