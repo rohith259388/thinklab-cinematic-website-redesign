@@ -84,7 +84,8 @@ function isGood(response, body) {
 
 /** Renders the page in its own invocation, retrying failures. Null when every attempt failed. */
 async function render(request, url, env) {
-  const headers = new Headers({ [INNER]: '1', 'accept-encoding': 'identity' });
+  // Without Host, src/proxy.ts takes this for a stray preview address and marks it noindex.
+  const headers = new Headers({ [INNER]: '1', 'accept-encoding': 'identity', host: url.host });
   for (const name of FORWARD) {
     const value = request.headers.get(name);
     if (value !== null) headers.set(name, value);
@@ -95,7 +96,7 @@ async function render(request, url, env) {
       const inner = new Request(url, { headers, redirect: 'manual' });
       const response = await env.WORKER_SELF_REFERENCE.fetch(inner);
       const body = await response.arrayBuffer();
-      if (isGood(response, body)) return { response: withoutTransport(response), body };
+      if (isGood(response, body)) return { response: clean(response, url), body };
     } catch {
       // Out of CPU or cut off: try again.
     }
@@ -103,10 +104,15 @@ async function render(request, url, env) {
   return null;
 }
 
-/** The body has been read in full, so headers about how it was sent no longer apply. */
-function withoutTransport(response) {
+/**
+ * The body has been read in full, so headers about how it was sent no longer apply. Public pages
+ * on the live address are never noindex by header (missing pages say so in their HTML), and one
+ * wrongly cached here would take the whole site out of Google.
+ */
+function clean(response, url) {
   const headers = new Headers(response.headers);
   for (const name of ['content-encoding', 'content-length', 'transfer-encoding', 'cf-ray', 'cf-cache-status', 'server', 'date', 'nel', 'report-to', 'alt-svc']) headers.delete(name);
+  if (url.hostname === PROD_HOST) headers.delete('x-robots-tag');
   return { status: response.status, headers };
 }
 
