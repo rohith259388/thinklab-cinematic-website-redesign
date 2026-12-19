@@ -64,6 +64,12 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// The hours shown on the contact page (Monday–Friday 9am–6pm, Saturday 9am–1pm, Sunday closed).
+const OPENING_HOURS = [
+  { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+  { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '13:00' },
+];
+
 const ORG_SCHEMA = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -76,6 +82,9 @@ const ORG_SCHEMA = {
       logo: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
       email: BRAND.email,
       telephone: '+919347580911',
+      description: BRAND.descriptor,
+      openingHoursSpecification: OPENING_HOURS,
+      areaServed: ['Vijayawada', 'Andhra Pradesh', 'India'],
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Vijayawada',
@@ -97,6 +106,9 @@ const ORG_SCHEMA = {
       logo: 'https://www.thinklabdigitalsolutions.com/images/thinklab-logo-black.png',
       email: BRAND.email,
       telephone: '+61493305496',
+      description: BRAND.descriptor,
+      openingHoursSpecification: OPENING_HOURS,
+      areaServed: ['Sydney', 'New South Wales', 'Australia'],
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Mascot',

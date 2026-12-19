@@ -130,7 +130,7 @@ export default function VideoEditingLanding() {
       <section className="relative overflow-hidden">
         <div className="mx-auto grid min-h-[calc(100svh+28px)] max-w-[1600px] items-center gap-12 px-6 pb-[calc(4rem+28px)] pt-32 max-[700px]:min-h-[calc(100svh+20px)] max-[700px]:pb-[calc(4rem+20px)] md:px-10 lg:grid-cols-12">
           <div className="animate-lp-rise lg:col-span-5">
-            <Eyebrow className="text-lp-lav">Professional Video Editing</Eyebrow>
+            <Eyebrow className="text-lp-lav">Professional Video Editing · Vijayawada &amp; Sydney</Eyebrow>
             <h1 className="mt-8 text-[13vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[100px]">
               Good footage deserves a <span className="text-lp-lav">great finish.</span>
             </h1>
@@ -139,7 +139,7 @@ export default function VideoEditingLanding() {
             </p>
             <div className="mt-10 flex items-center gap-6">
               <Btn>Edit With ThinkLab</Btn>
-              <span className="hidden font-mono text-xs text-lp-cream/40 sm:block">// post-production studio</span>
+              <span className="hidden font-mono text-xs text-lp-cream/40 sm:block">{'// post-production studio'}</span>
             </div>
           </div>
           <div className="relative lg:col-span-7">

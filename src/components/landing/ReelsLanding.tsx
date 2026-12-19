@@ -83,7 +83,7 @@ export default function ReelsLanding() {
         </div>
         <div className="relative mx-auto flex h-full max-w-[1440px] items-center px-6 pb-[28px] max-[700px]:pb-[20px] md:px-16">
           <div className="animate-lp-rise max-w-3xl">
-            <Eyebrow className="text-lp-lav">Short-Form Video Marketing</Eyebrow>
+            <Eyebrow className="text-lp-lav">Reels &amp; Shorts Marketing · Vijayawada &amp; Sydney</Eyebrow>
             <h1 className="mt-8 text-[15vw] font-black leading-[0.86] tracking-[-0.05em] sm:text-8xl xl:text-[140px]">
               Short videos.<br /><span className="text-lp-lav">Big possibilities.</span>
             </h1>

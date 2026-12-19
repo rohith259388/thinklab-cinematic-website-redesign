@@ -125,7 +125,7 @@ function StackedProjectCard({
             >
               {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
-            <span className="text-[length:max(var(--fs-floor),11px)] sm:text-xs font-mono uppercase tracking-[0.2em] text-[#73766d]">
+            <span className="text-[length:max(var(--fs-floor),11px)] sm:text-xs font-mono uppercase tracking-[0.2em] text-[#686b62]">
               {project.category || 'Selected Work'}
             </span>
           </div>

@@ -21,6 +21,12 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
   'social-media-marketing-agency-vijayawada': 'Social Media Marketing Agency in Vijayawada',
 };
 
+// The summary is shared with other pages (the same sentence opens the city guides), so the
+// main service page gets its own description.
+const DESCRIPTION_OVERRIDES: Record<string, string> = {
+  'digital-marketing': 'Digital marketing services in Vijayawada and Sydney: SEO, Google Ads, social media and content that bring in qualified leads. See our work and talk to us.',
+};
+
 type Props = { params: Promise<{ slug: string }> };
 
 /** Question/answer pairs under a "Frequently Asked Questions" heading, for FAQPage schema. */
@@ -59,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = serviceDetails.find(e => e.slug === slug);
   if (!entry) return { title: 'Page not found' };
   const title = SEO_TITLE_OVERRIDES[slug] || normalizeTitle(entry.title);
-  const description = entry.summary.slice(0, 160);
+  const description = DESCRIPTION_OVERRIDES[slug] || entry.summary.slice(0, 160);
   const path = `/services/${slug}`;
   return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, images: ['/images/og-default.png'] } };
 }

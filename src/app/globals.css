@@ -1679,7 +1679,7 @@ button {
 }
 
 .stats-line .micro-label {
-  color: #73766d;
+  color: #686b62;
   font-size: max(var(--fs-floor), 9px);
 }
 
@@ -3391,7 +3391,7 @@ button {
   letter-spacing: 0;
   vertical-align: top;
   margin: 12px 0 0 18px;
-  color: #73766d;
+  color: #686b62;
 }
 
 .project-gallery {
@@ -3641,7 +3641,7 @@ button {
   font: max(var(--fs-floor), 9px)/1.6 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: .06em;
-  color: #73766d;
+  color: #686b62;
 }
 
 .project-meta h3 {
@@ -5203,7 +5203,7 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
 .project-detail-body .rx-toc {
   --rx-head: #20211f;
   --rx-text: #4a4c45;
-  --rx-mute: #73766d;
+  --rx-mute: #686b62;
   --rx-card: #f6f6f1;
   --rx-card-hover: #f0f0e9;
   --rx-line: rgba(32, 33, 31, 0.1);
@@ -8507,7 +8507,7 @@ html.js .intro-overlay {
 .read-paper .rx-toc {
   --rx-head: #20211f;
   --rx-text: #4a4c45;
-  --rx-mute: #73766d;
+  --rx-mute: #686b62;
   --rx-card: #f7f7f2;
   --rx-card-hover: #ffffff;
   --rx-line: rgba(32, 33, 31, 0.11);

@@ -7,8 +7,9 @@ export const SECURITY_HEADERS: [string, string][] = [
   ['X-Content-Type-Options', 'nosniff'],
   ['X-Frame-Options', 'SAMEORIGIN'],
   ['Referrer-Policy', 'strict-origin-when-cross-origin'],
-  // Short max-age to start: raise it once this has run in production a while.
-  ['Strict-Transport-Security', 'max-age=86400'],
+  // One year, www host only (no includeSubDomains: tasks-tracker. and events. are other apps).
+  // The site has only ever answered on HTTPS and http:// is redirected, so this is safe.
+  ['Strict-Transport-Security', 'max-age=31536000'],
   // Report-only: logs violations to the console without blocking anything, so it's
   // safe to ship before the real policy (covering Google Sign-In, inline JSON-LD/
   // bootstrap scripts, and CMS-hosted images from arbitrary origins) is verified.
@@ -16,7 +17,7 @@ export const SECURITY_HEADERS: [string, string][] = [
     'Content-Security-Policy-Report-Only',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline'",
       // blob: — GLTFLoader decodes embedded textures through blob URLs (services road).
       "img-src 'self' data: blob: https: http:",

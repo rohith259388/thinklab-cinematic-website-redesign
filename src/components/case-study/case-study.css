@@ -9,7 +9,7 @@
   --cs-ease: cubic-bezier(.19, 1, .22, 1);
   --cs-ease-out: cubic-bezier(.22, 1, .36, 1);
   --cs-ink: #20211f;
-  --cs-muted: #73766d;
+  --cs-muted: #686b62;
   --cs-line: rgba(32, 33, 31, .1);
   --cs-violet: #5b4ad6;
   --cs-lav: #c5b0ff;
@@ -503,7 +503,7 @@
 .cs-content .rx-toc {
   --rx-head: #20211f;
   --rx-text: #4a4c45;
-  --rx-mute: #73766d;
+  --rx-mute: #686b62;
   --rx-card: #fff;
   --rx-card-hover: #fbfbf8;
   --rx-line: rgba(32, 33, 31, .1);

@@ -20,6 +20,18 @@ export function stripBrandSuffix(title: string): string {
   return title.replace(/\s*—\s*(Thinklab|Careers at Thinklab).*$/i, '').trim();
 }
 
+/**
+ * Keeps a long headline-style title within what Google shows (about 60 characters with the
+ * " | Thinklab" suffix): "Best Video Editing Agency in Vijayawada: Professional Video Editing
+ * Services for Businesses" becomes "Best Video Editing Agency in Vijayawada". Only cuts at a
+ * colon or dash, so it never stops mid-phrase; a title without one is left as written.
+ */
+export function shortTitle(title: string, max = 49): string {
+  if (title.length <= max) return title;
+  const head = title.split(/\s*[:–—]\s+/)[0].trim();
+  return head.length >= 20 && head.length <= max ? head : title;
+}
+
 /** "DIGITAL MARKETING SERVICES" -> "Digital Marketing Services", for the <title> tag only. */
 export function normalizeTitle(title: string): string {
   if (title !== title.toUpperCase()) return title;
