@@ -14,7 +14,9 @@ export type WallKey =
   | "content-marketing"
   | "seo-company-vijayawada"
   | "google-ads-agency-vijayawada"
-  | "social-media-marketing-agency-vijayawada";
+  | "social-media-marketing-agency-vijayawada"
+  | "real-estate-digital-marketing-vijayawada"
+  | "web-development-company-vijayawada";
 
 const photo = (name: string, label: string): WallCard => ({ kind: "photo", src: `/images/landing/wall/${name}.webp`, label });
 const words = (text: string, tone: "violet" | "ink"): WallCard => ({ kind: "words", text, tone });
@@ -93,5 +95,23 @@ export const WALLS: Record<WallKey, WallCard[]> = {
     photo("shoot", "Creative Design"),
     words("Strategy. Creative. Growth.", "ink"),
     photo("coffee", "Social Management"),
+  ],
+  "real-estate-digital-marketing-vijayawada": [
+    art("/images/services/real-estate-digital-marketing-vijayawada.webp"),
+    photo("strategy", "Project planning"),
+    words("Every project.\nIts own buyers.", "violet"),
+    photo("magazine", "Project branding"),
+    photo("edit", "Walkthrough videos"),
+    words("Enquiries, not just views.", "ink"),
+    photo("creator", "Social media"),
+  ],
+  "web-development-company-vijayawada": [
+    art("/images/services/web-development-company-vijayawada.webp"),
+    photo("studio", "Design & build"),
+    words("Built around\nyour business.", "violet"),
+    photo("board", "Site planning"),
+    photo("desk", "Layouts"),
+    words("Fast. Responsive. Easy to use.", "ink"),
+    photo("product", "E-commerce"),
   ],
 };

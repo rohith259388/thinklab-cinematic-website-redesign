@@ -249,24 +249,24 @@ export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[]
 
       {/* 08 CTA — lavender, with client logos in orbit */}
       <section data-light-surface id="contact" className="relative overflow-hidden bg-lp-lav text-lp-ink">
-        <div className="relative mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-6 py-16 md:px-10 md:py-24 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] lg:items-center">
           <Reveal>
             <Eyebrow className="text-lp-ink/60" dot={false}>Let&apos;s talk growth</Eyebrow>
-            <h2 className="mt-8 text-5xl font-black leading-[0.95] tracking-[-0.05em] md:text-7xl xl:text-[84px]">
+            <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]">
               Your business has somewhere to go. Let&apos;s take it there.
             </h2>
-            <div className="mt-14 flex flex-wrap items-center gap-8">
+            <div className="mt-8 flex flex-wrap items-center gap-5">
               <Btn href="/contact" variant="dark">Let&apos;s Talk Growth</Btn>
               <div className="flex flex-wrap gap-2">
                 {(["social-media-marketing", "content-marketing", "reels-shorts", "video-editing"] as const).map((k) => (
-                  <Link key={k} href={landingPathFor(k)} className="rounded-full border border-lp-ink/20 px-4 py-2 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream">
+                  <Link key={k} href={landingPathFor(k)} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream">
                     {k === "social-media-marketing" ? "Social" : k === "content-marketing" ? "Content" : k === "reels-shorts" ? "Reels & Shorts" : "Video Editing"}
                   </Link>
                 ))}
               </div>
             </div>
           </Reveal>
-          <ClientOrbit tone="light" className="mx-auto w-[80%] max-w-[460px]" logos={logos} />
+          <ClientOrbit tone="light" className="mx-auto w-[72%] max-w-[360px]" logos={logos} />
         </div>
       </section>
 

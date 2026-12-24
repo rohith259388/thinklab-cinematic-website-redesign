@@ -169,6 +169,8 @@ export const SERVICE_WORK_ALT: Record<string, string> = {
   "seo-company-vijayawada": "Organic clicks chart, site health score and keyword ranking gains",
   "google-ads-agency-vijayawada": "Live Google Ads campaigns for search, display, YouTube, Performance Max and remarketing",
   "social-media-marketing-agency-vijayawada": "Monthly social media content calendar beside an Instagram post",
+  "real-estate-digital-marketing-vijayawada": "Property enquiries list, falling cost per lead and the marketing channels behind a project",
+  "web-development-company-vijayawada": "A business website beside its site map and pre-launch checklist",
 };
 
 /**
@@ -216,6 +218,21 @@ export const SERVICE_PROJECTS: Record<string, string[]> = {
   ],
   "workflow-automation": ["amigo-ai"],
   "strategic-planning": ["udyaan-projects", "bliss-valley", "bhaskara-homes-by-pvr-group", "reform-studios", "avocado-brownies"],
+  "real-estate-digital-marketing-vijayawada": [
+    "bhaskara-homes-by-pvr-group",
+    "udyaan-projects",
+    "sandhatri-amaraone",
+    "bliss-valley",
+    "reform-studios",
+  ],
+  "web-development-company-vijayawada": [
+    "hreemkarpapers",
+    "elevex-rentals",
+    "geeta-home-appliances",
+    "sandhatri-amaraone",
+    "udyaan-projects",
+    "forge-arc-shopify-website-development",
+  ],
   "seo-company-vijayawada": [
     "elevex-rentals",
     "clarins-australia-seo-ads",

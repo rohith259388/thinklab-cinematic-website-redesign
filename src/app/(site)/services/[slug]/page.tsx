@@ -19,6 +19,8 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
   'seo-company-vijayawada': 'SEO Company in Vijayawada',
   'google-ads-agency-vijayawada': 'Google Ads Agency in Vijayawada',
   'social-media-marketing-agency-vijayawada': 'Social Media Marketing Agency in Vijayawada',
+  'real-estate-digital-marketing-vijayawada': 'Real Estate Digital Marketing in Vijayawada',
+  'web-development-company-vijayawada': 'Web Development Company in Vijayawada',
 };
 
 // The summary is shared with other pages (the same sentence opens the city guides), so the
@@ -37,7 +39,7 @@ function faqOf(blocks: { type: string; text: string }[]) {
   for (const b of blocks.slice(start + 1)) {
     if (b.type === 'h2') break;
     if (b.type === 'h3') faq.push({ q: b.text, a: '' });
-    else if (b.type === 'p' && faq.length) faq[faq.length - 1].a = `${faq[faq.length - 1].a} ${b.text}`.trim();
+    else if (b.type === 'p' && faq.length) faq[faq.length - 1].a = `${faq[faq.length - 1].a} ${b.text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')}`.trim();
   }
   return faq;
 }

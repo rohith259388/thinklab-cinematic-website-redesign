@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { LANDING_IMG } from "@/lib/landing-pages";
 import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, Reveal, type QA } from "./ui";
+import CinemaTowerHero, { type CinemaTile } from "./CinemaTowerHero";
 
 const testimonial = landingTestimonial(1);
 
@@ -123,45 +124,31 @@ function BeforeAfter() {
   );
 }
 
+const leftTower: CinemaTile[] = [
+  { kind: "photo", src: LANDING_IMG.editing.hero, alt: "Video editor working at a multi-monitor colour grading workstation", label: "Edit Suite", aspect: "tall" },
+  { kind: "poster", text: "Cut.\nGrade.\nMix.", tone: "violet", tag: "V1 · LUT · A1–A4" },
+  { kind: "photo", src: LANDING_IMG.editing.colour, alt: "Colour correction and grading monitor", label: "Colour Grade", aspect: "tall" },
+];
+
+const rightTower: CinemaTile[] = [
+  { kind: "poster", text: "Raw footage.\nPolished\nfinish.", tone: "cream", tag: "Post-Production" },
+  { kind: "photo", src: LANDING_IMG.editing.cut, alt: "Story-led video editing timeline cut", label: "V1 · Cut", aspect: "square" },
+  { kind: "photo", src: LANDING_IMG.editing.sound, alt: "Sound design and audio mixing", label: "Sound Design", aspect: "wide" },
+  { kind: "photo", src: LANDING_IMG.editing.motion, alt: "Motion graphics and animated titles", label: "Motion FX", aspect: "tall" },
+];
+
 export default function VideoEditingLanding() {
   return (
     <div className="lp-root bg-[#0b0810]">
-      {/* HERO — wide cinematic split */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid min-h-[calc(100svh+28px)] max-w-[1600px] items-center gap-12 px-6 pb-[calc(4rem+28px)] pt-32 max-[700px]:min-h-[calc(100svh+20px)] max-[700px]:pb-[calc(4rem+20px)] md:px-10 lg:grid-cols-12">
-          <div className="animate-lp-rise lg:col-span-5">
-            <Eyebrow className="text-lp-lav">Professional Video Editing · Vijayawada &amp; Sydney</Eyebrow>
-            <h1 className="mt-8 text-[13vw] font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl xl:text-[100px]">
-              Good footage deserves a <span className="text-lp-lav">great finish.</span>
-            </h1>
-            <p className="mt-8 max-w-md text-lg leading-relaxed text-lp-cream/65">
-              Every frame has potential. We turn raw footage into polished visual stories through thoughtful editing, creative transitions and attention to detail.
-            </p>
-            <div className="mt-10 flex items-center gap-6">
-              <Btn>Edit With ThinkLab</Btn>
-              <span className="hidden font-mono text-xs text-lp-cream/40 sm:block">{'// post-production studio'}</span>
-            </div>
-          </div>
-          <div className="relative lg:col-span-7">
-            <div className="relative overflow-hidden rounded-[24px] border border-lp-cream/10">
-              <img src={LANDING_IMG.editing.hero} alt="Video editor working at a multi-monitor colour grading workstation" className="animate-lp-kenburns aspect-[4/3] w-full object-cover lg:aspect-[16/12]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0810] via-transparent to-transparent" />
-              {/* timeline UI */}
-              <div className="absolute inset-x-4 bottom-4 rounded-xl border border-lp-cream/10 bg-black/70 p-4 backdrop-blur-md">
-                <div className="mb-3 flex justify-between font-mono text-[10px] text-lp-cream/40">
-                  {["00:00", "00:10", "00:20", "00:30", "00:40"].map((t) => <span key={t}>{t}</span>)}
-                </div>
-                <div className="relative space-y-1.5">
-                  <div className="flex gap-1"><span className="w-6 font-mono text-[9px] text-lp-cream/40">V2</span><div className="h-3 w-[20%] rounded-sm bg-lp-lav/40" /><div className="ml-[30%] h-3 w-[15%] rounded-sm bg-lp-lav/40" /></div>
-                  <div className="flex gap-1"><span className="w-6 font-mono text-[9px] text-lp-cream/40">V1</span><div className="h-4 w-[28%] rounded-sm bg-lp-lav" /><div className="h-4 w-[22%] rounded-sm bg-lp-lav/80" /><div className="h-4 w-[30%] rounded-sm bg-lp-lav" /></div>
-                  <div className="flex gap-1"><span className="w-6 font-mono text-[9px] text-lp-cream/40">A1</span><div className="h-3 w-[85%] rounded-sm bg-lp-cream/25" /></div>
-                  <span className="absolute -top-1 bottom-0 left-[46%] w-px bg-red-400"><span className="absolute -left-1 -top-1 h-2 w-2 rotate-45 bg-red-400" /></span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* HERO — Brand & Video tilted 3D counter-scrolling cinema tower */}
+      <CinemaTowerHero
+        title="Good footage deserves a"
+        accent="great finish."
+        lead="Every frame has potential. We turn raw footage into polished visual stories through thoughtful editing, creative transitions and attention to detail."
+        cta="Edit With ThinkLab"
+        leftColumn={leftTower}
+        rightColumn={rightTower}
+      />
 
       {/* 02 INTRO */}
       <section className="relative pb-20 pt-14 md:pb-28 md:pt-20">

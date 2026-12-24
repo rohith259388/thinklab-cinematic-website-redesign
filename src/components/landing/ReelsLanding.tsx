@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LANDING_IMG } from "@/lib/landing-pages";
 import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+import CinemaTowerHero, { type CinemaTile } from "./CinemaTowerHero";
 
 const testimonial = landingTestimonial(4);
 
@@ -63,39 +64,31 @@ const faqs: QA[] = [
   { q: "How many revisions are included?", a: "We include feedback rounds in every project and agree the details upfront, so you're always comfortable with the final cut." },
 ];
 
+const leftTower: CinemaTile[] = [
+  { kind: "photo", src: LANDING_IMG.reels.hero, alt: "Videographer operating a cinema camera in a production studio", label: "On Set", aspect: "tall" },
+  { kind: "poster", text: "Hook.\nStory.\nPayoff.", tone: "violet", tag: "9:16 · 4K · 24FPS" },
+  { kind: "photo", src: LANDING_IMG.reels.creation, alt: "Filming vertical reels content", label: "Production", aspect: "tall" },
+];
+
+const rightTower: CinemaTile[] = [
+  { kind: "poster", text: "Seconds to\nstop the\nscroll.", tone: "cream", tag: "Reels & Shorts" },
+  { kind: "photo", src: LANDING_IMG.reels.ideation, alt: "Content ideation and shot planning", label: "Ideation", aspect: "square" },
+  { kind: "photo", src: LANDING_IMG.reels.script, alt: "Hook and script writing session", label: "Scripts", aspect: "tall" },
+  { kind: "photo", src: LANDING_IMG.reels.optimise, alt: "Platform formatting and optimisation", label: "Optimisation", aspect: "wide" },
+];
+
 export default function ReelsLanding() {
   return (
     <div className="lp-root bg-black">
-      {/* HERO — full-screen cinematic */}
-      <section className="relative h-[calc(100svh+28px)] min-h-[728px] overflow-hidden max-[700px]:h-[calc(100svh+20px)] max-[700px]:min-h-[720px]">
-        <img src={LANDING_IMG.reels.hero} alt="Videographer operating a cinema camera in a production studio" className="animate-lp-kenburns absolute inset-0 h-full w-full object-cover object-[70%_center]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40" />
-        {/* viewfinder */}
-        <div className="pointer-events-none absolute inset-6 hidden md:block md:inset-10 md:bottom-14 md:top-28">
-          {["left-0 top-0 border-l border-t", "right-0 top-0 border-r border-t", "left-0 bottom-0 border-l border-b", "right-0 bottom-0 border-r border-b"].map((c) => (
-            <span key={c} className={`absolute h-8 w-8 border-lp-cream/50 ${c}`} />
-          ))}
-          <div className="absolute right-10 top-4 flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-lp-cream/80">
-            <span className="animate-lp-rec h-2.5 w-2.5 rounded-full bg-red-500" /> REC <Timecode />
-          </div>
-          <div className="absolute bottom-4 right-10 text-xs font-bold tracking-[0.2em] text-lp-cream/50">9:16 · 4K · 24FPS</div>
-        </div>
-        <div className="relative mx-auto flex h-full max-w-[1440px] items-center px-6 pb-[28px] max-[700px]:pb-[20px] md:px-16">
-          <div className="animate-lp-rise max-w-3xl">
-            <Eyebrow className="text-lp-lav">Reels &amp; Shorts Marketing · Vijayawada &amp; Sydney</Eyebrow>
-            <h1 className="mt-8 text-[15vw] font-black leading-[0.86] tracking-[-0.05em] sm:text-8xl xl:text-[140px]">
-              Short videos.<br /><span className="text-lp-lav">Big possibilities.</span>
-            </h1>
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-lp-cream/70">
-              In a world that moves fast, your brand has seconds to make an impression. We create short-form video content that captures attention, communicates your message and gives people a reason to watch.
-            </p>
-            <div className="mt-10">
-              <Btn>Create Your Next Reel</Btn>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* HERO — Brand & Video tilted 3D counter-scrolling cinema tower */}
+      <CinemaTowerHero
+        title="Short videos."
+        accent="Big possibilities."
+        lead="In a world that moves fast, your brand has seconds to make an impression. We create short-form video content that captures attention, communicates your message and gives people a reason to watch."
+        cta="Create Your Next Reel"
+        leftColumn={leftTower}
+        rightColumn={rightTower}
+      />
 
       {/* 02 INTRO — phone frame */}
       <section className="relative overflow-hidden bg-lp-ink">

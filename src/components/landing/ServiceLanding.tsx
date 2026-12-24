@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useCanvasContent } from "@/components/cms/Canvas";
 import StageSetter from "@/components/experience/StageSetter";
 import { CONTACT_META, LOCAL_SERVICES, SERVICES } from "@/lib/content";
@@ -14,7 +14,13 @@ import GrowCtaCard from "@/components/ui/GrowCtaCard";
 import { SecondaryButton } from "@/components/ui/SiteButton";
 import WallHero from "./WallHero";
 import type { WallKey } from "./walls";
+import SystemsPanoramicHero from "./SystemsPanoramicHero";
+import CinemaTowerHero, { type CinemaTile } from "./CinemaTowerHero";
+import ProcessStairs from "./ProcessStairs";
 import { Arrow, Btn, Eyebrow, Reveal } from "./ui";
+
+/** How the process section is drawn: the staircase of stages, or the earlier vertical timeline. */
+const PROCESS_DESIGN = "stairs" as "stairs" | "timeline";
 
 /**
  * A /services/[slug] page in the landing-page design. One template for every service:
@@ -33,11 +39,175 @@ const WALL_HERO_SLUGS = new Set<WallKey>([
   "seo-company-vijayawada",
   "google-ads-agency-vijayawada",
   "social-media-marketing-agency-vijayawada",
+  "real-estate-digital-marketing-vijayawada",
+  "web-development-company-vijayawada",
 ]);
 
 function isWallHeroSlug(slug: string): slug is WallKey {
   return WALL_HERO_SLUGS.has(slug as WallKey);
 }
+
+const SYSTEMS_HERO_SLUGS = new Set([
+  "website-development",
+  "workflow-automation",
+  "crm-services",
+  "strategic-planning",
+]);
+
+const PANORAMIC_HERO_MEDIA: Record<string, { src: string; alt: string }> = {
+  "website-development": {
+    src: "/images/services/website-development-panoramic.webp",
+    alt: "Web developer and designer collaborating at a studio walnut desk with a live e-commerce storefront and code editor beside a laptop and wireframe notebook",
+  },
+  "workflow-automation": {
+    src: "/images/services/workflow-automation-panoramic.webp",
+    alt: "Systems engineer working at a brick-and-glass studio desk with automated workflow pipelines and code displayed across dual screens",
+  },
+  "crm-services": {
+    src: "/images/services/crm-services-panoramic.webp",
+    alt: "Account director and sales lead reviewing a live customer pipeline on a laptop and tablet across an oak table in a glass-partitioned office",
+  },
+  "strategic-planning": {
+    src: "/images/services/strategic-planning-panoramic.webp",
+    alt: "Two strategists planning Q1 to Q4 milestones on a timber studio wall board beside a conference table with a laptop and notebooks at dusk",
+  },
+};
+
+const BRAND_TOWERS: Record<string, { left: CinemaTile[]; right: CinemaTile[] }> = {
+  "brand-strategy": {
+    left: [
+      {
+        kind: "photo",
+        src: "/images/services/brand-strategy-hero.webp",
+        alt: "Creative director arranging brand color swatches in ink, cream, lavender and violet beside embossed stationery, packaging and layout grids",
+        label: "Brand Identity",
+        aspect: "tall",
+      },
+      {
+        kind: "poster",
+        text: "Identity\npeople\nremember.",
+        tone: "violet",
+        tag: "Brand Strategy",
+      },
+      {
+        kind: "photo",
+        src: "/images/services/brand-strategy.webp",
+        alt: "Brand identity board with a logo in Telugu and English, type samples and a colour palette",
+        label: "Colour & Type",
+        aspect: "square",
+      },
+    ],
+    right: [
+      {
+        kind: "poster",
+        text: "Clear voice.\nConsistent\nlook.",
+        tone: "cream",
+        tag: "Messaging",
+      },
+      {
+        kind: "photo",
+        src: "/images/services/brand-strategy-work.webp",
+        alt: "Brand system with logo, typography, colour palette, business card and tone of voice",
+        label: "Brand System",
+        aspect: "wide",
+      },
+      {
+        kind: "photo",
+        src: "/images/landing/wall/magazine.webp",
+        alt: "Editorial magazine spreads laid out for visual direction",
+        label: "Editorial",
+        aspect: "tall",
+      },
+      {
+        kind: "photo",
+        src: "/images/landing/wall/fashion.webp",
+        alt: "Art direction portrait shoot reflecting cohesive brand styling",
+        label: "Art Direction",
+        aspect: "tall",
+      },
+    ],
+  },
+  "pr-events": {
+    left: [
+      {
+        kind: "photo",
+        src: "/images/services/pr-events-hero.webp",
+        alt: "Corporate brand launch evening under warm spotlights and lavender uplighting inside an arched venue with an applauding audience",
+        label: "Brand Launch",
+        aspect: "tall",
+      },
+      {
+        kind: "poster",
+        text: "Events\nthat fill\nthe room.",
+        tone: "violet",
+        tag: "PR & Events",
+      },
+      {
+        kind: "photo",
+        src: "/images/services/pr-events.webp",
+        alt: "Ugadi launch event invitation with a marigold toran and a diya",
+        label: "Invitations",
+        aspect: "square",
+      },
+    ],
+    right: [
+      {
+        kind: "poster",
+        text: "Invite.\nPromote.\nDeliver.",
+        tone: "cream",
+        tag: "Live Experience",
+      },
+      {
+        kind: "photo",
+        src: "/images/services/pr-events-work.webp",
+        alt: "Event seating plan, invitation with check-in code and promotion channels",
+        label: "Event Flow",
+        aspect: "wide",
+      },
+      {
+        kind: "photo",
+        src: "/images/landing/wall/shoot.webp",
+        alt: "On-site event photographer preparing camera gear under studio lights",
+        label: "Coverage",
+        aspect: "tall",
+      },
+      {
+        kind: "photo",
+        src: "/images/landing/wall/studio.webp",
+        alt: "Team planning an event campaign layout inside the studio",
+        label: "PR Planning",
+        aspect: "tall",
+      },
+    ],
+  },
+};
+
+const ARCH_HERO_MEDIA: Record<string, { src: string; alt: string }> = {
+  "website-development": {
+    src: "/images/services/website-development-hero.webp",
+    alt: "Web developer reviewing a responsive business website and e-commerce storefront on a studio monitor and laptop",
+  },
+  "workflow-automation": {
+    src: "/images/services/workflow-automation-hero.webp",
+    alt: "Operations strategist designing a connected workflow automation diagram and AI assistant interface on a dark studio workstation",
+  },
+  "crm-services": {
+    src: "/images/services/crm-services-hero.webp",
+    alt: "Account manager reviewing customer leads on a laptop and a sales pipeline board on a tablet at an evening office desk",
+  },
+  "strategic-planning": {
+    src: "/images/services/strategic-planning-hero.webp",
+    alt: "Two business strategists reviewing a growth roadmap timeline and channel performance chart at a modern conference table",
+  },
+  "pr-events": {
+    src: "/images/services/pr-events-hero.webp",
+    alt: "Corporate brand launch evening under warm spotlights and lavender uplighting inside an arched venue with an applauding audience",
+  },
+  "brand-strategy": {
+    src: "/images/services/brand-strategy-hero.webp",
+    alt: "Creative director arranging brand color swatches in ink, cream, lavender and violet beside embossed stationery, packaging and layout grids",
+  },
+};
 
 const LAYOUT: Record<string, { untitled?: Untitled }> = {
   "brand-strategy": { untitled: { process: ["Brand Positioning"] } },
@@ -111,8 +281,11 @@ function toList(body: Block[]) {
   const items: (Item & { li?: Block })[] = [];
   for (const b of body) {
     if (b.type === "h3") items.push({ title: b, body: [] });
-    else if (b.type === "li") items.push({ li: b, body: [] });
-    else if (!items.length) intro.push(b);
+    else if (b.type === "li") {
+      const last = items[items.length - 1];
+      if (last?.title) last.body.push(b);
+      else items.push({ li: b, body: [] });
+    } else if (!items.length) intro.push(b);
     else if (items[items.length - 1].li) outro.push(b);
     else items[items.length - 1].body.push(b);
   }
@@ -125,18 +298,46 @@ const splitLi = (text: string) => {
   return k > 0 && k < 48 ? [text.slice(0, k), text.slice(k + 2)] : ["", text];
 };
 
-/** The one place copy points at the projects page gets a real link. */
-function linkProjects(text: string) {
-  const name = "Projects & Case Studies";
-  const k = text.indexOf(name);
-  if (k < 0) return text;
-  return (
-    <>
-      {text.slice(0, k)}
-      <Link href="/projects" className="font-bold text-lp-lav underline decoration-lp-lav/40 underline-offset-4 hover:decoration-lp-lav">{name}</Link>
-      {text.slice(k + name.length)}
-    </>
-  );
+const LINK = {
+  light: "font-bold text-[#5a3fd8] underline decoration-[#5a3fd8]/40 underline-offset-4 hover:decoration-[#5a3fd8]",
+  dark: "font-bold text-lp-lav underline decoration-lp-lav/40 underline-offset-4 hover:decoration-lp-lav",
+  ink: "font-bold text-lp-ink underline decoration-lp-ink/40 underline-offset-4 hover:decoration-lp-ink",
+};
+
+/** Copy may carry links as [label](/path); this turns them into real links in the section's colours. */
+function rich(text: string, tone: keyof typeof LINK = "light"): ReactNode {
+  const parts = text.split(/(\[[^\]]+\]\([^)\s]+\))/g);
+  if (parts.length === 1) return text;
+  return parts.map((part, k) => {
+    const m = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    return m ? <Link key={k} href={m[2]} className={LINK[tone]}>{m[1]}</Link> : part;
+  });
+}
+
+/** A run of paragraphs and bullet lists, as the copy has them. */
+function Body({ blocks, tone, ed, size = "text-lg", className = "" }: { blocks: Block[]; tone: "light" | "dark"; ed: (b?: Block) => object; size?: string; className?: string }) {
+  const out: ReactNode[] = [];
+  for (let k = 0; k < blocks.length; k++) {
+    const b = blocks[k];
+    if (b.type !== "li") {
+      out.push(<p key={b.i} {...ed(b)}>{rich(b.text, tone)}</p>);
+      continue;
+    }
+    const run: Block[] = [];
+    while (k < blocks.length && blocks[k].type === "li") run.push(blocks[k++]);
+    k--;
+    out.push(
+      <ul key={run[0].i} className={`grid gap-x-6 gap-y-3 rounded-[22px] border p-5 sm:grid-cols-2 md:p-6 ${tone === "dark" ? "border-lp-cream/10 bg-lp-ink-2 text-lp-cream/85" : "border-lp-ink/10 bg-white/60 text-lp-ink/80"}`}>
+        {run.map((li) => (
+          <li key={li.i} className="flex items-baseline gap-3 text-base leading-snug" {...ed(li)}>
+            <span aria-hidden className={`h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full ${tone === "dark" ? "bg-lp-lav" : "bg-[#7a5bc7]"}`} />
+            <span>{rich(li.text, tone)}</span>
+          </li>
+        ))}
+      </ul>,
+    );
+  }
+  return <div className={`space-y-5 leading-relaxed ${size} ${tone === "dark" ? "text-lp-cream/65" : "text-lp-ink/65"} ${className}`}>{out}</div>;
 }
 
 /**
@@ -157,11 +358,20 @@ function parse(blocks: { type: string; text: string }[], summary: string, untitl
     return k < 0 ? undefined : rest.splice(k, 1)[0];
   };
   const what = overviewFirst ? rest.shift() : take(/what we do/i);
-  const closing = overviewFirst && /^(ready|let['’]s)\b/i.test(rest[rest.length - 1]?.heading?.text ?? "") ? rest.pop() : undefined;
+  // A services overview that lists its services under h3s: the intro stays, the services become rows.
+  let detail: ReturnType<typeof toList> | undefined;
+  const firstH3 = what ? what.body.findIndex((b) => b.type === "h3") : -1;
+  if (overviewFirst && what && firstH3 >= 0) {
+    detail = toList(what.body.slice(firstH3));
+    what.body = what.body.slice(0, firstH3);
+  }
+  const lastGroup = rest[rest.length - 1];
+  const afterFaq = /frequently asked/i.test(rest[rest.length - 2]?.heading?.text ?? "");
+  const closing = overviewFirst && lastGroup && (afterFaq || /^(ready|let['’]s)\b/i.test(lastGroup.heading?.text ?? "")) ? rest.pop() : undefined;
   const why = take(/^why\b/i);
   const voicesGroup = take(/brands that|testimonial|clients? say/i);
   const process = take(/process|how we work|approach/i);
-  const solutions = rest.shift();
+  const solutions = detail ? undefined : rest.shift();
 
   const quotes = voicesGroup?.body.filter((b) => b.type === "li") ?? [];
   const voices: Voice[] = [];
@@ -174,6 +384,7 @@ function parse(blocks: { type: string; text: string }[], summary: string, untitl
     // The first paragraph repeats the summary; "Visit our events page" was a link on the old site.
     opening: opening.body.filter((b) => b.type === "p" && b.text !== summary && b.text !== "Visit our events page"),
     what,
+    detail,
     solutions: solutions && { heading: solutions.heading!, ...toItems(solutions.body) },
     why: why && { heading: why.heading!, ...toItems(why.body, untitled.why) },
     process: process && { heading: process.heading!, ...toItems(process.body, untitled.process) },
@@ -238,12 +449,17 @@ export default function ServiceLanding({
   );
   const index = SERVICES.findIndex((s) => s.id === entry.slug);
   const service = local ?? (index < 0 ? undefined : SERVICES[index]);
-  const img = service && {
-    hero: service.image,
-    heroAlt: service.imageAlt,
-    band: `/images/services/${service.id}-work.webp`,
-    bandAlt: SERVICE_WORK_ALT[service.id] ?? "",
-  };
+  const heroMedia = ARCH_HERO_MEDIA[entry.slug];
+  const img = useMemo(
+    () =>
+      service && {
+        hero: heroMedia?.src ?? service.image,
+        heroAlt: heroMedia?.alt ?? service.imageAlt,
+        band: `/images/services/${service.id}-work.webp`,
+        bandAlt: SERVICE_WORK_ALT[service.id] ?? "",
+      },
+    [service, heroMedia],
+  );
   const next = SERVICES[(index + 1) % SERVICES.length];
   const others = SERVICES.filter((s) => s.id !== entry.slug);
 
@@ -284,6 +500,9 @@ export default function ServiceLanding({
     ? overviewBlock.text.replace(/\s+[^.!?]+:\s*$/, "").trim() || overviewBlock.text
     : "";
 
+  const panoramic = PANORAMIC_HERO_MEDIA[entry.slug];
+  const brandTower = BRAND_TOWERS[entry.slug];
+
   return (
     <>
       <StageSetter page="services" />
@@ -291,6 +510,31 @@ export default function ServiceLanding({
         {/* HERO */}
         {isWallHeroSlug(entry.slug) ? (
           <WallHero key={entry.slug} wall={entry.slug} {...hero} cta={local?.cta ?? hero.cta} />
+        ) : SYSTEMS_HERO_SLUGS.has(entry.slug) && service && img ? (
+          <SystemsPanoramicHero
+            key={entry.slug}
+            title={hero.title}
+            accent={hero.accent}
+            lead={hero.lead}
+            cta={local?.cta ?? hero.cta}
+            ctaHref={hero.ctaHref}
+            capabilities={service.capabilities}
+            image={panoramic?.src ?? img.hero}
+            imageAlt={panoramic?.alt ?? img.heroAlt}
+            cms={hero.cms}
+          />
+        ) : brandTower ? (
+          <CinemaTowerHero
+            key={entry.slug}
+            title={hero.title}
+            accent={hero.accent}
+            lead={hero.lead}
+            cta={local?.cta ?? hero.cta}
+            ctaHref={hero.ctaHref}
+            leftColumn={brandTower.left}
+            rightColumn={brandTower.right}
+            cms={hero.cms}
+          />
         ) : (
           <section className="relative overflow-hidden bg-lp-ink">
             <div className="pointer-events-none absolute right-0 top-0 h-[700px] w-[700px] rounded-full bg-lp-lav/10 blur-[160px]" />
@@ -358,7 +602,7 @@ export default function ServiceLanding({
                 </p>
                 <div className="space-y-5 text-lg leading-relaxed text-lp-ink/70 lg:col-span-6 lg:col-start-7">
                   {doc.opening.slice(0, -1).map((b, k) => (
-                    <p key={b.i} className={k === 0 && b.text.length < 80 ? "text-2xl font-bold tracking-tight text-[#7a5bc7]" : ""} {...ed(b)}>{b.text}</p>
+                    <p key={b.i} className={k === 0 && b.text.length < 80 ? "text-2xl font-bold tracking-tight text-[#7a5bc7]" : ""} {...ed(b)}>{rich(b.text)}</p>
                   ))}
                 </div>
               </Reveal>
@@ -369,7 +613,7 @@ export default function ServiceLanding({
               </h2>
               {local ? (
                 <div className="mt-8 grid gap-5 text-lg leading-relaxed text-lp-ink/70 lg:grid-cols-3 lg:gap-8">
-                  {doc.what?.body.map((b) => <p key={b.i} {...ed(b)}>{b.text}</p>)}
+                  {doc.what?.body.map((b) => <p key={b.i} {...ed(b)}>{rich(b.text)}</p>)}
                 </div>
               ) : overviewText && (
                 <p className="mt-5 line-clamp-3 text-lg leading-relaxed text-lp-ink/70" {...ed(overviewBlock)}>
@@ -407,6 +651,27 @@ export default function ServiceLanding({
             </div>
           </div>
         </section>
+
+        {/* SERVICES IN DETAIL — each service with its own copy and bullet lists */}
+        {doc.detail && (
+          <section className="bg-lp-ink">
+            <div className="mx-auto max-w-[1440px] px-6 py-24 md:px-10 md:py-32">
+              {doc.detail.items.map((it, k) => (
+                <Reveal key={k}>
+                  <article className={`grid gap-8 border-lp-cream/15 py-12 md:py-16 lg:grid-cols-12 lg:gap-12 ${k ? "border-t" : "pt-0"}`}>
+                    <div className="lg:col-span-5">
+                      <span className="text-5xl font-black tracking-tighter text-lp-lav">{pad(k)}</span>
+                      <h3 className="mt-6 text-3xl font-bold leading-[1.05] tracking-tight md:text-5xl" {...ed(it.title)}>{it.title?.text}</h3>
+                    </div>
+                    <div className="lg:col-span-6 lg:col-start-7">
+                      <Body blocks={it.body} tone="dark" ed={ed} />
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* SOLUTIONS */}
         {doc.solutions && (
@@ -449,7 +714,7 @@ export default function ServiceLanding({
                       <div className="relative mt-14">
                         <h3 className="text-2xl font-bold leading-[1.1] tracking-tight md:text-[28px]" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
                         {it.body.map((b) => (
-                          <p key={b.i} className="mt-4 text-sm leading-relaxed text-lp-cream/60 transition-colors group-hover:text-lp-cream/85" {...ed(b)}>{b.text}</p>
+                          <p key={b.i} className="mt-4 text-sm leading-relaxed text-lp-cream/60 transition-colors group-hover:text-lp-cream/85" {...ed(b)}>{rich(b.text, "dark")}</p>
                         ))}
                       </div>
                     </article>
@@ -471,7 +736,7 @@ export default function ServiceLanding({
                       {doc.why.heading.text}
                     </h2>
                     {doc.why.intro.map((b) => (
-                      <p key={b.i} className="mt-8 text-lg leading-relaxed text-lp-ink/60" {...ed(b)}>{b.text}</p>
+                      <p key={b.i} className="mt-8 text-lg leading-relaxed text-lp-ink/60" {...ed(b)}>{rich(b.text)}</p>
                     ))}
                     <GrowCtaCard lazy className="mt-10 max-w-[480px]" />
                   </div>
@@ -486,7 +751,7 @@ export default function ServiceLanding({
                         </div>
                         <h3 className="mt-8 text-3xl font-bold tracking-tight transition-colors group-hover:text-[#7a5bc7]" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
                         {it.body.map((b) => (
-                          <p key={b.i} className="mt-4 max-w-sm leading-relaxed text-lp-ink/60" {...ed(b)}>{b.text}</p>
+                          <p key={b.i} className="mt-4 max-w-sm leading-relaxed text-lp-ink/60" {...ed(b)}>{rich(b.text)}</p>
                         ))}
                       </article>
                     </Reveal>
@@ -497,8 +762,42 @@ export default function ServiceLanding({
           </section>
         )}
 
+        {/* PROCESS — staircase of stages */}
+        {PROCESS_DESIGN === "stairs" && doc.process && (
+          <section className="bg-lp-ink-2">
+            <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40 lg:pb-14 lg:pt-28">
+              <ProcessStairs
+                head={
+                  <Reveal className="ps-headrow">
+                    <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl" {...ed(doc.process.heading)}>
+                      {doc.process.heading.text}
+                    </h2>
+                    <div className="ps-intro">
+                      {doc.process.intro.map((b) => (
+                        <p key={b.i} className="text-lp-cream/60" {...ed(b)}>{rich(b.text, "dark")}</p>
+                      ))}
+                      <Btn href="/contact" className="w-fit">Start your project</Btn>
+                    </div>
+                  </Reveal>
+                }
+                stages={doc.process.items.map((it) => ({
+                  label: it.title?.text ?? it.fallbackTitle ?? "",
+                  content: (
+                    <>
+                      <h3 className="text-2xl font-black leading-[1.05] tracking-tight md:text-[32px]" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
+                      {it.body.map((b) => (
+                        <p key={b.i} className="mt-4 text-[15px] leading-relaxed text-lp-cream/65" {...ed(b)}>{rich(b.text, "dark")}</p>
+                      ))}
+                    </>
+                  ),
+                }))}
+              />
+            </div>
+          </section>
+        )}
+
         {/* PROCESS — vertical timeline */}
-        {doc.process && (
+        {PROCESS_DESIGN === "timeline" && doc.process && (
           <section className="bg-lp-ink-2">
             <div className="mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
               <Reveal className="lg:col-span-5">
@@ -507,7 +806,7 @@ export default function ServiceLanding({
                     {doc.process.heading.text}
                   </h2>
                   {doc.process.intro.map((b) => (
-                    <p key={b.i} className="mt-8 max-w-md text-lp-cream/60" {...ed(b)}>{b.text}</p>
+                    <p key={b.i} className="mt-8 max-w-md text-lp-cream/60" {...ed(b)}>{rich(b.text, "dark")}</p>
                   ))}
                   <Btn href="/contact" className="mt-10 w-fit">Start your project</Btn>
                 </div>
@@ -520,7 +819,7 @@ export default function ServiceLanding({
                     <p className="pt-1 text-[11px] font-bold uppercase tracking-[0.25em] text-lp-cream/40">Stage {pad(k)}</p>
                     <h3 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
                     {it.body.map((b) => (
-                      <p key={b.i} className="mt-4 max-w-md text-lg leading-relaxed text-lp-cream/60" {...ed(b)}>{b.text}</p>
+                      <p key={b.i} className="mt-4 max-w-md text-lg leading-relaxed text-lp-cream/60" {...ed(b)}>{rich(b.text, "dark")}</p>
                     ))}
                   </Reveal>
                 ))}
@@ -573,7 +872,7 @@ export default function ServiceLanding({
                     </div>
                     {!faq && g.items.length > 0 && g.intro.length > 0 && (
                       <div className={`max-w-md space-y-4 leading-relaxed md:justify-self-end ${muted}`}>
-                        {g.intro.map((b) => <p key={b.i} {...ed(b)}>{b.text}</p>)}
+                        {g.intro.map((b) => <p key={b.i} {...ed(b)}>{rich(b.text, light ? "light" : "dark")}</p>)}
                       </div>
                     )}
                   </Reveal>
@@ -583,7 +882,7 @@ export default function ServiceLanding({
                     <Reveal className={`space-y-6 text-lg leading-relaxed lg:col-span-6 lg:col-start-7 ${muted}`} delay={100}>
                       {g.intro.map((b, j) => (
                         <p key={b.i} className={j === 0 ? `text-2xl font-bold leading-snug tracking-tight ${light ? "text-lp-ink" : "text-lp-cream"}` : ""} {...ed(b)}>
-                          {linkProjects(b.text)}
+                          {rich(b.text, light ? "light" : "dark")}
                         </p>
                       ))}
                     </Reveal>
@@ -599,7 +898,7 @@ export default function ServiceLanding({
                             <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-lp-ink/15 text-xl transition-transform duration-300 group-open:rotate-45 group-open:bg-lp-ink group-open:text-lp-cream">+</span>
                           </summary>
                           {it.body.map((b) => (
-                            <p key={b.i} className="-mt-1 max-w-2xl pb-7 leading-relaxed text-lp-ink/65" {...ed(b)}>{b.text}</p>
+                            <p key={b.i} className="-mt-1 max-w-2xl pb-7 leading-relaxed text-lp-ink/65" {...ed(b)}>{rich(b.text)}</p>
                           ))}
                         </details>
                       ))}
@@ -612,7 +911,9 @@ export default function ServiceLanding({
                   <>
                     <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {g.items.map((it, j) => {
-                        const [name, text] = it.li ? splitLi(it.li.text) : [it.title?.text ?? "", ""];
+                        const [label, rest] = it.li ? splitLi(it.li.text) : [it.title?.text ?? "", ""];
+                        const name = label || rest;
+                        const text = label ? rest : "";
                         return (
                           <Reveal key={j} delay={(j % 3) * 90} className="flex">
                             <article
@@ -623,7 +924,7 @@ export default function ServiceLanding({
                               <div>
                                 <h3 className="text-2xl font-bold leading-[1.1] tracking-tight md:text-[28px]">{name}</h3>
                                 {text && <p className={`mt-3 leading-relaxed ${muted}`}>{text}</p>}
-                                {it.body.map((b) => <p key={b.i} className={`mt-3 leading-relaxed ${muted}`}>{b.text}</p>)}
+                                {it.body.length > 0 && <Body blocks={it.body} tone={light ? "light" : "dark"} ed={ed} size="text-base" className="mt-4" />}
                               </div>
                             </article>
                           </Reveal>
@@ -632,7 +933,7 @@ export default function ServiceLanding({
                     </div>
                     {g.outro.map((b) => (
                       <Reveal key={b.i}>
-                        <p className={`mt-10 max-w-2xl text-lg leading-relaxed ${muted}`} {...ed(b)}>{b.text}</p>
+                        <p className={`mt-10 max-w-2xl text-lg leading-relaxed ${muted}`} {...ed(b)}>{rich(b.text, light ? "light" : "dark")}</p>
                       </Reveal>
                     ))}
                   </>
@@ -669,36 +970,36 @@ export default function ServiceLanding({
 
         {/* CTA — lavender, with client logos in orbit */}
         <section data-light-surface id="contact" className="relative overflow-hidden bg-lp-lav text-lp-ink">
-          <div className="relative mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+          <div className="relative mx-auto grid max-w-[1440px] gap-10 px-6 py-16 md:px-10 md:py-24 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] lg:items-center">
             <Reveal>
               <Eyebrow className="text-lp-ink/60" dot={false}>{CONTACT_META.title}</Eyebrow>
               {doc.closing ? (
                 <>
-                  <h2 className="mt-8 text-5xl font-black leading-[0.95] tracking-[-0.05em] md:text-7xl" {...ed(doc.closing.heading)}>{doc.closing.heading!.text}</h2>
-                  <div className="mt-8 max-w-xl space-y-4 text-lg leading-relaxed text-lp-ink/70">
+                  <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]" {...ed(doc.closing.heading)}>{doc.closing.heading!.text}</h2>
+                  <div className="mt-5 max-w-lg space-y-3 text-base leading-relaxed text-lp-ink/70 md:text-[17px]">
                     {doc.closing.body.map((b, k, all) => (
-                      <p key={b.i} className={k === all.length - 1 ? "font-bold text-lp-ink" : ""} {...ed(b)}>{b.text}</p>
+                      <p key={b.i} className={all.length > 1 && k === all.length - 1 ? "font-bold text-lp-ink" : ""} {...ed(b)}>{rich(b.text, "ink")}</p>
                     ))}
                   </div>
                 </>
               ) : (
                 <>
-                  <h2 className="mt-8 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[88px] xl:text-[112px]">{CONTACT_META.finalHeadline}</h2>
-                  <p className="mt-8 max-w-xl text-lg leading-relaxed text-lp-ink/70">{CONTACT_META.body}</p>
+                  <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]">{CONTACT_META.finalHeadline}</h2>
+                  <p className="mt-5 max-w-lg text-base leading-relaxed text-lp-ink/70 md:text-[17px]">{CONTACT_META.body}</p>
                 </>
               )}
-              <div className="mt-12 flex flex-wrap items-center gap-8">
+              <div className="mt-8 flex flex-wrap items-center gap-5">
                 <Btn href="/contact" variant="dark">{local?.closingCta ?? "Let's talk about your project"}</Btn>
                 <div className="flex flex-wrap gap-2">
-                  {others.map((s) => (
-                    <Link key={s.id} href={`/services/${s.id}`} className="rounded-full border border-lp-ink/20 px-4 py-2 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream">
+                  {others.slice(0, 6).map((s) => (
+                    <Link key={s.id} href={`/services/${s.id}`} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream">
                       {s.title}
                     </Link>
                   ))}
                 </div>
               </div>
             </Reveal>
-            {projects && <ClientOrbit tone="light" className="mx-auto w-[80%] max-w-[460px]" logos={projects.items} />}
+            {projects && <ClientOrbit tone="light" className="mx-auto w-[72%] max-w-[360px]" logos={projects.items} />}
           </div>
         </section>
 
