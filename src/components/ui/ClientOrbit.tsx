@@ -8,19 +8,16 @@ import './client-orbit.css';
  */
 export default function ClientOrbit({
   logos,
-  tone = 'dark',
   className = '',
 }: {
   logos: ClientLogo[];
-  /** Surface it sits on: the violet card ('dark') or the lavender band ('light'). */
-  tone?: 'dark' | 'light';
   className?: string;
 }) {
   // A client can have two case studies sharing one logo: it rides the ring once.
   const tiles = logos.filter((l, i) => l.logo && logos.findIndex((o) => o.logo === l.logo) === i).slice(0, 6);
 
   return (
-    <div className={`orbit orbit--${tone} ${className}`} aria-hidden="true">
+    <div className={`orbit ${className}`} aria-hidden="true">
       <span className="orbit-ring" />
       <span className="orbit-ring orbit-ring--inner" />
       <span className="orbit-ring orbit-ring--glow" />

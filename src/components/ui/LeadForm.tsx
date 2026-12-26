@@ -6,6 +6,8 @@ import { Loader2 } from 'lucide-react';
 import { SERVICES } from '@/lib/content';
 import { SecondaryButton } from '@/components/ui/SiteButton';
 
+const SERVICE_CHOICES = ['', ...SERVICES.map((s) => s.title)];
+
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
 /** The sheet of paper the form is written on. */
@@ -24,6 +26,8 @@ export default function LeadForm({
   /** Given: the caller supplies the page around the form and shows the thank-you (ContactBook). */
   onSent?: (name: string) => void;
 }) {
+  // The home page shows a short version; the Contact page has every field.
+  const compact = source === 'home';
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [doneMsg, setDoneMsg] = useState('');
@@ -123,21 +127,34 @@ export default function LeadForm({
             title="Please enter a valid phone number (at least 7 digits)"
           />
         </label>
-        <label className="lf-label">
-          Company
-          <input name="company" className="lf-input" placeholder="Company or brand name" autoComplete="organization" />
-        </label>
+        {compact ? (
+          <label className="lf-label">
+            What can we help with?
+            <select key={preselect} name="service" defaultValue={preselect} className="lf-input lf-select">
+              {SERVICE_CHOICES.map((title) => (
+                <option key={title} value={title}>{title || 'Not sure yet, guide me'}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <label className="lf-label">
+            Company
+            <input name="company" className="lf-input" placeholder="Company or brand name" autoComplete="organization" />
+          </label>
+        )}
       </div>
 
-      <fieldset className="lf-services" key={preselect}>
-        <legend className="lf-label">What can we help with?</legend>
-        {['', ...SERVICES.map((s) => s.title)].map((title) => (
-          <label key={title} className="lf-tag">
-            <input type="radio" name="service" value={title} defaultChecked={title === preselect} />
-            <span>{title || 'Not sure yet, guide me'}</span>
-          </label>
-        ))}
-      </fieldset>
+      {!compact && (
+        <fieldset className="lf-services" key={preselect}>
+          <legend className="lf-label">What can we help with?</legend>
+          {SERVICE_CHOICES.map((title) => (
+            <label key={title} className="lf-tag">
+              <input type="radio" name="service" value={title} defaultChecked={title === preselect} />
+              <span>{title || 'Not sure yet, guide me'}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       <label className="lf-label">
         The idea *
@@ -146,7 +163,7 @@ export default function LeadForm({
           name="message"
           minLength={10}
           maxLength={4000}
-          rows={3}
+          rows={compact ? 2 : 3}
           className="lf-input"
           placeholder="Tell us about your project, goals and timeline"
         />
@@ -172,5 +189,5 @@ export default function LeadForm({
     </form>
   );
 
-  return onSent ? fields : <Sheet>{fields}</Sheet>;
+  return onSent ? fields : <Sheet className={compact ? 'lf-compact' : ''}>{fields}</Sheet>;
 }

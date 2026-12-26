@@ -130,8 +130,8 @@ export default function ServicesGallery() {
                 <img
                   src={s.image}
                   alt={s.imageAlt}
-                  width={1600}
-                  height={1200}
+                  width={1000}
+                  height={1040}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   className={`srv-card-img srv-img-motion-${i % 4}`}

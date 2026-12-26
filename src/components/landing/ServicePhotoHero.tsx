@@ -21,15 +21,18 @@ export default function ServicePhotoHero({
   return (
     <section className="photo-hero">
       {photo && (
-        <img
-          src={photo.src}
-          alt={photo.alt}
-          fetchPriority="high"
-          decoding="async"
-          draggable={false}
-          className={`photo-hero-img${photo.side ? " photo-hero-img--side" : ""}`}
-          style={{ "--at": photo.at, "--phone-at": photo.phoneAt } as CSSProperties}
-        />
+        <picture>
+          {photo.phoneSrc && <source media="(max-width: 900px)" srcSet={photo.phoneSrc} />}
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            className={`photo-hero-img${photo.side ? " photo-hero-img--side" : ""}`}
+            style={{ "--at": photo.at, "--phone-at": photo.phoneAt } as CSSProperties}
+          />
+        </picture>
       )}
       <div className="photo-hero-copy">
         <h1 data-cms-entry="title" className={`photo-hero-title${long ? " photo-hero-title--long" : ""}`}>

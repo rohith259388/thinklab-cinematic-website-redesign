@@ -621,6 +621,11 @@ export default function HomeJourney() {
               className="journey-service"
               style={{ visibility: 'hidden' }}
             >
+              {/* Phones only (no globe or orbit there): hidden + lazy, so desktop never downloads it. */}
+              <div data-fade className="journey-service-visual" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/services/${s.id}-phone.webp`} alt="" width={960} height={681} loading="lazy" decoding="async" />
+              </div>
               <h2 className="journey-service-title" aria-label={s.title}>
                 {s.title.split(' ').map((word, w) => (
                   <span key={w} className="journey-word" aria-hidden="true">

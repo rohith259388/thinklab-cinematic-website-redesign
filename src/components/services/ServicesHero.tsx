@@ -1,16 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { ABOUT } from '@/lib/content';
 import { CmsText } from '@/components/cms/Canvas';
 
-/** What the services do, rolled one after another in the headline. */
+/** What the services do: the headline flips from one to the next, letter by letter. */
 const OUTCOMES = ['bring in leads.', 'convert visitors.', 'build brands.', 'save hours.', 'earn trust.'];
 
 /**
- * Services hero: "Services that …" with the outcome rolling in lavender,
+ * Services hero: "Services that …" with the outcome flipping letter by letter in lavender,
  * an intro + CTA on the left and the brands we've worked with on the right.
  * Transparent, so the site's living background shows through as on the homepage.
  */
@@ -18,7 +18,7 @@ export default function ServicesHero() {
   const [i, setI] = useState(0);
 
   useEffect(() => {
-    const id = window.setInterval(() => setI((n) => (n + 1) % OUTCOMES.length), 2400);
+    const id = window.setInterval(() => setI((n) => (n + 1) % OUTCOMES.length), 2800);
     return () => window.clearInterval(id);
   }, []);
 
@@ -34,7 +34,11 @@ export default function ServicesHero() {
               key={w}
               className={`srv-ticker-word${n === i ? ' is-on' : ''}${n === (i - 1 + OUTCOMES.length) % OUTCOMES.length ? ' is-out' : ''}`}
             >
-              {w}
+              {Array.from(w).map((ch, k) => (
+                <span key={k} className="srv-ticker-char" style={{ '--k': k } as CSSProperties}>
+                  {ch}
+                </span>
+              ))}
             </span>
           ))}
         </span>

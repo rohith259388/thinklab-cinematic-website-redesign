@@ -486,6 +486,42 @@ h6 {
   color: #8f2d13;
 }
 
+.lf-select {
+  appearance: none;
+  padding-right: 26px;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23644be2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right center / 18px;
+}
+
+/* Home page: the short enquiry form. */
+.lf-compact {
+  padding: clamp(22px, 2.2vw, 34px);
+}
+
+.lf-compact .lf-title {
+  max-width: none;
+  padding-right: 0;
+  font-size: clamp(23px, calc(1.9 * var(--vw)), 30px);
+}
+
+.lf-compact .lf-grid {
+  gap: 16px 28px;
+  margin: 20px 0 16px;
+}
+
+.lf-compact .lf-label {
+  font-size: 14px;
+}
+
+.lf-compact .lf-input {
+  padding: 7px 0 8px;
+  font-size: 16px;
+}
+
+.lf-compact .lf-foot {
+  margin-top: 20px;
+}
+
 .lf-done {
   display: flex;
   flex-direction: column;
@@ -767,7 +803,7 @@ button {
 
 .journey {
   position: relative;
-  height: 640vh;
+  height: 360vh;
 }
 
 .journey-stage {
@@ -1223,6 +1259,10 @@ button {
   color: #c5b0ff;
 }
 
+.journey-service-visual {
+  display: none;
+}
+
 .journey-service-title {
   margin-top: 10px;
   font-family: var(--font-grotesk), sans-serif;
@@ -1550,7 +1590,7 @@ button {
 }
 
 .section-pad {
-  padding: 75px 4.5vw 100px;
+  padding: 60px 4.5vw 72px;
 }
 
 .section-index {
@@ -2669,11 +2709,57 @@ button {
     white-space: nowrap;
   }
 
+  /* The violet night of the Projects card, so the section isn't bare black. */
+  .journey-lock {
+    background: #0a0714 radial-gradient(120% 80% at 100% 0%, #2a1170 0%, #150c2e 48%, #0a0714 100%);
+  }
+
+  .journey-lock::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 75%);
+    mask-image: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 75%);
+  }
+
+  .journey-service-visual {
+    display: block;
+    height: min(34svh, 62vw);
+    margin-bottom: 24px;
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow: 0 30px 60px -30px rgba(126, 111, 240, .7), 0 0 0 1px rgba(197, 176, 255, .22);
+  }
+
+  /* Short phones: a smaller picture keeps the button clear of the 01–04 strip. */
+  @media (max-height: 740px) {
+    .journey-service-visual {
+      height: 21svh;
+      margin-bottom: 14px;
+    }
+  }
+
+  .journey-service-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-height: 740px) {
+    .journey-service-visual img {
+      object-position: 50% 14%;
+    }
+  }
+
   .journey-service {
     left: 24px;
     right: 24px;
-    /* No globe on phones: the service copy sits in the middle of the screen. */
-    top: 46%;
+    /* No globe on phones: the service sits in the middle of the screen. */
+    top: 49%;
     bottom: auto;
     width: auto;
     transform: translateY(-50%);
@@ -2772,7 +2858,7 @@ button {
   }
 
   .section-pad {
-    padding: 48px 24px 65px;
+    padding: 40px 24px 48px;
   }
 
   .studio-content {
@@ -6307,7 +6393,7 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
 .home-contact {
   position: relative;
   margin: 0;
-  padding: clamp(28px, 4vw, 56px) 4vw clamp(48px, 5vw, 80px);
+  padding: clamp(28px, 3vw, 44px) 4vw clamp(40px, 4vw, 60px);
   color: #16161d;
   /* Sideways only: the book's cover swings up out of the panel as it turns. */
   overflow-x: clip;
@@ -6439,6 +6525,15 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
   .home-contact {
     margin: 0;
     padding: 32px 18px 48px;
+  }
+
+  /* Contact details, then straight to the form. */
+  .home-contact-next {
+    display: none;
+  }
+
+  .home-contact-grid {
+    gap: 26px;
   }
 }
 
@@ -8116,16 +8211,40 @@ html.js .intro-overlay {
 
 .srv-ticker-word {
   grid-area: 1 / 1;
-  transform: translate3d(0, 105%, 0);
-  transition: transform .9s cubic-bezier(.22, 1, .36, 1);
+  white-space: pre;
 }
 
-.srv-ticker-word.is-on {
-  transform: translate3d(0, 0, 0);
+/* Each letter flips in like a departure board: the old phrase turns away as the new one lands. */
+.srv-ticker-char {
+  display: inline-block;
+  opacity: 0;
+  color: #fff;
+  transform: perspective(600px) translate3d(0, .55em, 0) rotateX(-95deg);
 }
 
-.srv-ticker-word.is-out {
-  transform: translate3d(0, -105%, 0);
+.is-on>.srv-ticker-char {
+  opacity: 1;
+  color: #c5b0ff;
+  transform: perspective(600px);
+  transition:
+    transform .75s cubic-bezier(.2, 1.35, .4, 1) calc(.2s + var(--k) * 32ms),
+    opacity .3s ease calc(.2s + var(--k) * 32ms),
+    color .9s ease calc(.45s + var(--k) * 32ms);
+}
+
+.is-out>.srv-ticker-char {
+  color: #c5b0ff;
+  transform: perspective(600px) translate3d(0, -.55em, 0) rotateX(95deg);
+  transition:
+    transform .42s cubic-bezier(.5, 0, .8, .4) calc(var(--k) * 18ms),
+    opacity .3s ease calc(.1s + var(--k) * 18ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .srv-ticker-char {
+    transform: none !important;
+    transition: opacity .3s !important;
+  }
 }
 
 .srv-hero-bottom {

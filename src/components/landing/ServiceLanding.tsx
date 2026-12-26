@@ -124,7 +124,6 @@ const splitLi = (text: string) => {
 const LINK = {
   light: "font-bold text-[#5a3fd8] underline decoration-[#5a3fd8]/40 underline-offset-4 hover:decoration-[#5a3fd8]",
   dark: "font-bold text-lp-lav underline decoration-lp-lav/40 underline-offset-4 hover:decoration-lp-lav",
-  ink: "font-bold text-lp-ink underline decoration-lp-ink/40 underline-offset-4 hover:decoration-lp-ink",
 };
 
 /** Copy may carry links as [label](/path); this turns them into real links in the section's colours. */
@@ -721,38 +720,38 @@ export default function ServiceLanding({
           </section>
         )}
 
-        {/* CTA — lavender, with client logos in orbit */}
-        <section data-light-surface id="contact" className="relative overflow-hidden bg-lp-lav text-lp-ink">
+        {/* CTA — the violet-night card of the Projects page, with client logos in orbit */}
+        <section id="contact" className="orbit-band relative overflow-hidden text-lp-cream">
           <div className="relative mx-auto grid max-w-[1440px] gap-10 px-6 py-16 md:px-10 md:py-24 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] lg:items-center">
             <Reveal>
-              <Eyebrow className="text-lp-ink/60" dot={false}>{CONTACT_META.title}</Eyebrow>
+              <Eyebrow className="text-lp-cream/60" dot={false}>{CONTACT_META.title}</Eyebrow>
               {doc.closing ? (
                 <>
                   <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]" {...ed(doc.closing.heading)}>{doc.closing.heading!.text}</h2>
-                  <div className="mt-5 max-w-lg space-y-3 text-base leading-relaxed text-lp-ink/70 md:text-[17px]">
+                  <div className="mt-5 max-w-lg space-y-3 text-base leading-relaxed text-lp-cream/70 md:text-[17px]">
                     {doc.closing.body.map((b, k, all) => (
-                      <p key={b.i} className={all.length > 1 && k === all.length - 1 ? "font-bold text-lp-ink" : ""} {...ed(b)}>{rich(b.text, "ink")}</p>
+                      <p key={b.i} className={all.length > 1 && k === all.length - 1 ? "font-bold text-lp-cream" : ""} {...ed(b)}>{rich(b.text, "dark")}</p>
                     ))}
                   </div>
                 </>
               ) : (
                 <>
                   <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]">{CONTACT_META.finalHeadline}</h2>
-                  <p className="mt-5 max-w-lg text-base leading-relaxed text-lp-ink/70 md:text-[17px]">{CONTACT_META.body}</p>
+                  <p className="mt-5 max-w-lg text-base leading-relaxed text-lp-cream/70 md:text-[17px]">{CONTACT_META.body}</p>
                 </>
               )}
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 <Btn href="/contact" variant="dark">{local?.closingCta ?? "Let's talk about your project"}</Btn>
                 <div className="flex flex-wrap gap-2">
                   {others.slice(0, 6).map((s) => (
-                    <Link key={s.id} href={`/services/${s.id}`} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold max-md:px-4 max-md:py-3 max-md:text-sm transition-colors hover:bg-lp-ink hover:text-lp-cream">
+                    <Link key={s.id} href={`/services/${s.id}`} className="rounded-full border border-lp-cream/25 px-3.5 py-1.5 text-xs font-bold max-md:px-4 max-md:py-3 max-md:text-sm transition-colors hover:bg-lp-lav hover:text-lp-ink">
                       {s.title}
                     </Link>
                   ))}
                 </div>
               </div>
             </Reveal>
-            {projects && <ClientOrbit tone="light" className="mx-auto w-[72%] max-w-[360px]" logos={projects.items} />}
+            {projects && <ClientOrbit className="mx-auto w-[72%] max-w-[360px] max-lg:my-6" logos={projects.items} />}
           </div>
         </section>
 

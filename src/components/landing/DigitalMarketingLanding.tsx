@@ -247,11 +247,11 @@ export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[]
         </div>
       </section>
 
-      {/* 08 CTA — lavender, with client logos in orbit */}
-      <section data-light-surface id="contact" className="relative overflow-hidden bg-lp-lav text-lp-ink">
+      {/* 08 CTA — the violet-night card of the Projects page, with client logos in orbit */}
+      <section id="contact" className="orbit-band relative overflow-hidden text-lp-cream">
         <div className="relative mx-auto grid max-w-[1440px] gap-10 px-6 py-16 md:px-10 md:py-24 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] lg:items-center">
           <Reveal>
-            <Eyebrow className="text-lp-ink/60" dot={false}>Let&apos;s talk growth</Eyebrow>
+            <Eyebrow className="text-lp-cream/60" dot={false}>Let&apos;s talk growth</Eyebrow>
             <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]">
               Your business has somewhere to go. Let&apos;s take it there.
             </h2>
@@ -259,14 +259,14 @@ export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[]
               <Btn href="/contact" variant="dark">Let&apos;s Talk Growth</Btn>
               <div className="flex flex-wrap gap-2">
                 {(["social-media-marketing", "content-marketing", "reels-shorts", "video-editing"] as const).map((k) => (
-                  <Link key={k} href={landingPathFor(k)} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream max-md:px-4 max-md:py-3 max-md:text-sm">
+                  <Link key={k} href={landingPathFor(k)} className="rounded-full border border-lp-cream/25 px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-lp-lav hover:text-lp-ink max-md:px-4 max-md:py-3 max-md:text-sm">
                     {k === "social-media-marketing" ? "Social" : k === "content-marketing" ? "Content" : k === "reels-shorts" ? "Reels & Shorts" : "Video Editing"}
                   </Link>
                 ))}
               </div>
             </div>
           </Reveal>
-          <ClientOrbit tone="light" className="mx-auto w-[72%] max-w-[360px]" logos={logos} />
+          <ClientOrbit className="mx-auto w-[72%] max-w-[360px] max-lg:my-6" logos={logos} />
         </div>
       </section>
 

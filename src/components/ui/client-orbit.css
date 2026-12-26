@@ -1,15 +1,44 @@
+/* Full-width closer: the same violet night, blueprint grid and glow as .pj-cta-card. */
+.orbit-band {
+  isolation: isolate;
+  background: #0a0714 radial-gradient(120% 130% at 100% 0%, #2a1170 0%, #150c2e 44%, #0a0714 100%);
+}
+
+.orbit-band::before,
+.orbit-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.orbit-band::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 70%);
+}
+
+.orbit-band::after {
+  background: radial-gradient(560px circle at 72% 40%, rgba(197, 176, 255, .26), transparent 62%);
+}
+
+/* Stacked: the logos sit below the text, so the glow follows them. */
+@media (max-width: 1023px) {
+  .orbit-band::after {
+    background-image: radial-gradient(420px circle at 50% 72%, rgba(197, 176, 255, .26), transparent 62%);
+  }
+}
+
 .orbit {
   --orbit-line: 197, 176, 255;
   --orbit-comet: #c5b0ff;
   --orbit-comet-tip: #fff;
   position: relative;
   aspect-ratio: 1;
-}
-
-.orbit--light {
-  --orbit-line: 42, 17, 112;
-  --orbit-comet: #644be2;
-  --orbit-comet-tip: #2a1170;
 }
 
 .orbit-ring {
@@ -47,10 +76,6 @@
   animation: orbit-pulse 3.8s ease-in-out infinite;
 }
 
-.orbit--light .orbit-core {
-  background: radial-gradient(circle, #fff 0%, #7e6ff0 34%, rgba(100, 75, 226, 0) 70%);
-}
-
 .orbit-spin {
   position: absolute;
   inset: 0;
@@ -79,10 +104,6 @@
   background: #fff;
   box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(var(--orbit-line), .25);
   animation: orbit-turn 52s linear infinite reverse;
-}
-
-.orbit--light .orbit-item>span {
-  box-shadow: 0 20px 36px -18px rgba(42, 17, 112, .55), 0 0 0 1px rgba(var(--orbit-line), .12);
 }
 
 .orbit-item>span.is-dark {

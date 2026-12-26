@@ -60,8 +60,8 @@ export const SERVICES: Service[] = [
     description:
       'Our digital marketing services combine SEO, paid advertising, and social media marketing to improve online visibility, audience, and generate consistent leads through data-driven campaigns and continuous optimisation.',
     capabilities: ['SEO & Content', 'Google & Meta Ads', 'Social Media Marketing', 'Performance Campaigns'],
-    image: '/images/services/digital-marketing.webp',
-    imageAlt: 'Phone showing a Vijayawada business as the top local search result, with new enquiries coming in',
+    image: '/images/services/digital-marketing-card.webp',
+    imageAlt: 'Marketing team reviewing campaign designs together in a studio at dusk',
   },
   {
     id: 'website-development',
@@ -74,8 +74,8 @@ export const SERVICES: Service[] = [
     description:
       'We create fast, responsive websites including business sites, e-commerce platforms, and conversion-focused landing pages, designed to engage visitors, support marketing campaigns, and turn traffic into customers.',
     capabilities: ['Business Websites', 'E-Commerce Platforms', 'Landing Pages', 'CRO & Speed'],
-    image: '/images/services/website-development.webp',
-    imageAlt: 'Online saree store on a phone with rupee prices and UPI payment',
+    image: '/images/services/website-development-card.webp',
+    imageAlt: 'Developer building an online store on a monitor and laptop',
   },
   {
     id: 'brand-strategy',
@@ -88,8 +88,8 @@ export const SERVICES: Service[] = [
     description:
       'Our brand strategy services cover brand positioning, visual identity, and messaging development to help businesses communicate clearly, build recognition, and maintain a consistent professional presence online.',
     capabilities: ['Brand Positioning', 'Visual Identity', 'Messaging', 'Brand Guidelines'],
-    image: '/images/services/brand-strategy.webp',
-    imageAlt: 'Brand identity board with a logo in Telugu and English, type samples and a colour palette',
+    image: '/images/services/brand-strategy-card.webp',
+    imageAlt: 'Hands arranging brand colour swatches, stationery and layout grids',
   },
   {
     id: 'workflow-automation',
@@ -102,8 +102,8 @@ export const SERVICES: Service[] = [
     description:
       'We build smart automation solutions including business process automation, marketing workflows, and system integrations to reduce manual work, improve efficiency, and ensure smooth data flow across your business tools.',
     capabilities: ['Process Automation', 'Marketing Workflows', 'System Integrations', 'AI Assistants'],
-    image: '/images/services/workflow-automation.webp',
-    imageAlt: 'AI assistant answering a property enquiry on chat and booking a site visit',
+    image: '/images/services/workflow-automation-card.webp',
+    imageAlt: 'Engineer building an AI automation workflow on a large screen',
   },
   {
     id: 'crm-services',
@@ -116,8 +116,8 @@ export const SERVICES: Service[] = [
     description:
       'We implement CRM systems that organise every customer relationship, with pipelines, follow-ups, and customer data unified in one place so your team never loses a lead and every conversation builds on the last.',
     capabilities: ['CRM Implementation', 'Sales Pipelines', 'Lead Management', 'Reporting'],
-    image: '/images/services/crm-services.webp',
-    imageAlt: 'CRM app listing leads from Guntur, Vijayawada, Eluru, Tenali and Amaravati with follow-up reminders',
+    image: '/images/services/crm-services-card.webp',
+    imageAlt: 'Consultant reviewing customer records on a laptop and tablet',
   },
   {
     id: 'strategic-planning',
@@ -130,8 +130,8 @@ export const SERVICES: Service[] = [
     description:
       'We map long-term digital roadways across market analysis, channel strategy, budgets and milestones, so every campaign, website and system is built against a clear, measurable growth plan.',
     capabilities: ['Market Analysis', 'Channel Strategy', 'Budget Planning', 'Growth Roadmaps'],
-    image: '/images/services/strategic-planning.webp',
-    imageAlt: 'Year plan timeline built around Sankranti, Ugadi, admissions, Dasara and Diwali',
+    image: '/images/services/strategic-planning-card.webp',
+    imageAlt: 'Two strategists going over a plan and charts at a table',
   },
   {
     id: 'pr-events',
@@ -144,8 +144,8 @@ export const SERVICES: Service[] = [
     description:
       'We help brands, businesses and communities organize impactful PR events through digital promotion, online registrations, attendee coordination and engaging event experiences.',
     capabilities: ['Event Promotion', 'Digital Registrations', 'Audience Engagement', 'Attendee Coordination'],
-    image: '/images/services/pr-events.webp',
-    imageAlt: 'Ugadi launch event invitation with a marigold toran and a diya',
+    image: '/images/services/pr-events-card.webp',
+    imageAlt: 'Audience applauding a brand launch on a lit stage',
   },
 ];
 

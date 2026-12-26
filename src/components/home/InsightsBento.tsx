@@ -204,13 +204,6 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
                     className="transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0d0c14]/70 via-[#0d0c14]/15 to-transparent" />
-                  {blog.readTime && (
-                    <div className="absolute top-3 right-3">
-                      <span className="font-mono text-[length:max(var(--fs-floor),10px)] px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-md">
-                        {blog.readTime}
-                      </span>
-                    </div>
-                  )}
                   <span className="absolute bottom-3 left-3 font-mono text-[length:max(var(--fs-floor),10px)] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full bg-[#c5b0ff] text-[#180a40] font-medium">
                     {blog.tag}
                   </span>

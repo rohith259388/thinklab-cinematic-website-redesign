@@ -225,7 +225,7 @@ export default async function HomePage() {
                   </SecondaryButton>
                 </Reveal>
               </div>
-              <ProjectBendGallery projects={projectCards.slice(0, 6)} pageBg="#f0f0e9" cardBg="#ffffff" />
+              <ProjectBendGallery projects={projectCards.slice(0, 4)} pageBg="#f0f0e9" cardBg="#ffffff" />
             </section>
 
             {/* 4. TESTIMONIALS */}
@@ -346,7 +346,7 @@ export default async function HomePage() {
                   </SecondaryButton>
                 </Reveal>
               </div>
-              <InsightsBento insights={homeInsights} />
+              <InsightsBento insights={homeInsights.slice(0, 2)} />
             </section>
 
             {/* 9. CONTACT */}
