@@ -37,7 +37,7 @@ export const projectWork = (slug: string): string | undefined => projectTags[slu
 export const projectCards = projects.map(p => ({
   slug: p.slug, title: p.title.replace(/ [—–] .*/, '').replace(/\s*\(.*\)/, ''), image: p.image, imageSize: p.imageSize,
   href: p.archive ? p.source : `/projects/${p.slug}`,
-  tags: p.archive ? 'From the archive · Original case study ↗' : projectTags[p.slug] || 'Design · Development · Strategy',
+  tags: p.archive ? 'From the archive · Original case study' : projectTags[p.slug] || 'Design · Development · Strategy',
   archive: p.archive,
   summary: p.summary,
   category: p.category,
@@ -51,7 +51,7 @@ export function toProjectCard(p: LiveEntry & { tags?: string; alt?: string }) {
     imageSize: p.imageSize,
     alt: p.alt || undefined,
     href: p.archive ? p.source : `/projects/${p.slug}`,
-    tags: p.tags || (p.archive ? 'From the archive · Original case study ↗' : projectTags[p.slug] || 'Design · Development · Strategy'),
+    tags: p.tags || (p.archive ? 'From the archive · Original case study' : projectTags[p.slug] || 'Design · Development · Strategy'),
     archive: p.archive,
     summary: p.summary,
     category: p.category,

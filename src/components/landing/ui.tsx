@@ -50,7 +50,7 @@ export function Reveal({
 
 export function Eyebrow({ children, className, dot = true }: { children: ReactNode; className?: string; dot?: boolean }) {
   return (
-    <p className={cn("inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em]", className)}>
+    <p className={cn("inline-flex items-center gap-3 text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.28em]", className)}>
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-lp-lav" />}
       {children}
     </p>
@@ -200,7 +200,7 @@ export const TESTIMONIAL = landingTestimonial(0);
 
 export function PlaceholderTag({ className, children = "Sample project · replace with client work" }: { className?: string; children?: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]", className)}>
+    <span className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[length:max(var(--fs-floor),10px)] font-bold uppercase tracking-[0.18em]", className)}>
       <span className="h-1 w-1 rounded-full bg-current" />
       {children}
     </span>
@@ -214,7 +214,7 @@ export function NextService({ current }: { current: LandingKey }) {
     <Link href={next.href} className="lp-next-service group block border-t border-lp-cream/10 bg-lp-ink">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between md:px-10 md:py-20">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-lp-cream/40">
+          <p className="text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.28em] text-lp-cream/40">
             Next service · 0{((idx + 1) % LANDING_PAGES.length) + 1}
           </p>
           <p className="mt-4 text-5xl font-black tracking-[-0.04em] text-lp-cream transition-colors duration-500 group-hover:text-lp-lav md:text-7xl">

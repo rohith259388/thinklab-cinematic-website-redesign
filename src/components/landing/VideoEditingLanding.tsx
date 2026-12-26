@@ -1,5 +1,6 @@
 'use client';
 
+import { MoveHorizontal } from "lucide-react";
 import { useRef, useState } from "react";
 import { LANDING_IMG } from "@/lib/landing-pages";
 import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, Reveal, type QA } from "./ui";
@@ -82,10 +83,10 @@ function BeforeAfter() {
             />
           </div>
           <div className="absolute inset-y-0 w-px bg-lp-cream" style={{ left: `${pos}%` }}>
-            <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-lp-cream text-xs font-black text-lp-ink shadow-xl">⟷</span>
+            <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-lp-cream text-xs font-black text-lp-ink shadow-xl"><MoveHorizontal size={20} aria-hidden="true" /></span>
           </div>
-          <span className="absolute left-5 top-5 rounded-full bg-black/60 px-3 py-1.5 font-mono text-[11px] tracking-wider backdrop-blur">LOG · UNGRADED</span>
-          <span className="absolute right-5 top-5 rounded-full bg-lp-lav px-3 py-1.5 font-mono text-[11px] tracking-wider text-lp-ink">GRADED</span>
+          <span className="absolute left-5 top-5 rounded-full bg-black/60 px-3 py-1.5 font-mono text-xs tracking-wider backdrop-blur">LOG · UNGRADED</span>
+          <span className="absolute right-5 top-5 rounded-full bg-lp-lav px-3 py-1.5 font-mono text-xs tracking-wider text-lp-ink">GRADED</span>
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/85 to-transparent p-5 pt-16">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-lp-lav">{p.c}</p>
@@ -95,7 +96,7 @@ function BeforeAfter() {
           </div>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-lp-cream/40">
-          Illustrative demo: the “ungraded” side is simulated with a CSS filter on a licensed stock still. It is not footage from a ThinkLab client project.
+          Illustrative demo: the “ungraded” side is simulated with a CSS filter on a licensed stock still. It is not footage from a Thinklab Digital Solutions client project.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-4 lg:col-span-3 lg:grid-cols-1">
@@ -114,7 +115,7 @@ function BeforeAfter() {
             <img src={x.img} alt={x.t} className="lp-img-zoom aspect-[16/9] w-full object-cover lg:aspect-[16/8]" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent" />
             <div className="absolute bottom-3 left-3 right-3">
-              <p className="font-mono text-[10px] text-lp-lav">CLIP 0{i + 1}</p>
+              <p className="font-mono text-xs text-lp-lav">CLIP 0{i + 1}</p>
               <p className="text-sm font-bold leading-tight">{x.t}</p>
             </div>
           </button>
@@ -145,7 +146,7 @@ export default function VideoEditingLanding() {
         title="Good footage deserves a"
         accent="great finish."
         lead="Every frame has potential. We turn raw footage into polished visual stories through thoughtful editing, creative transitions and attention to detail."
-        cta="Edit With ThinkLab"
+        cta="Edit With Us"
         leftColumn={leftTower}
         rightColumn={rightTower}
       />
@@ -183,7 +184,7 @@ export default function VideoEditingLanding() {
                 <article className="group h-full bg-[#0f0b16] p-5 transition-colors duration-500 hover:bg-lp-ink-2">
                   <div className="relative overflow-hidden rounded-[14px]">
                     <img src={c.img} alt={c.t} className="lp-img-zoom aspect-[16/10] w-full object-cover grayscale-[60%] transition-[filter] duration-700 group-hover:grayscale-0" loading="lazy" />
-                    <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-[10px] text-lp-lav backdrop-blur">{c.tag}</span>
+                    <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-xs text-lp-lav backdrop-blur">{c.tag}</span>
                   </div>
                   <div className="flex items-start justify-between gap-4 px-2 pb-3 pt-6">
                     <div>
@@ -282,10 +283,10 @@ export default function VideoEditingLanding() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0810] via-transparent to-[#0b0810]" />
         <div className="relative mx-auto max-w-[1600px] px-6 py-36 md:px-10 md:py-56">
           <Reveal>
-            <p className="font-mono text-xs tracking-[0.2em] text-lp-lav">● FINAL CUT · READY TO EXPORT</p>
+            <p className="font-mono text-xs tracking-[0.2em] text-lp-lav"><span aria-hidden="true" className="mr-2 align-middle inline-block h-1.5 w-1.5 rounded-full bg-current" />FINAL CUT · READY TO EXPORT</p>
             <h2 className="mt-8 max-w-5xl text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[128px]">Let&apos;s make every frame count.</h2>
             <div className="mt-14">
-              <Btn href="/contact">Edit With ThinkLab</Btn>
+              <Btn href="/contact">Edit With Us</Btn>
             </div>
           </Reveal>
         </div>

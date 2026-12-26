@@ -53,7 +53,7 @@ export default function ContactPage() {
                 <p className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.3em] text-[#7e6ff0] uppercase">
                   <CmsText field="contact.direct.label">Direct lines</CmsText>
                 </p>
-                <a className="mt-5 block break-all text-sm text-[#c5b0ff]" href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
+                <a className="mt-3 block break-all py-3 text-sm text-[#c5b0ff]" href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
                 <ul className="mt-5 space-y-4">
                   {BRAND.phones.map((p, i) => (
                     <li key={p.href}>
@@ -119,7 +119,7 @@ export default function ContactPage() {
         <Reveal delay={0.3} className="mt-12">
           <Magnetic>
             <SecondaryButton href={`tel:${BRAND.phones[0].href.replace('tel:', '')}`}>
-              Call Thinklab Digital Solutions · {BRAND.phones[0].label}
+              <span>Call Thinklab Digital Solutions <span className="whitespace-nowrap max-sm:block">{BRAND.phones[0].label}</span></span>
             </SecondaryButton>
           </Magnetic>
         </Reveal>

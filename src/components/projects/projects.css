@@ -53,7 +53,8 @@
 .pj-hero-copy {
   position: relative;
   max-width: min(780px, 60vw);
-  margin-top: auto;
+  /* Centred in the space under the nav (the stats row that used to sit below is gone). */
+  margin-block: auto;
   padding-top: 2vh;
 }
 
@@ -251,7 +252,7 @@
 
   .pj-hero-copy {
     max-width: none;
-    margin-top: 0;
+    margin-block: 0;
     padding-top: 30px;
   }
 
@@ -1274,15 +1275,28 @@
 }
 
 @media (max-width: 900px) {
+  /* Stacked: everything sits on the centre line. */
   .pj-cta-card {
-    grid-template-columns: 1fr;
+    --cx: 50%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    text-align: center;
+  }
+
+  .pj-cta-copy .micro-label,
+  .pj-cta-actions {
+    justify-content: center;
+  }
+
+  .pj-cta p {
+    margin-inline: auto;
+    text-wrap: balance;
   }
 
   .pj-orbit {
     order: -1;
-    justify-self: start;
     width: min(70vw, 280px);
-    margin: 10px 0 0 6%;
+    margin-top: 22px;
   }
 }
 

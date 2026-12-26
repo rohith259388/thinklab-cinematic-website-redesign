@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
-import { CountUp } from '@/components/ui/Reveal';
 import { SecondaryButton } from '@/components/ui/SiteButton';
 import { dims } from '@/lib/dims';
 import { isDarkLogoCard } from '@/components/transition/cardShader';
@@ -31,7 +30,6 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
   const hero = useRef<HTMLElement>(null);
   const plane = useRef<HTMLDivElement>(null);
   const columns = wallColumns(items.filter((p) => p.image));
-  const sites = items.filter((p) => p.lines.includes('web') || p.lines.includes('commerce')).length;
 
   useEffect(() => {
     const el = hero.current;
@@ -123,23 +121,6 @@ export default function ProjectsHero({ items }: { items: WorkItem[] }) {
             <CmsText field="hero.secondary">See the work</CmsText>
           </SecondaryButton>
         </div>
-
-        <dl className="pj-stats">
-          <div style={{ animationDelay: '.55s' }}>
-            <dt>Case studies</dt>
-            <dd>
-              <CountUp end={items.length} />
-            </dd>
-          </div>
-          {sites > 0 && (
-            <div style={{ animationDelay: '.62s' }}>
-              <dt>Websites &amp; stores</dt>
-              <dd>
-                <CountUp end={sites} />
-              </dd>
-            </div>
-          )}
-        </dl>
       </div>
 
       {columns.length > 0 && (

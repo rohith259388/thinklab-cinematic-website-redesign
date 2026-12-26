@@ -12,10 +12,8 @@ import { normalizeTitle } from "@/lib/seo";
 import ClientOrbit from "@/components/ui/ClientOrbit";
 import GrowCtaCard from "@/components/ui/GrowCtaCard";
 import { SecondaryButton } from "@/components/ui/SiteButton";
-import WallHero from "./WallHero";
-import type { WallKey } from "./walls";
-import SystemsPanoramicHero from "./SystemsPanoramicHero";
-import CinemaTowerHero, { type CinemaTile } from "./CinemaTowerHero";
+import ServicePhotoHero from "./ServicePhotoHero";
+import { SERVICE_PHOTOS } from "./service-photos";
 import ProcessStairs from "./ProcessStairs";
 import { Arrow, Btn, Eyebrow, Reveal } from "./ui";
 
@@ -34,181 +32,6 @@ type Untitled = { why?: string[]; process?: string[] };
  * Per-service extras. `untitled` names the few steps the source copy has a
  * paragraph for but no heading, in the order they appear.
  */
-const WALL_HERO_SLUGS = new Set<WallKey>([
-  "digital-marketing",
-  "seo-company-vijayawada",
-  "google-ads-agency-vijayawada",
-  "social-media-marketing-agency-vijayawada",
-  "real-estate-digital-marketing-vijayawada",
-  "web-development-company-vijayawada",
-]);
-
-function isWallHeroSlug(slug: string): slug is WallKey {
-  return WALL_HERO_SLUGS.has(slug as WallKey);
-}
-
-const SYSTEMS_HERO_SLUGS = new Set([
-  "website-development",
-  "workflow-automation",
-  "crm-services",
-  "strategic-planning",
-]);
-
-const PANORAMIC_HERO_MEDIA: Record<string, { src: string; alt: string }> = {
-  "website-development": {
-    src: "/images/services/website-development-panoramic.webp",
-    alt: "Web developer and designer collaborating at a studio walnut desk with a live e-commerce storefront and code editor beside a laptop and wireframe notebook",
-  },
-  "workflow-automation": {
-    src: "/images/services/workflow-automation-panoramic.webp",
-    alt: "Systems engineer working at a brick-and-glass studio desk with automated workflow pipelines and code displayed across dual screens",
-  },
-  "crm-services": {
-    src: "/images/services/crm-services-panoramic.webp",
-    alt: "Account director and sales lead reviewing a live customer pipeline on a laptop and tablet across an oak table in a glass-partitioned office",
-  },
-  "strategic-planning": {
-    src: "/images/services/strategic-planning-panoramic.webp",
-    alt: "Two strategists planning Q1 to Q4 milestones on a timber studio wall board beside a conference table with a laptop and notebooks at dusk",
-  },
-};
-
-const BRAND_TOWERS: Record<string, { left: CinemaTile[]; right: CinemaTile[] }> = {
-  "brand-strategy": {
-    left: [
-      {
-        kind: "photo",
-        src: "/images/services/brand-strategy-hero.webp",
-        alt: "Creative director arranging brand color swatches in ink, cream, lavender and violet beside embossed stationery, packaging and layout grids",
-        label: "Brand Identity",
-        aspect: "tall",
-      },
-      {
-        kind: "poster",
-        text: "Identity\npeople\nremember.",
-        tone: "violet",
-        tag: "Brand Strategy",
-      },
-      {
-        kind: "photo",
-        src: "/images/services/brand-strategy.webp",
-        alt: "Brand identity board with a logo in Telugu and English, type samples and a colour palette",
-        label: "Colour & Type",
-        aspect: "square",
-      },
-    ],
-    right: [
-      {
-        kind: "poster",
-        text: "Clear voice.\nConsistent\nlook.",
-        tone: "cream",
-        tag: "Messaging",
-      },
-      {
-        kind: "photo",
-        src: "/images/services/brand-strategy-work.webp",
-        alt: "Brand system with logo, typography, colour palette, business card and tone of voice",
-        label: "Brand System",
-        aspect: "wide",
-      },
-      {
-        kind: "photo",
-        src: "/images/landing/wall/magazine.webp",
-        alt: "Editorial magazine spreads laid out for visual direction",
-        label: "Editorial",
-        aspect: "tall",
-      },
-      {
-        kind: "photo",
-        src: "/images/landing/wall/fashion.webp",
-        alt: "Art direction portrait shoot reflecting cohesive brand styling",
-        label: "Art Direction",
-        aspect: "tall",
-      },
-    ],
-  },
-  "pr-events": {
-    left: [
-      {
-        kind: "photo",
-        src: "/images/services/pr-events-hero.webp",
-        alt: "Corporate brand launch evening under warm spotlights and lavender uplighting inside an arched venue with an applauding audience",
-        label: "Brand Launch",
-        aspect: "tall",
-      },
-      {
-        kind: "poster",
-        text: "Events\nthat fill\nthe room.",
-        tone: "violet",
-        tag: "PR & Events",
-      },
-      {
-        kind: "photo",
-        src: "/images/services/pr-events.webp",
-        alt: "Ugadi launch event invitation with a marigold toran and a diya",
-        label: "Invitations",
-        aspect: "square",
-      },
-    ],
-    right: [
-      {
-        kind: "poster",
-        text: "Invite.\nPromote.\nDeliver.",
-        tone: "cream",
-        tag: "Live Experience",
-      },
-      {
-        kind: "photo",
-        src: "/images/services/pr-events-work.webp",
-        alt: "Event seating plan, invitation with check-in code and promotion channels",
-        label: "Event Flow",
-        aspect: "wide",
-      },
-      {
-        kind: "photo",
-        src: "/images/landing/wall/shoot.webp",
-        alt: "On-site event photographer preparing camera gear under studio lights",
-        label: "Coverage",
-        aspect: "tall",
-      },
-      {
-        kind: "photo",
-        src: "/images/landing/wall/studio.webp",
-        alt: "Team planning an event campaign layout inside the studio",
-        label: "PR Planning",
-        aspect: "tall",
-      },
-    ],
-  },
-};
-
-const ARCH_HERO_MEDIA: Record<string, { src: string; alt: string }> = {
-  "website-development": {
-    src: "/images/services/website-development-hero.webp",
-    alt: "Web developer reviewing a responsive business website and e-commerce storefront on a studio monitor and laptop",
-  },
-  "workflow-automation": {
-    src: "/images/services/workflow-automation-hero.webp",
-    alt: "Operations strategist designing a connected workflow automation diagram and AI assistant interface on a dark studio workstation",
-  },
-  "crm-services": {
-    src: "/images/services/crm-services-hero.webp",
-    alt: "Account manager reviewing customer leads on a laptop and a sales pipeline board on a tablet at an evening office desk",
-  },
-  "strategic-planning": {
-    src: "/images/services/strategic-planning-hero.webp",
-    alt: "Two business strategists reviewing a growth roadmap timeline and channel performance chart at a modern conference table",
-  },
-  "pr-events": {
-    src: "/images/services/pr-events-hero.webp",
-    alt: "Corporate brand launch evening under warm spotlights and lavender uplighting inside an arched venue with an applauding audience",
-  },
-  "brand-strategy": {
-    src: "/images/services/brand-strategy-hero.webp",
-    alt: "Creative director arranging brand color swatches in ink, cream, lavender and violet beside embossed stationery, packaging and layout grids",
-  },
-};
-
 const LAYOUT: Record<string, { untitled?: Untitled }> = {
   "brand-strategy": { untitled: { process: ["Brand Positioning"] } },
   "workflow-automation": { untitled: { process: ["Workflow Design", "Monitoring & Optimisation"] } },
@@ -449,16 +272,13 @@ export default function ServiceLanding({
   );
   const index = SERVICES.findIndex((s) => s.id === entry.slug);
   const service = local ?? (index < 0 ? undefined : SERVICES[index]);
-  const heroMedia = ARCH_HERO_MEDIA[entry.slug];
   const img = useMemo(
     () =>
       service && {
-        hero: heroMedia?.src ?? service.image,
-        heroAlt: heroMedia?.alt ?? service.imageAlt,
         band: `/images/services/${service.id}-work.webp`,
         bandAlt: SERVICE_WORK_ALT[service.id] ?? "",
       },
-    [service, heroMedia],
+    [service],
   );
   const next = SERVICES[(index + 1) % SERVICES.length];
   const others = SERVICES.filter((s) => s.id !== entry.slug);
@@ -472,26 +292,11 @@ export default function ServiceLanding({
   const strip: ServiceProject[] = [];
   while (projects?.items.length && strip.length < 8) strip.push(...projects.items);
 
-  const heading = (
-    <h1
-      data-cms-entry="title"
-      className={`font-black leading-[0.9] tracking-[-0.05em] ${title.length > 28 ? "text-[10vw] sm:text-6xl xl:text-[84px]" : "text-[11.5vw] sm:text-7xl xl:text-[104px]"}`}
-    >
-      {cut > 0 ? <>{title.slice(0, cut)} <span className="text-lp-lav">{title.slice(cut + 1)}</span></> : title}
-    </h1>
-  );
-  const deck = (className: string) => (
-    <p data-cms-entry="summary" className={className}>{summary.lead}</p>
-  );
-
-  /** What the wall hero shows; every other service keeps the arch below. */
   const hero = {
-    cms: true,
     title: cut > 0 ? title.slice(0, cut) : title,
     accent: cut > 0 ? title.slice(cut + 1) : undefined,
     lead: summary.lead,
-    cta: "Let's talk about your project",
-    ctaHref: "/contact",
+    cta: local?.cta ?? "Let's talk about your project",
   };
 
   // Primary overview paragraph (strip any trailing colon intro to a list since only 3 lines are shown).
@@ -500,64 +305,12 @@ export default function ServiceLanding({
     ? overviewBlock.text.replace(/\s+[^.!?]+:\s*$/, "").trim() || overviewBlock.text
     : "";
 
-  const panoramic = PANORAMIC_HERO_MEDIA[entry.slug];
-  const brandTower = BRAND_TOWERS[entry.slug];
-
   return (
     <>
       <StageSetter page="services" />
       <div className="lp-root">
-        {/* HERO */}
-        {isWallHeroSlug(entry.slug) ? (
-          <WallHero key={entry.slug} wall={entry.slug} {...hero} cta={local?.cta ?? hero.cta} />
-        ) : SYSTEMS_HERO_SLUGS.has(entry.slug) && service && img ? (
-          <SystemsPanoramicHero
-            key={entry.slug}
-            title={hero.title}
-            accent={hero.accent}
-            lead={hero.lead}
-            cta={local?.cta ?? hero.cta}
-            ctaHref={hero.ctaHref}
-            capabilities={service.capabilities}
-            image={panoramic?.src ?? img.hero}
-            imageAlt={panoramic?.alt ?? img.heroAlt}
-            cms={hero.cms}
-          />
-        ) : brandTower ? (
-          <CinemaTowerHero
-            key={entry.slug}
-            title={hero.title}
-            accent={hero.accent}
-            lead={hero.lead}
-            cta={local?.cta ?? hero.cta}
-            ctaHref={hero.ctaHref}
-            leftColumn={brandTower.left}
-            rightColumn={brandTower.right}
-            cms={hero.cms}
-          />
-        ) : (
-          <section className="relative overflow-hidden bg-lp-ink">
-            <div className="pointer-events-none absolute right-0 top-0 h-[700px] w-[700px] rounded-full bg-lp-lav/10 blur-[160px]" />
-            <div className="relative mx-auto grid min-h-[calc(100svh+28px)] max-w-[1440px] gap-12 px-6 pb-[calc(5rem+20px)] pt-28 max-[700px]:min-h-[calc(100svh+20px)] md:px-10 md:pb-[calc(6rem+28px)] md:pt-32 lg:grid-cols-12 lg:items-center">
-              <div className={`animate-lp-rise ${img ? "lg:col-span-7" : "lg:col-span-12"}`}>
-                {local && <Eyebrow className="mb-7 text-lp-lav">{local.eyebrow}</Eyebrow>}
-                {heading}
-                <div className="mt-9 flex flex-col items-start gap-7">
-                  {deck("max-w-lg text-lg leading-relaxed text-lp-cream/65")}
-                  <Btn href="/contact" className="w-fit">{local?.cta ?? "Let's talk about your project"}</Btn>
-                </div>
-              </div>
-              {img && (
-                <div className="relative lg:col-span-5">
-                  <div className="relative overflow-hidden rounded-t-[200px] rounded-b-[32px]">
-                    <img src={img.hero} alt={img.heroAlt} className="animate-lp-kenburns aspect-[4/5] w-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-lp-ink/70 via-transparent to-transparent" />
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
+        {/* HERO — one photo fills the first screen */}
+        <ServicePhotoHero key={entry.slug} {...hero} photo={SERVICE_PHOTOS[entry.slug]} />
 
         {/* COMPLETED PROJECTS — scrolling client strip */}
         {strip.length > 0 && (
@@ -616,7 +369,7 @@ export default function ServiceLanding({
                   {doc.what?.body.map((b) => <p key={b.i} {...ed(b)}>{rich(b.text)}</p>)}
                 </div>
               ) : overviewText && (
-                <p className="mt-5 line-clamp-3 text-lg leading-relaxed text-lp-ink/70" {...ed(overviewBlock)}>
+                <p className="mt-5 md:line-clamp-3 text-lg leading-relaxed text-lp-ink/70" {...ed(overviewBlock)}>
                   {overviewText}
                 </p>
               )}
@@ -816,7 +569,7 @@ export default function ServiceLanding({
                 {doc.process.items.map((it, k) => (
                   <Reveal key={k} delay={(k % 4) * 100} className="relative pb-16 pl-24 last:pb-0">
                     <span className="absolute left-0 top-0 grid h-14 w-14 place-items-center rounded-full border border-lp-lav/40 bg-lp-ink text-sm font-bold text-lp-lav">{pad(k)}</span>
-                    <p className="pt-1 text-[11px] font-bold uppercase tracking-[0.25em] text-lp-cream/40">Stage {pad(k)}</p>
+                    <p className="pt-1 text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.25em] text-lp-cream/40">Stage {pad(k)}</p>
                     <h3 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
                     {it.body.map((b) => (
                       <p key={b.i} className="mt-4 max-w-md text-lg leading-relaxed text-lp-cream/60" {...ed(b)}>{rich(b.text, "dark")}</p>
@@ -955,7 +708,7 @@ export default function ServiceLanding({
                 {posts.map((p) => (
                   <Link key={p.href} href={p.href} className="group flex items-center gap-6 border-b border-lp-ink/15 py-7 md:py-8">
                     <span className="flex-1">
-                      <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-lp-ink/45">{p.category}</span>
+                      <span className="block text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.2em] text-lp-ink/45">{p.category}</span>
                       <span className="mt-2 block text-xl font-bold tracking-tight transition-colors group-hover:text-[#7a5bc7] md:text-2xl">{p.title}</span>
                     </span>
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-lp-ink/15 transition-all group-hover:bg-lp-ink group-hover:text-lp-cream">
@@ -992,7 +745,7 @@ export default function ServiceLanding({
                 <Btn href="/contact" variant="dark">{local?.closingCta ?? "Let's talk about your project"}</Btn>
                 <div className="flex flex-wrap gap-2">
                   {others.slice(0, 6).map((s) => (
-                    <Link key={s.id} href={`/services/${s.id}`} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream">
+                    <Link key={s.id} href={`/services/${s.id}`} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold max-md:px-4 max-md:py-3 max-md:text-sm transition-colors hover:bg-lp-ink hover:text-lp-cream">
                       {s.title}
                     </Link>
                   ))}
@@ -1007,7 +760,7 @@ export default function ServiceLanding({
         <Link href={`/services/${next.id}`} className="lp-next-service group block border-t border-lp-cream/10 bg-lp-ink">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between md:px-10 md:py-20">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-lp-cream/40">Next service · {next.index}</p>
+              <p className="text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.28em] text-lp-cream/40">Next service · {next.index}</p>
               <p className="mt-4 text-5xl font-black tracking-[-0.04em] text-lp-cream transition-colors duration-500 group-hover:text-lp-lav md:text-7xl">{next.title}</p>
             </div>
             <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-lp-cream/20 text-lp-cream transition-all duration-500 group-hover:-rotate-45 group-hover:border-lp-lav group-hover:bg-lp-lav group-hover:text-lp-ink">

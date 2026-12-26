@@ -9,6 +9,8 @@ type Article = { slug: string; title: string; summary?: string; image: string; i
 export default function ArticleLibrary({ articles }: { articles: Article[] }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
+  // Phones list the articles 12 at a time (see .is-later); every link stays in the page for search engines.
+  const [limit, setLimit] = useState(12);
   // Fixed order, topics with no posts hidden; any other category typed in Studio goes last.
   const used = new Set(articles.map(a => a.category).filter(Boolean));
   const categories = ['All', ...new Set([...BLOG_CATEGORIES.filter(c => used.has(c)), ...used])];
@@ -23,8 +25,8 @@ export default function ArticleLibrary({ articles }: { articles: Article[] }) {
         <p className="article-count" role="status">{shown.length} {shown.length === 1 ? 'article' : 'articles'}</p>
       </div>
       <div className="article-grid">
-        {shown.map(a => (
-          <Link key={a.slug} className="article-card" href={`/blog/${a.slug}`}>
+        {shown.map((a, i) => (
+          <Link key={a.slug} className={`article-card${i >= limit ? ' is-later' : ''}`} href={`/blog/${a.slug}`}>
             {a.image && (
               <div className="article-image">
                 <Image
@@ -47,6 +49,11 @@ export default function ArticleLibrary({ articles }: { articles: Article[] }) {
           </Link>
         ))}
       </div>
+      {shown.length > limit && (
+        <button type="button" className="filter-button article-more" onClick={() => setLimit(n => n + 12)}>
+          Show more articles
+        </button>
+      )}
       {!shown.length && <p className="py-20 text-center">No articles found. Try another topic or city.</p>}
     </div>
   );

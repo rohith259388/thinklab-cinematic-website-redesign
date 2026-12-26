@@ -84,7 +84,7 @@ export default function ReviewsPage() {
               className="w-full text-[#fcfcf7]"
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.25em] text-[#d6c9ff] uppercase">
+                <span className="font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.08em] sm:tracking-[0.25em] text-[#d6c9ff] uppercase">
                   Client Perspectives · 0{TESTIMONIALS.length}
                 </span>
                 <FiveStars />

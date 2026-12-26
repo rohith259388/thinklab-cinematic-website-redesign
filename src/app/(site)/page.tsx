@@ -279,7 +279,7 @@ export default async function HomePage() {
                 </Reveal>
                 <div>
                   <h2 className="statement">
-                    <CmsText field="home.intro.title" split><SplitWords text="About Thinklab Digital Solutions" /></CmsText>
+                    <CmsText field="home.intro.title" split><SplitWords text="About Thinklab" /></CmsText>
                     <br />
                     <span className="muted">
                       <CmsText field="home.intro.accent" split><SplitWords text="Digital Solutions." delay={0.1} /></CmsText>

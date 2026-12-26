@@ -2,7 +2,7 @@
 
 import { LANDING_IMG } from "@/lib/landing-pages";
 import WallHero from "./WallHero";
-import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
 
 const testimonial = landingTestimonial(1);
 
@@ -66,7 +66,7 @@ export default function SocialMediaLanding() {
               <img src={LANDING_IMG.social.intro} alt="Creator filming social content with a ring light" className="lp-img-zoom aspect-[5/4] w-full object-cover" loading="lazy" />
             </div>
             <div className="absolute -bottom-8 -left-4 rounded-3xl bg-lp-ink px-7 py-6 text-lp-cream md:-left-10">
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-lp-lav">The goal</p>
+              <p className="text-[length:max(var(--fs-floor),10px)] font-bold uppercase tracking-[0.25em] text-lp-lav">The goal</p>
               <p className="mt-2 max-w-[200px] text-lg font-bold leading-tight">Content with a reason to exist.</p>
             </div>
           </Reveal>
@@ -135,7 +135,7 @@ export default function SocialMediaLanding() {
                       <p className="mt-2 max-w-md text-lp-ink/60">{w.d}</p>
                       <PlaceholderTag className="mt-4 bg-lp-lilac text-lp-ink/60" />
                     </div>
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-lp-ink/15 transition-all group-hover:-rotate-45 group-hover:bg-lp-ink group-hover:text-lp-cream">→</span>
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-lp-ink/15 transition-all group-hover:-rotate-45 group-hover:bg-lp-ink group-hover:text-lp-cream"><Arrow /></span>
                   </div>
                 </a>
               </Reveal>

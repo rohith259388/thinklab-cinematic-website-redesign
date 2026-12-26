@@ -2,7 +2,7 @@
 
 import { LANDING_IMG } from "@/lib/landing-pages";
 import WallHero from "./WallHero";
-import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
+import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
 
 const testimonial = landingTestimonial(3);
 
@@ -98,7 +98,7 @@ export default function ContentMarketingLanding() {
                   <article className="group border-t border-lp-ink/15 py-10">
                     <div className="flex items-baseline justify-between">
                       <span className="font-lp-serif text-2xl italic text-lp-ink/35">No. {String(i + 1).padStart(2, "0")}</span>
-                      <span className="text-xl text-lp-ink/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-lp-ink">→</span>
+                      <span className="text-xl text-lp-ink/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-lp-ink"><Arrow className="h-5 w-5" /></span>
                     </div>
                     <h3 className="mt-8 text-3xl font-bold tracking-tight transition-colors group-hover:text-[#7a5bc7]">{s.t}</h3>
                     <p className="mt-4 max-w-sm leading-relaxed text-lp-ink/60">{s.d}</p>
@@ -147,7 +147,7 @@ export default function ContentMarketingLanding() {
                       <img src={a.img} alt={a.t} className="lp-img-zoom aspect-[4/5] w-full object-cover" loading="lazy" />
                     </div>
                     <div className="flex flex-col justify-center">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-lp-lav">{a.cat}</p>
+                      <p className="text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.2em] text-lp-lav">{a.cat}</p>
                       <h4 className="mt-3 text-xl font-bold leading-snug tracking-tight transition-colors group-hover:text-lp-lav md:text-2xl">{a.t}</h4>
                       <p className="mt-3 font-lp-serif text-sm italic text-lp-cream/45">{a.read}</p>
                     </div>
@@ -173,7 +173,7 @@ export default function ContentMarketingLanding() {
                 <div className="group grid items-start gap-6 border-t border-lp-ink/15 py-10 transition-colors md:grid-cols-12 md:py-14">
                   <p className="font-lp-serif text-[88px] leading-[0.8] text-lp-ink/15 transition-colors duration-500 group-hover:text-[#7a5bc7] md:col-span-3 md:text-[140px]">{p.n}</p>
                   <div className="md:col-span-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-lp-ink/40">{p.label}</p>
+                    <p className="text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.25em] text-lp-ink/40">{p.label}</p>
                     <h3 className="mt-3 text-4xl font-black tracking-tight md:text-5xl">{p.t}</h3>
                   </div>
                   <p className="text-lg leading-relaxed text-lp-ink/60 md:col-span-5">{p.d}</p>

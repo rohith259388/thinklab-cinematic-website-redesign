@@ -24,7 +24,7 @@ const stages = [
 ];
 
 const faqs: QA[] = [
-  { q: "What services does ThinkLab offer?", a: "Social media marketing, content marketing, social media management, Instagram Reels and YouTube Shorts marketing, and professional video editing, available individually or as a connected digital marketing partnership." },
+  { q: "What services does Thinklab Digital Solutions offer?", a: "Social media marketing, content marketing, social media management, Instagram Reels and YouTube Shorts marketing, and professional video editing, available individually or as a connected digital marketing partnership." },
   { q: "Can you handle our entire digital marketing?", a: "Yes. Many brands work with us across multiple channels so strategy, content and video all work together. We can also focus on a single service if that's what you need." },
   { q: "How do you decide which channels to focus on?", a: "It starts with discovery. We look at your audience, goals and resources, then recommend the channels where your brand can make the most meaningful impact." },
   { q: "Do you work with businesses outside our industry?", a: "We work with brands across many sectors. Our process is designed to quickly understand your industry, audience and what makes your business different." },
@@ -47,8 +47,8 @@ export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[]
         <div className="mx-auto max-w-[1440px] px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20">
           <Reveal className="max-w-5xl">
             <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl xl:text-8xl">Every digital move should have a direction.</h2>
-            <p className="mt-5 line-clamp-3 text-lg leading-relaxed text-lp-ink/65">
-              Disconnected tactics rarely build lasting momentum. ThinkLab connects strategy, content, social and video into one clear plan, so every channel supports the same goal and your brand grows with intent.
+            <p className="mt-5 text-lg leading-relaxed text-lp-ink/65">
+              Disconnected tactics rarely build lasting momentum. Thinklab Digital Solutions connects strategy, content, social and video into one clear plan, so every channel supports the same goal and your brand grows with intent.
             </p>
           </Reveal>
           <Reveal className="mx-auto mt-12 w-[85%]" delay={100}>
@@ -127,7 +127,7 @@ export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[]
               <Link href={landingPathFor("reels-shorts")} className="group relative block h-full min-h-[460px] overflow-hidden rounded-[32px]">
                 <img src={LANDING_IMG.digital.reels} alt="Creator filming with a smartphone gimbal" className="lp-img-zoom absolute inset-0 h-full w-full object-cover" loading="lazy" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-                <span className="absolute left-6 top-6 flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.2em] backdrop-blur">
+                <span className="absolute left-6 top-6 flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 text-[length:max(var(--fs-floor),10px)] font-bold tracking-[0.2em] backdrop-blur">
                   <span className="animate-lp-rec h-2 w-2 rounded-full bg-red-500" /> 04 · 9:16
                 </span>
                 <div className="absolute bottom-0 p-6">
@@ -259,7 +259,7 @@ export default function DigitalMarketingLanding({ logos }: { logos: ClientLogo[]
               <Btn href="/contact" variant="dark">Let&apos;s Talk Growth</Btn>
               <div className="flex flex-wrap gap-2">
                 {(["social-media-marketing", "content-marketing", "reels-shorts", "video-editing"] as const).map((k) => (
-                  <Link key={k} href={landingPathFor(k)} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream">
+                  <Link key={k} href={landingPathFor(k)} className="rounded-full border border-lp-ink/20 px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-lp-ink hover:text-lp-cream max-md:px-4 max-md:py-3 max-md:text-sm">
                     {k === "social-media-marketing" ? "Social" : k === "content-marketing" ? "Content" : k === "reels-shorts" ? "Reels & Shorts" : "Video Editing"}
                   </Link>
                 ))}

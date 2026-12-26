@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 /**
@@ -130,7 +131,7 @@ export default function ProcessStairs({ head, stages }: { head: ReactNode; stage
       <div className="ps-base" aria-hidden="true">
         <span>Start</span>
         <span className="ps-base-line" />
-        <span>Growth ↗</span>
+        <span>Growth <ArrowUpRight size="1em" style={{ display: "inline", verticalAlign: "-.12em" }} /></span>
       </div>
     </div>
   );

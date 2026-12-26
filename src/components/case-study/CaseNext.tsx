@@ -37,7 +37,8 @@ export default function CaseNext({ next, position, total }: { next: WorkItem; po
           scrollTrigger: { trigger: el, start: 'top bottom', end: 'center center', scrub: 0.6 },
         })
         .fromTo('.cs-next-frame', { scale: 0.82, yPercent: 8 }, { scale: 1, yPercent: 0 }, 0)
-        .fromTo('.cs-next-title > span', { xPercent: 6 }, { xPercent: 0 }, 0);
+        // Phones have no spare room on the right: the slide would start past the screen edge.
+        .fromTo('.cs-next-title > span', { xPercent: matchMedia('(max-width: 767px)').matches ? 0 : 6 }, { xPercent: 0 }, 0);
     }, el);
     return () => ctx.revert();
   }, []);

@@ -98,6 +98,12 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* Nothing may make the page wider than the screen. `clip` keeps sticky sections working. */
+#main,
+.site-footer {
+  overflow-x: clip;
+}
+
 body {
   background: var(--color-void);
   color: var(--color-paper);
@@ -2323,13 +2329,6 @@ button {
   padding: 55px 4.5vw 25px;
 }
 
-.footer-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #a6a99f;
-}
-
 .footer-invitation {
   display: block;
   position: relative;
@@ -2961,9 +2960,19 @@ button {
   }
 
   .process-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 35px 22px;
+    grid-template-columns: 1fr;
+    gap: 28px;
     margin-top: 35px;
+  }
+
+  .process-grid article {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    padding-top: 22px;
+  }
+
+  .process-number {
+    grid-row: span 2;
   }
 
   .process-number {
@@ -2971,13 +2980,13 @@ button {
   }
 
   .process-grid h3 {
-    font-size: 17px;
-    margin-top: 25px;
+    font-size: 20px;
+    margin: 4px 0 8px;
     line-height: 1.25;
   }
 
   .process-grid p {
-    font-size: max(var(--fs-floor), 11px);
+    font-size: 15px;
   }
 
   .faq-section {
@@ -3017,14 +3026,6 @@ button {
     padding: 35px 24px 25px;
   }
 
-  .footer-top>.micro-label {
-    font-size: max(var(--fs-floor), 7px);
-  }
-
-  .footer-top>.micro-label:last-child {
-    display: none;
-  }
-
   .footer-invitation {
     font-size: calc(15 * var(--vw));
     padding: 45px 0 50px;
@@ -3043,31 +3044,37 @@ button {
     padding-bottom: 40px;
   }
 
-  .footer-grid>div:first-child {
+  /* Phones: every block takes the full width, and links are big enough to tap. */
+  .footer-grid>div {
     grid-column: 1 / -1;
   }
 
   .footer-grid>div>a {
-    font-size: max(var(--fs-floor), 11px);
-  }
-
-  .footer-links-list {
+    max-width: none;
+    margin-top: 6px;
+    justify-content: flex-start;
     gap: 9px;
+    font-size: 16px;
   }
 
-  .footer-links-list a {
-    font-size: 11px;
+  .footer-grid a svg {
+    flex: none;
   }
 
+  .footer-links-list,
   .footer-grid nav {
+    display: grid;
     grid-column: 1 / -1;
     grid-template-columns: 1fr 1fr;
-    gap: 9px 18px;
+    gap: 0 18px;
     padding-left: 0;
   }
 
+  .footer-links-list a,
   .footer-grid nav a {
-    font-size: max(var(--fs-floor), 11px);
+    padding: 6px 0;
+    font-size: 14px;
+    line-height: 1.3;
   }
 
   .footer-baseline {
@@ -6581,19 +6588,57 @@ html.js .intro-overlay {
 
   .footer-grid nav a,
   .footer-grid>div>a,
+  .footer-links-list a,
+  .footer-social a,
+  .footer-baseline a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .footer-social {
+    font-size: 14px;
+  }
+
+  .art-back,
+  .cs-backlink {
+    min-height: 44px;
+  }
+
+  .article-card.is-later {
+    display: none;
+  }
+
+  .article-more {
+    display: block !important;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 36px;
+  }
+
+  /* No single word left alone on a heading's line. */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  /* Case studies: balancing would split "E-Commerce" at its hyphen. */
+  .cs h2, .cs h3 {
+    text-wrap: wrap;
+  }
+
+  .rx-block .rx-intro {
+    line-height: 1.5;
+  }
+
   .journey-skip,
   .service-panel-link,
   .project-hero .ph-back {
     min-height: 24px;
   }
 
-  .footer-social a,
-  .footer-baseline a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-  }
 }
+
+.article-more { display: none; }
 
 /* Related service + reading links at the end of articles, projects and service pages. */
 .related-links {
@@ -6841,7 +6886,7 @@ html.js .intro-overlay {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 22px;
+  margin: 22px 0 20px;
 }
 
 .srv-card-caps li {

@@ -236,6 +236,11 @@ export default function ProjectBendGallery({
       camera.updateProjectionMatrix();
       fade.set(...fadeRange(H));
       roll.set(...rollShape(H));
+      // Off-screen cards aren't updated below: drop the old size's offsets, which could
+      // otherwise stick out past the new (narrower) screen and widen the page.
+      items.forEach(({ textEl }) => {
+        if (textEl) textEl.style.transform = 'none';
+      });
     };
     window.addEventListener('resize', onResize);
 
@@ -428,7 +433,7 @@ export default function ProjectBendGallery({
                   className={
                     isCover
                       ? 'absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105'
-                      : 'absolute inset-0 h-full w-full object-contain p-[18%]'
+                      : 'absolute left-[18%] top-[18%] h-[64%] w-[64%] object-contain'
                   }
                   style={{ opacity: gl ? 0 : 1 }}
                 />

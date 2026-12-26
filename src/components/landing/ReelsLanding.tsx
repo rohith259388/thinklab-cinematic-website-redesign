@@ -183,7 +183,7 @@ export default function ReelsLanding() {
                     <a href="#contact" className="group relative block aspect-[9/16] overflow-hidden rounded-[22px] md:rounded-[28px]">
                       <img src={v.img} alt={v.t} className="lp-img-zoom h-full w-full object-cover" loading="lazy" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/30" />
-                      <div className="absolute left-4 right-4 top-4 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.15em] md:left-5 md:right-5 md:top-5">
+                      <div className="absolute left-4 right-4 top-4 flex items-center justify-between text-[length:max(var(--fs-floor),10px)] font-bold uppercase tracking-[0.15em] md:left-5 md:right-5 md:top-5">
                         <span className="rounded-full bg-black/40 px-3 py-1.5 backdrop-blur">{v.c}</span>
                         <span className="font-mono">{v.len}</span>
                       </div>
@@ -258,7 +258,7 @@ export default function ReelsLanding() {
       <section data-light-surface id="contact" className="relative overflow-hidden bg-lp-lav text-lp-ink">
         <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 py-24 md:px-10 md:py-32 lg:grid-cols-12">
           <Reveal className="lg:col-span-6">
-            <Eyebrow className="text-lp-ink/60" dot={false}>● Action</Eyebrow>
+            <Eyebrow className="text-lp-ink/60" dot={false}><span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-current" />Action</Eyebrow>
             <h2 className="mt-8 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[104px]">Your next great idea deserves the spotlight.</h2>
             <div className="mt-12">
               <Btn href="/contact" variant="dark">Create Your Next Reel</Btn>

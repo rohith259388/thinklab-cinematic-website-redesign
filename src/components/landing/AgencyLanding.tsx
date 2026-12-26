@@ -1,5 +1,6 @@
 'use client';
 
+import { Check } from "lucide-react";
 import { LANDING_IMG } from "@/lib/landing-pages";
 import WallHero from "./WallHero";
 import { Arrow, Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
@@ -29,8 +30,8 @@ const timeline = [
 ];
 
 const faqs: QA[] = [
-  { q: "What makes ThinkLab different from a posting service?", a: "We work as a strategic partner. That means discovery, strategy, creative production and ongoing management, all connected to your business goals rather than just filling a calendar." },
-  { q: "Who will I be working with?", a: "You'll work with a dedicated ThinkLab team covering strategy, creative and account management, with a clear point of contact for day-to-day communication." },
+  { q: "What makes Thinklab Digital Solutions different from a posting service?", a: "We work as a strategic partner. That means discovery, strategy, creative production and ongoing management, all connected to your business goals rather than just filling a calendar." },
+  { q: "Who will I be working with?", a: "You'll work with a dedicated Thinklab Digital Solutions team covering strategy, creative and account management, with a clear point of contact for day-to-day communication." },
   { q: "Do you work with businesses of all sizes?", a: "We work with growing businesses and established brands. What matters most is a shared commitment to building a meaningful, long-term social presence." },
   { q: "How involved will our team need to be?", a: "As involved as you'd like. We handle the heavy lifting, but we value regular check-ins, approvals and your insight into your customers and business." },
   { q: "How do we begin a partnership?", a: "It starts with an introductory call. From there we'll suggest a discovery phase and propose the right scope of work for your goals." },
@@ -55,12 +56,12 @@ export default function AgencyLanding() {
               Behind every strong social presence is a clear strategy.
             </h2>
             <p className="mt-8 text-lg leading-relaxed text-lp-ink/65">
-              ThinkLab is a team of strategists, creatives and social specialists who work alongside your business. We bring structure, ideas and execution together so your brand shows up with purpose and consistency.
+              Thinklab Digital Solutions is a team of strategists, creatives and social specialists who work alongside your business. We bring structure, ideas and execution together so your brand shows up with purpose and consistency.
             </p>
             <ul className="mt-10 space-y-4 border-t border-lp-ink/15 pt-8">
               {["A dedicated team that knows your brand", "Strategy connected to business goals", "Creative production under one roof"].map((x) => (
                 <li key={x} className="flex items-center gap-4 font-medium">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-lp-lav text-[10px]">✓</span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-lp-lav text-[length:max(var(--fs-floor),10px)]"><Check size={12} strokeWidth={3} aria-hidden="true" /></span>
                   {x}
                 </li>
               ))}
@@ -123,7 +124,7 @@ export default function AgencyLanding() {
                 <a href="#contact" className="group block">
                   <div className="relative overflow-hidden rounded-[24px]">
                     <img src={p.img} alt={p.t} className={`lp-img-zoom w-full object-cover ${p.ratio}`} loading="lazy" />
-                    <span className="absolute left-5 top-5 rounded-full bg-lp-cream/90 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur">{p.c}</span>
+                    <span className="absolute left-5 top-5 rounded-full bg-lp-cream/90 px-4 py-2 text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.18em] backdrop-blur">{p.c}</span>
                   </div>
                   <div className="mt-6 flex items-start justify-between gap-4">
                     <div>
@@ -153,7 +154,7 @@ export default function AgencyLanding() {
             {timeline.map((s, i) => (
               <Reveal key={s.n} delay={i * 100} className="relative pb-16 pl-24 last:pb-0">
                 <span className="absolute left-0 top-0 grid h-14 w-14 place-items-center rounded-full border border-lp-lav/40 bg-lp-ink text-sm font-bold text-lp-lav">{s.n}</span>
-                <p className="pt-1 text-[11px] font-bold uppercase tracking-[0.25em] text-lp-cream/40">{s.label}</p>
+                <p className="pt-1 text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.25em] text-lp-cream/40">{s.label}</p>
                 <h3 className="mt-3 text-4xl font-black tracking-tight md:text-5xl">{s.t}</h3>
                 <p className="mt-4 max-w-md text-lg leading-relaxed text-lp-cream/60">{s.d}</p>
               </Reveal>
@@ -204,7 +205,7 @@ export default function AgencyLanding() {
             </h2>
             <div className="mt-14 flex flex-col items-center justify-center gap-6 sm:flex-row">
               <Btn href="/contact">Work With Our Team</Btn>
-              <a href="mailto:info@thinklabdigitalsolutions.com" className="border-b border-lp-cream/30 pb-1 text-lp-cream/70 transition-colors hover:border-lp-lav hover:text-lp-lav">info@thinklabdigitalsolutions.com</a>
+              <a href="mailto:info@thinklabdigitalsolutions.com" className="border-b border-lp-cream/30 pb-1 max-md:py-3 text-lp-cream/70 transition-colors hover:border-lp-lav hover:text-lp-lav">info@thinklabdigitalsolutions.com</a>
             </div>
           </Reveal>
         </div>

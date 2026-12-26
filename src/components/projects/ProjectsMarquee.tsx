@@ -71,7 +71,7 @@ export default function ProjectsMarquee({ words = WORDS }: { words?: string[] })
     words.map((w, i) => (
       <span key={`${copy}-${i}`} className={`pj-marquee-item${i % 2 ? ' is-outline' : ''}`}>
         {w}
-        <i>✦</i>
+        <i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.200 10.800 10.800 7.200 12 0Z" /></svg></i>
       </span>
     ));
 

@@ -1,25 +1,12 @@
 import Link from "next/link";
 import { CmsText, CmsLink } from "@/components/cms/Canvas";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { BRAND, LOCAL_SERVICES, NAV, SERVICES } from "@/lib/content";
 import { LANDING_PAGES } from "@/lib/landing-pages";
 
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <div className="footer-top">
-        <span className="micro-label">
-          <CmsText global field="footer.eyebrow">
-            HAVE A CHALLENGE IN MIND?
-          </CmsText>
-        </span>
-        <span className="micro-label">
-          <span className="status-dot" />{" "}
-          <CmsText global field="footer.subheading">
-            LET’S FIND WHAT’S POSSIBLE.
-          </CmsText>
-        </span>
-      </div>
       <CmsLink
         global
         field="footer.cta"
@@ -27,12 +14,12 @@ export default function Footer() {
         className="footer-invitation"
       >
         <CmsText global field="footer.cta.line1">
-          Let’s make
+          Let’s grow
         </CmsText>
         <br />
         <span>
           <CmsText global field="footer.cta.line2">
-            an impact.
+            your brand.
           </CmsText>
         </span>
         <span className="footer-arrow">
@@ -156,7 +143,7 @@ export default function Footer() {
       <div className="footer-baseline">
         <span>© {new Date().getFullYear()} Thinklab Digital Solutions</span>
         <span>STRATEGY · DESIGN · TECHNOLOGY</span>
-        <a href="#main">Back to top ↑</a>
+        <a href="#main">Back to top <ArrowUp size="1em" aria-hidden="true" style={{ display: "inline", verticalAlign: "-.12em" }} /></a>
       </div>
     </footer>
   );
