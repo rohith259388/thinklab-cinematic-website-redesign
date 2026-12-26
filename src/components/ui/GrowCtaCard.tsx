@@ -82,9 +82,9 @@ export default function GrowCtaCard({
             data-widget_type="heading.default"
           >
             <div className="elementor-widget-container">
-              <h3 className="elementor-heading-title elementor-size-default font-sans font-bold text-2xl lg:text-[26px] leading-[1.18] text-[#fcfcf7] tracking-[-0.03em]">
+              <h2 className="elementor-heading-title elementor-size-default font-sans font-bold text-2xl lg:text-[26px] leading-[1.18] text-[#fcfcf7] tracking-[-0.03em]">
                 {title}
-              </h3>
+              </h2>
             </div>
           </div>
 

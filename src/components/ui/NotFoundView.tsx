@@ -20,7 +20,7 @@ export default function NotFoundView({ standalone = false }: { standalone?: bool
 
       {standalone && (
         <header className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-6 md:px-12 py-6">
-          <Link href="/" aria-label="Thinklab — Home">
+          <Link href="/" aria-label="Thinklab Digital Solutions — Home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/thinklab-logo-white.png"

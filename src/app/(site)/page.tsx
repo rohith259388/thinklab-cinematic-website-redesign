@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // Set as an absolute title so the root layout's "%s | Thinklab Digital Solutions" template
     // doesn't repeat the brand a second time. Brand first: the company name is what most
     // people search for, and it stays visible if Google shortens the end of a long title.
-    title: { absolute: "Thinklab Digital Solutions | Digital Marketing Agency in Vijayawada & Sydney" },
+    title: { absolute: "Thinklab Digital Solutions | Digital Marketing in Vijayawada" },
     description:
       "Thinklab Digital Solutions is a digital marketing agency in Vijayawada and Sydney: SEO, Google Ads, social media, websites and branding. Talk to our team.",
     alternates: { canonical: "/" },
@@ -141,11 +141,11 @@ export default async function HomePage() {
                       <Link href={`/services/${s.id}`} className="service-row">
                         <span className="micro-label">{s.index}</span>
                         <div>
-                          <h3>
+                          <h2>
                             <CmsText field={`home.service.${i}.title`}>
                               {s.title.replace("Workflow/AI", "Workflow / AI")}
                             </CmsText>
-                          </h3>
+                          </h2>
                           <div className="service-row-desc">
                             <p>
                               <CmsText field={`home.service.${i}.desc`}>
@@ -243,7 +243,7 @@ export default async function HomePage() {
                     <CmsText field="home.testimonials.body">
                       Hear what our clients have to say about
                       <br />
-                      working with Thinklab.
+                      working with Thinklab Digital Solutions.
                     </CmsText>
                   </p>
                   <SecondaryButton href="/reviews">
@@ -279,7 +279,7 @@ export default async function HomePage() {
                 </Reveal>
                 <div>
                   <h2 className="statement">
-                    <CmsText field="home.intro.title" split><SplitWords text="About Thinklab" /></CmsText>
+                    <CmsText field="home.intro.title" split><SplitWords text="About Thinklab Digital Solutions" /></CmsText>
                     <br />
                     <span className="muted">
                       <CmsText field="home.intro.accent" split><SplitWords text="Digital Solutions." delay={0.1} /></CmsText>
@@ -350,7 +350,7 @@ export default async function HomePage() {
             </section>
 
             {/* 9. CONTACT */}
-            <section id="contact" className="home-contact" aria-label="Contact Thinklab">
+            <section id="contact" className="home-contact" aria-label="Contact Thinklab Digital Solutions">
               <ContactBook>
                 <h2>
                   <CmsText field="home.contact.title" split><SplitWords text="It starts with" /></CmsText>

@@ -23,7 +23,7 @@ function linkedText(text: string) {
     const clean = part.replace(/[.,)]+$/, '');
     let href = clean;
     try { const url = new URL(clean); if (url.hostname.includes('thinklabdigitalsolutions.com') && localLinks[url.pathname]) href = localLinks[url.pathname]; } catch { return part; }
-    return <Fragment key={i}><Link className="underline decoration-[#c5b0ff] underline-offset-4 break-words" href={href}>{href.startsWith('/') ? 'Explore Thinklab' : clean}</Link>{part.slice(clean.length)}</Fragment>;
+    return <Fragment key={i}><Link className="underline decoration-[#c5b0ff] underline-offset-4 break-words" href={href}>{href.startsWith('/') ? 'Explore Thinklab Digital Solutions' : clean}</Link>{part.slice(clean.length)}</Fragment>;
   });
 }
 

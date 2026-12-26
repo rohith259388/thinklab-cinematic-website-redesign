@@ -5,7 +5,7 @@ import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/c
 import { withSafeHtml } from '@/lib/cms/safe-html';
 import { relatedLinks } from '@/lib/related';
 import DetailPage from "@/components/content/DetailPage";
-import { stripBrandSuffix, breadcrumbSchema } from "@/lib/seo";
+import { stripBrandSuffix, breadcrumbSchema, pickTitle, DESCRIPTION_OVERRIDES } from "@/lib/seo";
 import { toProjectCard } from "@/lib/live";
 import { toWorkItem } from "@/components/projects/data";
 type Props = { params: Promise<{ slug: string }> };
@@ -24,9 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hasDescriptor = /[–—]/.test(entry.title);
   const withCaseStudy = hasDescriptor ? entry.title : `${entry.title} Case Study`;
   const fallbackTitle = withCaseStudy.length <= 40 ? withCaseStudy : entry.title;
-  const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || fallbackTitle);
+  const title = pickTitle(`/projects/${slug}`, stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || fallbackTitle));
   const description =
-    ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
+    DESCRIPTION_OVERRIDES[`/projects/${slug}`] || ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
   const path = entry.canonical || `/projects/${slug}`;
   return {
     title,

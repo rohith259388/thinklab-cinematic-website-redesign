@@ -119,7 +119,7 @@ export default function ContactPage() {
         <Reveal delay={0.3} className="mt-12">
           <Magnetic>
             <SecondaryButton href={`tel:${BRAND.phones[0].href.replace('tel:', '')}`}>
-              Call Thinklab · {BRAND.phones[0].label}
+              Call Thinklab Digital Solutions · {BRAND.phones[0].label}
             </SecondaryButton>
           </Magnetic>
         </Reveal>

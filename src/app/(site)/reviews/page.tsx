@@ -75,7 +75,7 @@ export default function ReviewsPage() {
           kicker="In their own words"
           title="Good work."
           accent="Better partnerships."
-          body="The people behind the projects. Hear what our clients have to say about working with Thinklab."
+          body="The people behind the projects. Hear what our clients have to say about working with Thinklab Digital Solutions."
           aside={
             <Glass
               variant="clear"
@@ -90,7 +90,7 @@ export default function ReviewsPage() {
                 <FiveStars />
               </div>
               <p className="mt-4 text-[14px] leading-relaxed text-[#ece8f6]">
-                First-hand stories from founders, CEOs, and managing directors building digital brands and growth systems with Thinklab.
+                First-hand stories from founders, CEOs, and managing directors building digital brands and growth systems with Thinklab Digital Solutions.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {TESTIMONIALS.map((item, idx) => (

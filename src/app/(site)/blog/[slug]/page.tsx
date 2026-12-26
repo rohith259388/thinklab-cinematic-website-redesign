@@ -6,7 +6,7 @@ import { withSafeHtml } from '@/lib/cms/safe-html';
 import { relatedLinks } from '@/lib/related';
 import ArticleTemplate from "@/components/content/ArticleTemplate";
 import { BRAND } from "@/lib/content";
-import { isoDate, absoluteUrl, stripBrandSuffix, shortTitle, breadcrumbSchema } from "@/lib/seo";
+import { isoDate, absoluteUrl, stripBrandSuffix, shortTitle, breadcrumbSchema, pickTitle, DESCRIPTION_OVERRIDES } from "@/lib/seo";
 type Props = { params: Promise<{ slug: string }> };
 // Prebuild every published, non-archived entry (archived ones only redirect away).
 // Entries published later are rendered on their first visit and cached from then on.
@@ -17,9 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await entries("blog")).find((e) => e.slug === slug);
   if (!entry) return { title: "Page not found" };
-  const title = shortTitle(stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || entry.title));
+  const title = pickTitle(`/blog/${slug}`, shortTitle(stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || entry.title)));
   const description =
-    ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
+    DESCRIPTION_OVERRIDES[`/blog/${slug}`] || ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);
   const path = entry.canonical || `/blog/${slug}`;
   return {
     title,

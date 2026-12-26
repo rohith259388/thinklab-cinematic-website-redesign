@@ -621,7 +621,7 @@ export default function HomeJourney() {
               className="journey-service"
               style={{ visibility: 'hidden' }}
             >
-              <h3 className="journey-service-title" aria-label={s.title}>
+              <h2 className="journey-service-title" aria-label={s.title}>
                 {s.title.split(' ').map((word, w) => (
                   <span key={w} className="journey-word" aria-hidden="true">
                     {Array.from(word).map((ch, j) => (
@@ -631,7 +631,7 @@ export default function HomeJourney() {
                     ))}
                   </span>
                 ))}
-              </h3>
+              </h2>
               <p data-fade className="journey-service-summary">
                 <CmsText field={`hero.service.${i}.summary`}>{s.summary}</CmsText>
               </p>

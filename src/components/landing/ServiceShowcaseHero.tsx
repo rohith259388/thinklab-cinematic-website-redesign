@@ -150,7 +150,7 @@ export default function ServiceShowcaseHero({
           </div>
           <div className="sh-ml-bottom">
             <div className="sh-ml-meta">
-              <span className="sh-ml-tag">About Thinklab</span>
+              <span className="sh-ml-tag">About Thinklab Digital Solutions</span>
               <p className="sh-ml-why">{why[1]?.title ?? service.tagline}</p>
               <p className="sh-ml-sub">{why[1]?.summary ?? service.summary}</p>
             </div>
@@ -174,7 +174,7 @@ export default function ServiceShowcaseHero({
         {/* MIDDLE-RIGHT: Dark outcomes panel with 2 tilted overlapping value cards */}
         <div className="sh-tile sh-tile-mr">
           <div>
-            <p className="sh-mr-kicker">Outcomes · Thinklab</p>
+            <p className="sh-mr-kicker">Outcomes · Thinklab Digital Solutions</p>
             <p className="sh-mr-title">Why Choose {service.title}</p>
           </div>
           <div className="sh-mr-cards">

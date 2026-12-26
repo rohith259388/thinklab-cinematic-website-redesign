@@ -12,7 +12,7 @@ import { pageMetadata } from '@/lib/seo';
 const defaultMetadata: Metadata = pageMetadata({
   title: 'Digital Marketing Jobs in Vijayawada',
   description: CAREERS_OPEN
-    ? 'Open roles at Thinklab in Vijayawada and Hyderabad: video editing, content creation, social media, web development and project consulting.'
+    ? 'Open roles at Thinklab Digital Solutions in Vijayawada and Hyderabad: video editing, content creation, social media, web development and project consulting.'
     : 'Roles at Thinklab Digital Solutions in Vijayawada and Hyderabad are currently inactive and not accepting applications.',
   path: '/careers',
 });

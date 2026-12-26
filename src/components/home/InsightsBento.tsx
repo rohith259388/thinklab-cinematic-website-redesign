@@ -234,7 +234,7 @@ export default function InsightsBento({ insights }: { insights: HomeInsightItem[
               </div>
 
               <div className="px-5 pb-5 pt-4 flex items-center justify-between text-xs font-mono">
-                <span className="text-[#34352f]">{blog.date || 'Thinklab Journal'}</span>
+                <span className="text-[#34352f]">{blog.date || 'Thinklab Digital Solutions Journal'}</span>
                 <span className="inline-flex items-center gap-1.5 text-[#573ed9] font-medium">
                   Explore
                   <ArrowUpRight

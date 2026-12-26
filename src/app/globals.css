@@ -2120,7 +2120,7 @@ button {
   }
 }
 
-.service-row h3 {
+.service-row h2 {
   font-size: clamp(20px, calc(2 * var(--vw)), 30px);
   line-height: 1.1;
   letter-spacing: -.04em;
@@ -2952,7 +2952,7 @@ button {
     padding: 16px 0;
   }
 
-  .service-row h3 {
+  .service-row h2 {
     font-size: 21px;
   }
 

@@ -22,7 +22,7 @@ export default async function BlogPage() {
       <div className="ink-surface">
         <PageHero
           page="blog"
-          kicker="The Thinklab journal"
+          kicker="The Thinklab Digital Solutions journal"
           title="A little insight."
           accent="A new perspective."
           body="50 ideas, guides and perspectives from the intersection of strategy, design and technology. Find the next move for your business."

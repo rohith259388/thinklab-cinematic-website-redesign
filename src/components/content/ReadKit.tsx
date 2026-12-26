@@ -67,7 +67,7 @@ export function ShareRow({ compact = false }: { title?: string; compact?: boolea
         href="https://www.instagram.com/thinklab_digital_solutions?lqvp=MTdlMHVpZ3V4bDRjbg=="
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Thinklab on Instagram"
+        aria-label="Thinklab Digital Solutions on Instagram"
       >
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />

@@ -569,7 +569,7 @@ export default function ServiceLanding({
                   {projects!.matched ? (
                     <>Brands we&apos;ve delivered <span className="text-lp-lav">{service?.title ?? title}</span> for.</>
                   ) : (
-                    <>Brands that trust <span className="text-lp-lav">Thinklab.</span></>
+                    <>Brands that trust <span className="text-lp-lav">Thinklab Digital Solutions.</span></>
                   )}
                 </h2>
               </Reveal>

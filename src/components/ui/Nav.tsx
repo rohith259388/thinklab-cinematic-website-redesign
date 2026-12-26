@@ -161,7 +161,7 @@ export default function Nav() {
       <a className="skip-link" href="#main">Skip to content</a>
       <LiquidGlass target={header} />
       <header ref={header} className={`site-header${hidden && !open ? ' is-hidden' : ''}${light ? ' header-light' : ''}`}>
-        <Link href="/" className="wordmark flex items-center" aria-label="Thinklab — Home">
+        <Link href="/" className="wordmark flex items-center" aria-label="Thinklab Digital Solutions — Home">
           {/* Thinklab Digital Solutions Brand Logo (adaptive dark/light) */}
           <div className="relative h-9 sm:h-10 w-auto flex items-center">
             {/* Black logo on light backgrounds — only shown once client JS detects a
@@ -238,7 +238,7 @@ export default function Nav() {
       </header>
       <dialog ref={dialog} id="site-menu" aria-label="Site navigation" className="menu-dialog" style={{ '--menu-count': NAV.length + (menu?.length ?? 0) } as CSSProperties} onCancel={() => setOpen(false)} onClose={() => setOpen(false)}>
         <div className="menu-top">
-          <Link href="/" className="wordmark flex items-center" onClick={() => setOpen(false)} aria-label="Thinklab — Home">
+          <Link href="/" className="wordmark flex items-center" onClick={() => setOpen(false)} aria-label="Thinklab Digital Solutions — Home">
             <Image
               src="/images/thinklab-logo-black.png"
               alt="Thinklab Digital Solutions"

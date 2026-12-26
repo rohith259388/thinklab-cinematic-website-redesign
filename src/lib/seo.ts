@@ -89,3 +89,49 @@ export function pageMetadata({
     openGraph: { title, description, url: path, images: [image] },
   };
 }
+
+/**
+ * Hand-shortened SEO titles for pages whose saved title is so long (70+ characters before the
+ * " | Thinklab Digital Solutions" suffix) that Google would cut most of it. Keyed by page path.
+ * Only used when the page's own title is longer than the replacement.
+ */
+export const TITLE_OVERRIDES: Record<string, string> = {
+  '/blog/how-real-estate-businesses-in-vijayawada': 'Real Estate Leads in Vijayawada',
+  '/blog/automobile-dealership-social-media-marketing-vijayawada': 'Social Media for Car Dealerships',
+  '/blog/marketing-automation-business-growth': 'Marketing Automation for Leads',
+  '/blog/digital-marketing-leads-vijayawada': 'Get More Leads in Vijayawada',
+  '/blog/meta-ads-for-business-growth': 'Meta Ads for Business Growth',
+  '/blog/digital-marketing-strategies-for-jewellery-businesses-in-vijayawada': 'Jewellery Marketing in Vijayawada',
+  '/blog/trusted-website-design-agency-vijayawada': 'Website Design Agency in Vijayawada',
+  '/blog/workflow-ai-automation-bengaluru': 'AI Workflow Automation in Bengaluru',
+  '/blog/best-digital-marketing-services-in-vijayawada': 'Digital Marketing in Kolkata',
+  '/blog/best-digital-marketing-services-in-bengaluru': 'Digital Marketing in Bengaluru',
+  '/blog/best-digital-marketing-services-in-hyderabad': 'Digital Marketing in Hyderabad',
+  '/blog/best-digital-marketing-services-in-ahmedabad': 'Digital Marketing in Ahmedabad',
+  '/blog/best-digital-marketing-services-in-chennai': 'Digital Marketing in Chennai',
+  '/blog/best-digital-marketing-services-in-delhi-for-measurable-results': 'Digital Marketing in Delhi',
+  '/blog/best-digital-marketing-services-in-mumbai': 'Digital Marketing in Mumbai',
+  '/blog/best-digital-marketing-services-in-pune': 'Digital Marketing in Pune',
+  '/projects/amigo-ai': 'Amigo AI Interview Assistant',
+  '/projects/geeta-home-appliances': 'Geeta Home Appliances Shopify Store',
+};
+
+/** Unique descriptions for pages whose saved description is a copy of another page's, or too short to be useful. */
+export const DESCRIPTION_OVERRIDES: Record<string, string> = {
+  '/blog/best-digital-marketing-services-in-vijayawada':
+    'Digital marketing services in Kolkata from Thinklab Digital Solutions: SEO, paid campaigns and strategy that bring in qualified customers and steady leads.',
+  '/blog/best-digital-marketing-services-in-hyderabad':
+    'Digital marketing services in Hyderabad from Thinklab Digital Solutions: SEO, paid campaigns and strategy that help you stand out and win more customers.',
+  '/blog/best-digital-marketing-services-in-ahmedabad':
+    'Digital marketing services in Ahmedabad from Thinklab Digital Solutions: SEO, paid campaigns and strategy to help your business grow and expand.',
+  '/projects/impactgrad':
+    'Case study: Thinklab Digital Solutions redesigned the website for Impact Grad, an education consultancy focused on finance and economics.',
+  '/projects/clarins-australia-seo-ads':
+    'Case study: Thinklab Digital Solutions delivered digital marketing, brand strategy and retail promotion for Clarins.',
+};
+
+/** Page title: a hand-shortened override wins only if it really is shorter than the saved title. */
+export function pickTitle(path: string, title: string): string {
+  const o = TITLE_OVERRIDES[path];
+  return o && o.length < title.length ? o : title;
+}
