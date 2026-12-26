@@ -88,7 +88,7 @@ export default function AboutPage() {
             </div>
           </div>
           <Reveal delay={0.15}>
-            <div className="team-photo"><Image src={team[0].image} alt="Ajay Kumar Kattamuri, founder of Thinklab" {...coverProps(team[0].imageSize)} sizes="(max-width: 900px) 90vw, 40vw" loading="lazy" /></div>
+            <div className="team-photo"><Image src={team[0].image} alt="Ajay Kumar Kattamuri, founder of Thinklab Digital Solutions" {...coverProps(team[0].imageSize)} sizes="(max-width: 900px) 90vw, 40vw" loading="lazy" /></div>
           </Reveal>
         </div>
       </section>

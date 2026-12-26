@@ -44,7 +44,7 @@ export default function GrowCtaCard({
       <div className="absolute right-[-8px] sm:right-2 bottom-0 h-[96%] w-auto max-w-[48%] pointer-events-none z-10 flex items-end justify-end">
         <Image
           src={spokespersonImage}
-          alt="Thinklab Team Spokesperson"
+          alt="Thinklab Digital Solutions team spokesperson"
           width={579}
           height={1000}
           // In the first screen on the blog index and article pages, where it's often the

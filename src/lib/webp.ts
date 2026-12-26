@@ -1,4 +1,5 @@
 import converted from './webp-images.json';
+import { brandSeoDescription, brandSeoTitle } from './brand';
 
 /**
  * Swaps /images/live/*.png|jpg paths for their .webp copy (~76% smaller), but only for
@@ -30,7 +31,12 @@ export function preferWebp<T>(value: T): T {
   if (Array.isArray(value)) return value.map(preferWebp) as T;
   if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) out[k] = preferWebp(v);
+    for (const [k, v] of Object.entries(value)) {
+      out[k] =
+        typeof v === 'string' && k === 'seoTitle' ? brandSeoTitle(swap(v))
+        : typeof v === 'string' && k === 'seoDescription' ? brandSeoDescription(swap(v))
+        : preferWebp(v);
+    }
     return out as T;
   }
   return value;
