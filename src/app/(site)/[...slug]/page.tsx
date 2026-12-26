@@ -36,14 +36,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   if (slug.length !== 1) {
     return {
-      title: { absolute: 'Page not found | Thinklab' },
+      title: { absolute: 'Page not found | Thinklab Digital Solutions' },
       robots: { index: false, follow: false },
     };
   }
   const { page } = await siteContent(slug[0]);
   if (!page) {
     return {
-      title: { absolute: 'Page not found | Thinklab' },
+      title: { absolute: 'Page not found | Thinklab Digital Solutions' },
       robots: { index: false, follow: false },
     };
   }

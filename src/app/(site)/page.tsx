@@ -35,11 +35,12 @@ const Accordion = dynamic(() => import("@/components/ui/Accordion"), {
 
 export async function generateMetadata(): Promise<Metadata> {
   const fallback: Metadata = {
-    // Set as an absolute title so the root layout's "%s | Thinklab" template
-    // doesn't repeat the brand a second time.
-    title: { absolute: "Digital Marketing Agency in Vijayawada & Sydney | Thinklab" },
+    // Set as an absolute title so the root layout's "%s | Thinklab Digital Solutions" template
+    // doesn't repeat the brand a second time. Brand first: the company name is what most
+    // people search for, and it stays visible if Google shortens the end of a long title.
+    title: { absolute: "Thinklab Digital Solutions | Digital Marketing Agency in Vijayawada & Sydney" },
     description:
-      "Thinklab is a digital marketing agency in Vijayawada and Sydney: SEO, Google Ads, social media, websites, branding and automation. Talk to our team.",
+      "Thinklab Digital Solutions is a digital marketing agency in Vijayawada and Sydney: SEO, Google Ads, social media, websites and branding. Talk to our team.",
     alternates: { canonical: "/" },
     openGraph: { url: "https://www.thinklabdigitalsolutions.com/", images: ["/images/og-default.png"] },
   };

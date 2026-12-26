@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // own descriptor (an em/en dash) are left alone.
   const hasDescriptor = /[–—]/.test(entry.title);
   const withCaseStudy = hasDescriptor ? entry.title : `${entry.title} Case Study`;
-  const fallbackTitle = withCaseStudy.length <= 50 ? withCaseStudy : entry.title;
+  const fallbackTitle = withCaseStudy.length <= 40 ? withCaseStudy : entry.title;
   const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || fallbackTitle);
   const description =
     ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);

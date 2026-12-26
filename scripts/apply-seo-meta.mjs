@@ -28,7 +28,7 @@ const client = new MongoClient(uri, { serverSelectionTimeoutMS: 15000 });
 await client.connect();
 const col = client.db('thinklab').collection('cms_documents');
 
-const brand = ' | Thinklab';
+const brand = ' | Thinklab Digital Solutions';
 const stripBrand = (t) => (t || '').replace(/\s*—\s*(Thinklab|Careers at Thinklab).*$/i, '').trim();
 const plan = [];
 for (const p of proposals) {

@@ -1,6 +1,8 @@
 'use client';
 
 const TITLE_MAX = 60;
+// The site adds this to every page title (see the title template in src/app/layout.tsx).
+const SUFFIX = ' | Thinklab Digital Solutions';
 const DESC_MAX = 160;
 
 function Counter({ length, max }: { length: number; max: number }) {
@@ -32,22 +34,22 @@ export default function SeoFields({
   path: string;
   onChange: (patch: { seoTitle?: string; seoDescription?: string }) => void;
 }) {
-  const shownTitle = title || fallbackTitle || 'Page title';
+  const shownTitle = (title || fallbackTitle || 'Page title') + SUFFIX;
   const shownDesc =
     description || fallbackDescription || 'Add a meta description so Google shows a helpful summary of this page.';
   return (
     <div className="cms-seo">
       <label className="cms-field">
         <span className="cms-seo-label">
-          Meta title <Counter length={title.length} max={TITLE_MAX} />
+          Meta title <Counter length={title ? title.length + SUFFIX.length : 0} max={TITLE_MAX} />
         </span>
         <input
           value={title}
-          placeholder={fallbackTitle || 'e.g. SEO Services in Hyderabad | Thinklab'}
+          placeholder={fallbackTitle || 'e.g. SEO Services in Hyderabad'}
           maxLength={200}
           onChange={(e) => onChange({ seoTitle: e.target.value })}
         />
-        <small>The blue headline people see in Google. Include your main keyword.</small>
+        <small>The blue headline people see in Google. Include your main keyword. &quot; | Thinklab Digital Solutions&quot; is added automatically and counted above, so about 32 characters of your own is the most that fits.</small>
       </label>
       <label className="cms-field">
         <span className="cms-seo-label">

@@ -244,7 +244,7 @@ function buildBlogFromBody(input: BlogTemplateInput): Content {
 
 export function buildCareerContent(input: CareerTemplateInput): Content {
   const content = emptyContent(input.title);
-  content.summary = input.summary || `Join the Thinklab team as ${input.title}.`;
+  content.summary = input.summary || `Join the Thinklab Digital Solutions team as ${input.title}.`;
   content.image = input.image || '';
   content.category = input.department || 'Engineering';
   content.tags = `${input.department}, ${input.type || 'Full-time'}`;

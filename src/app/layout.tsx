@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.thinklabdigitalsolutions.com'),
   title: {
     default: 'Thinklab Digital Solutions — The Right Partner For Digital Growth',
-    // Short suffix: a per-page title + " | Thinklab" should stay well under the
-    // ~60-character limit search engines display before truncating.
-    template: '%s | Thinklab',
+    // Full brand name on every page title. The suffix is 28 characters, so keep a page's own
+    // title short (about 32) to stay near the ~60 characters search engines display.
+    template: '%s | Thinklab Digital Solutions',
   },
   description: BRAND.descriptor,
   keywords: [

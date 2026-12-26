@@ -13,7 +13,7 @@ const defaultMetadata: Metadata = pageMetadata({
   title: 'Digital Marketing Jobs in Vijayawada',
   description: CAREERS_OPEN
     ? 'Open roles at Thinklab in Vijayawada and Hyderabad: video editing, content creation, social media, web development and project consulting.'
-    : 'Roles at Thinklab in Vijayawada and Hyderabad are currently inactive and not accepting applications.',
+    : 'Roles at Thinklab Digital Solutions in Vijayawada and Hyderabad are currently inactive and not accepting applications.',
   path: '/careers',
 });
 export async function generateMetadata():Promise<Metadata>{const {page}=await siteContent("/careers");return {...defaultMetadata,...(page?.seoTitle?{title:page.seoTitle}:{}),...(page?.seoDescription?{description:page.seoDescription}:{}),...(page?.canonical?{alternates:{canonical:page.canonical}}:{})};}

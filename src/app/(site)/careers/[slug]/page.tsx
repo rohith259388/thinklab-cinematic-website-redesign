@@ -20,8 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // title + city (from its "Location:" line) instead of just the bare job title.
   const city = entry.blocks.find((b) => b.text.startsWith("Location:"))?.text.replace("Location: ", "").split(",")[0]?.trim();
   const withCity = city ? `${entry.title} Job in ${city}` : entry.title;
-  // Leave room for the " | Thinklab" suffix the root layout's title template adds.
-  const fallbackTitle = withCity.length <= 50 ? withCity : entry.title;
+  // The root layout's title template adds " | Thinklab Digital Solutions" (28 characters), so
+  // this is kept short; the city stays in because it is what people search for.
+  const fallbackTitle = withCity.length <= 40 ? withCity : entry.title;
   const title = stripBrandSuffix(("seoTitle" in entry && entry.seoTitle) || fallbackTitle);
   const description =
     ("seoDescription" in entry && entry.seoDescription) || entry.summary.slice(0, 160);

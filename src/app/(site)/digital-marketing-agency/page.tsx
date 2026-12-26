@@ -7,7 +7,7 @@ import { clientLogo } from "@/lib/landing-pages";
 export const metadata: Metadata = {
   title: "Digital Marketing Agency",
   description:
-    "Turn your digital presence into your next advantage. ThinkLab connects strategy, content, social media and video into one clear direction.",
+    "Turn your digital presence into your next advantage. Thinklab Digital Solutions connects strategy, content, social media and video into one clear direction.",
   alternates: { canonical: "/digital-marketing-agency" },
 };
 

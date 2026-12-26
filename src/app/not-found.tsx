@@ -4,7 +4,7 @@ import NotFoundView from '@/components/ui/NotFoundView';
 export const metadata: Metadata = {
   // Replaces the root layout's "index, follow" so this page only carries the single
   // noindex tag Next.js already injects automatically for a notFound() response.
-  title: { absolute: 'Page not found | Thinklab' },
+  title: { absolute: 'Page not found | Thinklab Digital Solutions' },
   robots: { index: false, follow: false },
 };
 
