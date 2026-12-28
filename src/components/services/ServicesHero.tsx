@@ -1,84 +1,41 @@
-'use client';
-
 import Link from 'next/link';
-import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { ABOUT } from '@/lib/content';
 import { CmsText } from '@/components/cms/Canvas';
+import { PrimaryButton } from '@/components/ui/SiteButton';
+import { SERVICES } from '@/lib/content';
 
-/** What the services do: the headline flips from one to the next, letter by letter. */
-const OUTCOMES = ['bring in leads.', 'convert visitors.', 'build brands.', 'save hours.', 'earn trust.'];
-
-/**
- * Services hero: "Services that …" with the outcome flipping letter by letter in lavender,
- * an intro + CTA on the left and the brands we've worked with on the right.
- * Transparent, so the site's living background shows through as on the homepage.
- */
+/** Opening in the style of the site's "Growth session" card: words on the left, people on the right. */
 export default function ServicesHero() {
-  const [i, setI] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setI((n) => (n + 1) % OUTCOMES.length), 2800);
-    return () => window.clearInterval(id);
-  }, []);
-
   return (
-    <section className="srv-hero" aria-label="Services">
-      <h1 className="srv-hero-title" aria-label={`Services that ${OUTCOMES.join(' ')}`}>
-        <span className="srv-hero-line" aria-hidden="true">
-          <span>Services that</span>
-        </span>
-        <span className="srv-hero-line srv-ticker" aria-hidden="true">
-          {OUTCOMES.map((w, n) => (
-            <span
-              key={w}
-              className={`srv-ticker-word${n === i ? ' is-on' : ''}${n === (i - 1 + OUTCOMES.length) % OUTCOMES.length ? ' is-out' : ''}`}
-            >
-              {Array.from(w).map((ch, k) => (
-                <span key={k} className="srv-ticker-char" style={{ '--k': k } as CSSProperties}>
-                  {ch}
-                </span>
-              ))}
-            </span>
-          ))}
-        </span>
-      </h1>
-
-      <div className="srv-hero-bottom">
-        <div className="srv-hero-intro">
-          <span className="micro-label">
-            <CmsText field="hero.intro.label">How we work</CmsText>
-          </span>
-          <p>
-            <CmsText field="hero.body">
-              Seven connected disciplines, one team. Marketing, websites, brand, automation and strategy, built to work
-              together and measured on real results.
-            </CmsText>
-          </p>
-          <Link href="/contact" className="hero-cta">
-            <span className="hero-cta-spark" aria-hidden="true" />
-            <span className="hero-cta-label">
-              <CmsText field="hero.button">Get Your Growth Plan</CmsText>
-            </span>
-            <span className="hero-cta-icon" aria-hidden="true">
-              <ArrowUpRight size={18} />
-            </span>
-          </Link>
-        </div>
-
-        <div className="srv-hero-brands">
-          <span className="micro-label">
-            <CmsText field="hero.brands.label">Brands we’ve worked with</CmsText>
-          </span>
-          <ul>
-            {ABOUT.brands.map((b, n) => (
-              <li key={b} style={{ animationDelay: `${0.55 + n * 0.05}s` }}>
-                {b}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section className="sx-hero" aria-label="Services" data-occlude>
+      <div className="sx-hero-text">
+        <h1>
+          <CmsText field="services.hero.title">Everything your business needs to <em>grow.</em></CmsText>
+        </h1>
+        <p>
+          <CmsText field="services.hero.body">
+            Seven services, one team. We plan it, build it and bring in the customers.
+          </CmsText>
+        </p>
+        <PrimaryButton href="#plan">
+          <CmsText field="services.hero.cta">Get Your Growth Plan</CmsText>
+        </PrimaryButton>
       </div>
+
+      <img
+        src="/images/people/duo-680.webp"
+        srcSet="/images/people/duo-680.webp 680w, /images/people/duo-1346.webp 1346w"
+        sizes="(max-width: 700px) 100vw, 50vw"
+        alt="Two smiling colleagues in blazers, one holding a laptop"
+        width={1346}
+        height={1466}
+        fetchPriority="high"
+      />
+
+      <nav aria-label="All services">
+        {SERVICES.map((s) => (
+          <Link key={s.id} href={`/services/${s.id}`}>{s.title.replace('Workflow/AI', 'Workflow & AI')}</Link>
+        ))}
+      </nav>
     </section>
   );
 }

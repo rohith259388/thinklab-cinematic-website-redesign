@@ -4,10 +4,11 @@ import type { Metadata } from 'next';
 import { HOME_FAQS } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
 import ServicesHero from '@/components/services/ServicesHero';
-import ServicesGallery from '@/components/services/ServicesGallery';
-import ServiceMatcher from '@/components/services/ServiceMatcher';
-import ProcessStack from '@/components/services/ProcessStack';
-import WhyBento from '@/components/services/WhyBento';
+import ServicesStage from '@/components/services/ServicesStage';
+import ServiceShowcase from '@/components/services/ServiceShowcase';
+import ServiceProof from '@/components/services/ServiceProof';
+import PlanBuilder from '@/components/services/PlanBuilder';
+import GrowBanner from '@/components/ui/GrowBanner';
 import Accordion from '@/components/ui/Accordion';
 import { CmsText } from '@/components/cms/Canvas';
 import { SecondaryButton } from '@/components/ui/SiteButton';
@@ -26,18 +27,22 @@ export default function ServicesPage() {
     <>
       <StageSetter page="services" />
 
-      {/* Hero: transparent over the site's living background, like the homepage. */}
       <ServicesHero />
 
       {/* Paper panel, in the homepage's studio theme. */}
-      <div className="studio-content srv-page">
-        <ServicesGallery />
-
-        <ServiceMatcher />
-
-        <ProcessStack />
-
-        <WhyBento />
+      <div className="studio-content home-ink sx-page">
+        <ServicesStage />
+        <ServiceShowcase />
+        <div className="sx-banner">
+          <GrowBanner
+            person="solo"
+            title={<CmsText field="services.banner.title">Not sure where to start?</CmsText>}
+            text={<CmsText field="services.banner.body">Book a session with the team. We’ll look at your business and tell you what to do first.</CmsText>}
+            button={<CmsText field="services.banner.cta">Book Now</CmsText>}
+          />
+        </div>
+        <ServiceProof />
+        <PlanBuilder />
 
         {/* FAQ, exactly as on the homepage. */}
         <section className="faq-section section-pad" aria-label="Frequently asked questions">

@@ -15,6 +15,7 @@ import {
   TESTIMONIALS,
   BLOGS,
 } from "@/lib/content";
+import GrowBanner from "@/components/ui/GrowBanner";
 import StageSetter from "@/components/experience/StageSetter";
 import HomeJourney from "@/components/home/HomeJourney";
 import ContactBook from "@/components/home/ContactBook";
@@ -254,6 +255,14 @@ export default async function HomePage() {
 
               <BookTestimonials />
             </section>
+
+            <div className="px-4 pb-16 md:px-10 md:pb-24">
+              <GrowBanner
+                title={<CmsText field="home.banner.title">Are you ready to grow?</CmsText>}
+                text={<CmsText field="home.banner.body">Book a session with the team and leave with a clear next step for your business.</CmsText>}
+                button={<CmsText field="home.banner.cta">Book Now</CmsText>}
+              />
+            </div>
 
             {/* 5. ABOUT US */}
             <section id="studio" className="studio-intro section-pad">

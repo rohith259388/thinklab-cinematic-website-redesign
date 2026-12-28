@@ -4,12 +4,12 @@ import CmsPage from '@/components/cms/Page';
 import { siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { PrimaryButton } from '@/components/ui/SiteButton';
 import { coverProps } from '@/lib/dims';
 import { team } from '@/lib/live';
 import { ArrowUpRight } from 'lucide-react';
 import { ABOUT, ABOUT_FAQS, CTA } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
+import GrowBanner from '@/components/ui/GrowBanner';
 import PageHero from '@/components/ui/PageHero';
 import SectionIntro from '@/components/ui/SectionIntro';
 import Marquee from '@/components/ui/Marquee';
@@ -147,12 +147,16 @@ export default function AboutPage() {
         <div className="mt-14">
           <Accordion items={ABOUT_FAQS} />
         </div>
-        <Reveal delay={0.2} className="mt-16 text-center">
-          <PrimaryButton href="/contact">
-            {CTA.contact}
-          </PrimaryButton>
-        </Reveal>
       </section>
+
+      <Reveal className="mx-auto max-w-[1500px] px-4 pb-20 md:px-10 md:pb-28">
+        <GrowBanner
+          person="solo"
+          title={<CmsText field="about.banner.title">Let’s build something good.</CmsText>}
+          text={<CmsText field="about.banner.body">Tell us what you’re building. We’ll tell you, honestly, how we can help.</CmsText>}
+          button={CTA.contact}
+        />
+      </Reveal>
 
       <div className="mx-auto max-w-[1500px] px-5 pb-10 md:px-10">
         <EnergyLine />

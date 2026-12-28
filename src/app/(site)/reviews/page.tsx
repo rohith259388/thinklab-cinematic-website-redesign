@@ -6,10 +6,11 @@ import 'glisse/styles.css';
 import CmsPage from '@/components/cms/Page';
 import { CmsText } from '@/components/cms/Canvas';
 import StageSetter from '@/components/experience/StageSetter';
+import GrowBanner from '@/components/ui/GrowBanner';
+import { SecondaryButton } from '@/components/ui/SiteButton';
 import PageHero, { HeroContact } from '@/components/ui/PageHero';
 import Marquee from '@/components/ui/Marquee';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
-import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import { siteContent } from '@/lib/cms/public';
 import { TESTIMONIALS } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
@@ -253,36 +254,12 @@ export default function ReviewsPage() {
 
             <EnergyLine className="my-14 md:my-20" />
 
-            {/* ——— TRANSPARENT LIQUID GLASS CLOSING CTA ——— */}
             <Reveal delay={0.08}>
-              <Glass
-                variant="clear"
-                interactive
-                style={{ borderRadius: 28, padding: 'clamp(28px, 4vw, 56px)' }}
-                className="w-full text-[#fcfcf7]"
-              >
-                <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-                  <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-2 font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.28em] text-[#d6c9ff] uppercase">
-                      <span className="status-dot" /> Next partnership
-                    </span>
-                    <h2 className="mt-3 font-display text-[28px] leading-[1.14] tracking-tight text-[#fcfcf7] md:text-[40px]">
-                      Ready to build digital work your team is proud to talk about?
-                    </h2>
-                    <p className="mt-3 text-[15px] leading-relaxed text-[#dfd9ee]">
-                      Share your goals with our strategists, designers, and engineers, and let’s map out a clear path from concept to measurable traction.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3.5 shrink-0">
-                    <PrimaryButton href="/contact">
-                      <CmsText field="reviews.cta">Let’s build something together</CmsText>
-                    </PrimaryButton>
-                    <SecondaryButton href="/projects">
-                      View our work
-                    </SecondaryButton>
-                  </div>
-                </div>
-              </Glass>
+              <GrowBanner
+                title={<CmsText field="reviews.banner.title">Your story could be next.</CmsText>}
+                text={<CmsText field="reviews.banner.body">Share your goals and we’ll map out a clear path to get there.</CmsText>}
+                button={<CmsText field="reviews.cta">Let’s build something together</CmsText>}
+              />
             </Reveal>
           </div>
         </section>
