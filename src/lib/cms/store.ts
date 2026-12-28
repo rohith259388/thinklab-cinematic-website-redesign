@@ -1,4 +1,4 @@
-import { MongoClient, Db } from "mongodb";
+import type { MongoClient, Db } from "mongodb";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { randomUUID } from "node:crypto";
 import data from "../live-content.json";
@@ -52,6 +52,9 @@ async function connect(): Promise<MongoClient> {
   if (!rawUri) {
     throw new Error("CMS database is not configured. Set MONGODB_URI in environment variables.");
   }
+  // Loaded on first use: the driver costs ~60ms of CPU, which requests that never query the
+  // database (login page, auth-config) can't afford on the Workers Free plan.
+  const { MongoClient } = await import("mongodb");
   const uri = normalizeMongoUri(rawUri);
   try {
     return await new MongoClient(uri, CLIENT_OPTIONS).connect();

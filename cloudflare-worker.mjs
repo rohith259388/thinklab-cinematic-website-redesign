@@ -41,9 +41,6 @@ const BACKUP_RENEW_MS = 30 * 24 * 60 * 60 * 1000;
 const BACKUP_PREFIX = 'last-good:3:';
 const BACKUP_TTL_S = 60 * 24 * 60 * 60;
 
-// Query parameters that only track where a visitor came from; the page is the same without them.
-const TRACKING = /^(utm_\w+|gclid|gbraid|wbraid|fbclid|msclkid|igshid|srsltid|ref)$/;
-
 const versionOf = (env) => env.CF_VERSION_METADATA?.id || 'dev';
 
 /** The edge-cache key for a plain public page view, or null when Next.js must handle it. */
@@ -59,8 +56,10 @@ function cacheKey(request, url, env) {
   const isRsc = request.headers.get('rsc') === '1';
   const rsc = url.searchParams.get('_rsc');
   if (isRsc !== (rsc !== null)) return null;
+  // No public page reads its query string on the server, so `/contact?x=1` is `/contact`. Only
+  // CMS previews differ.
   for (const name of url.searchParams.keys()) {
-    if (name !== '_rsc' && !TRACKING.test(name)) return null;
+    if (name.startsWith('__cms_')) return null;
   }
 
   // Per deployment: a page from an older one points at scripts and styles that no longer exist.
@@ -68,6 +67,20 @@ function cacheKey(request, url, env) {
   key.searchParams.set('v', versionOf(env));
   if (isRsc) key.searchParams.set('rsc', rsc);
   return key.href;
+}
+
+/**
+ * A second key for navigation data, shared by every page that links here. `_rsc` differs per
+ * page the visitor comes from, so on its own nearly every click missed the cache. Answers from
+ * the saved-page cache (marked x-opennext-cache) depend only on the path and the segment asked
+ * for; see getBodyForAppRouter in @opennextjs/aws. Others are only stored under their own key.
+ */
+function sharedKey(key, request) {
+  if (request.headers.get('rsc') !== '1') return null;
+  const shared = new URL(key);
+  shared.searchParams.set('rsc', 'shared');
+  shared.searchParams.set('segment', request.headers.get('next-router-segment-prefetch') || '');
+  return shared.href;
 }
 
 /**
@@ -122,6 +135,9 @@ function isStorable(response) {
   return !/private|no-store/i.test(response.headers.get('cache-control') || '');
 }
 
+/** Redirects carry the query string along, so with one they can't share a cached copy. */
+const hasQuery = (url) => [...url.searchParams.keys()].some((name) => name !== '_rsc');
+
 async function store(key, url, { response, body }, env) {
   const headers = new Headers(response.headers);
   // Kept aside and restored on the way out; the Cache API goes by Cache-Control and Vary.
@@ -173,7 +189,13 @@ async function forget(key, url, env) {
   if (existing?.value) await env.NEXT_INC_CACHE_KV.delete(name);
 }
 
-async function remember(key, url, result, env) {
+async function remember(key, request, url, result, env) {
+  const { status, headers } = result.response;
+  if (status >= 300 && status < 400 && hasQuery(url)) return;
+  const shared = sharedKey(key, request);
+  if (shared && headers.has('x-opennext-cache')) key = shared;
+  // Rendered afresh or gone: the shared copy is out of date, and it is looked up first.
+  else if (shared) await caches.default.delete(shared);
   if (isStorable(result.response)) await store(key, url, result, env);
   else if ([404, 410].includes(result.response.status)) await forget(key, url, env);
   else await caches.default.delete(key);
@@ -186,7 +208,7 @@ async function refresh(key, request, url, env) {
   refreshing.set(key, Date.now());
   try {
     const result = await render(request, url, env);
-    if (result) await remember(key, url, result, env); // else keep serving the copy we have
+    if (result) await remember(key, request, url, result, env); // else keep serving the copy we have
   } finally {
     refreshing.delete(key);
   }
@@ -205,8 +227,10 @@ function fromEdge(hit, state) {
 }
 
 async function page(key, request, url, env, ctx) {
-  const hit = await caches.default.match(key).catch(() => undefined);
-  if (hit) {
+  const shared = sharedKey(key, request);
+  const hit = (shared && (await caches.default.match(shared).catch(() => undefined)))
+    || (await caches.default.match(key).catch(() => undefined));
+  if (hit && !(hit.status >= 300 && hit.status < 400 && hasQuery(url))) {
     const stale = Date.now() - Number(hit.headers.get('x-tl-at')) >= FRESH_MS;
     if (stale) ctx.waitUntil(refresh(key, request, url, env).catch(() => {}));
     return fromEdge(hit, stale ? 'STALE' : 'HIT');
@@ -222,7 +246,7 @@ async function page(key, request, url, env, ctx) {
   const result = await render(request, url, env);
   if (result) {
     ctx.waitUntil(backup?.value.cancel().catch(() => {}));
-    ctx.waitUntil(remember(key, url, result, env).catch(() => {}));
+    ctx.waitUntil(remember(key, request, url, result, env).catch(() => {}));
     const headers = new Headers(result.response.headers);
     headers.set('x-edge-cache', 'MISS');
     const empty = [204, 304].includes(result.response.status);

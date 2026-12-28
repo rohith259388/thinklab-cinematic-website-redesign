@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 import data from './src/lib/live-content.json';
 import { SECURITY_HEADERS } from './src/lib/security-headers';
 const nextConfig: NextConfig = {
+  // Inlined for src/proxy.ts, so it doesn't have to load all of live-content.json.
+  env: { SERVICE_SLUGS: data.services.map(s => s.slug).join(',') },
   experimental: {
     agentUpgrade: "security",
     // Keep visited/prefetched pages in the in-browser router cache, so going back

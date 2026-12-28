@@ -206,35 +206,6 @@ export async function databaseDown() {
   return Boolean(process.env.MONGODB_URI || process.env.DATABASE_URL) && (await publishedDocuments()) === null;
 }
 
-/**
- * Whether a single-segment slug is a real published custom page — for proxy.ts to decide
- * whether it's safe to answer a plain, non-React 404 for an unknown path (see the comment
- * there for why that matters). Reads the same already-cached snapshot everything else
- * uses, so this is normally free; returns null (meaning "don't know, don't guess") when
- * the database is unconfigured or hasn't answered yet, rather than ever risking a false
- * negative on a real page.
- */
-export async function isKnownPageSlug(slug: string): Promise<boolean | null> {
-  const docs = await publishedDocuments();
-  if (docs === null) return null;
-  if (docs.some((d) => d.kind === 'page' && d.slug === slug)) return true;
-  // Looked unknown on a (possibly stale) snapshot — confirm with a fresh read before
-  // ever answering 404, in case it was published in the last PUBLISHED_TTL_MS.
-  const fresh = await publishedDocumentsFresh();
-  if (fresh === null) return null;
-  return fresh.some((d) => d.kind === 'page' && d.slug === slug);
-}
-
-/** Same as isKnownPageSlug, for /projects, /blog and /careers detail pages. */
-export async function isKnownEntrySlug(kind: 'projects' | 'blog' | 'careers', slug: string): Promise<boolean | null> {
-  const docs = await publishedDocuments();
-  if (docs === null) return null;
-  if (docs.some((d) => d.kind === kind && d.slug === slug)) return true;
-  const fresh = await publishedDocumentsFresh();
-  if (fresh === null) return null;
-  return fresh.some((d) => d.kind === kind && d.slug === slug);
-}
-
 function parseItemTimestamp(item: { updated?: string | Date; date?: string }): number {
   if (item.updated) {
     const t = new Date(item.updated).getTime();
@@ -339,8 +310,8 @@ const publishedRedirects = cache(async (): Promise<RedirectRule[]> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return [];
   const current = snap.__cmsRedirects;
-  // proxy.ts calls this on every request, so an expired snapshot is served at once while
-  // a background fetch refreshes it, instead of every 15s making a visitor wait on MongoDB.
+  // An expired snapshot is served at once while a background fetch refreshes it, instead of
+  // every 15s making a visitor wait on MongoDB. (proxy.ts has its own copy, see routing.ts.)
   if (current) {
     if (Date.now() - current.at >= PUBLISHED_TTL_MS) refreshRedirectsInBackground();
     return current.rules;

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isKnownPageSlug, isKnownEntrySlug, resolveRedirect } from './lib/cms/public';
-import { serviceDetails } from './lib/live';
+// Nothing imported here may pull in the MongoDB driver or the bundled content: this runs on
+// every request, and they alone exceed the Workers CPU limit (error 1102). See routing.ts.
+import { isKnownSlug, resolveRedirect } from './lib/cms/routing';
 import { SECURITY_HEADERS } from './lib/security-headers';
+
+// Set at build time from live-content.json (next.config.ts).
+const SERVICE_SLUGS = new Set((process.env.SERVICE_SLUGS || '').split(','));
 
 const PUBLIC_ADMIN_PATHS = ['/admin/login', '/admin/register'];
 
@@ -62,7 +66,7 @@ async function staticNotFound(req: NextRequest): Promise<NextResponse | null> {
   if (segments.length === 2 && segments[0] === 'services') {
     // Statically known at build time — no DB round-trip needed. Archived services are
     // still a known slug (the page redirects them), so only a true miss 404s.
-    const known = serviceDetails.some((e) => e.slug === segments[1]);
+    const known = SERVICE_SLUGS.has(segments[1]);
     return known ? null : notFoundResponse();
   }
 
@@ -70,10 +74,10 @@ async function staticNotFound(req: NextRequest): Promise<NextResponse | null> {
   if (segments.length === 1) {
     const [slug] = segments;
     if (!slug || STATIC_TOP_LEVEL_ROUTES.has(slug)) return null;
-    known = await isKnownPageSlug(slug);
+    known = await isKnownSlug(req.nextUrl.origin, 'page', slug);
   } else if (segments.length === 2 && segments[0] in ENTRY_LISTING_KINDS) {
     const [listing, slug] = segments;
-    known = await isKnownEntrySlug(ENTRY_LISTING_KINDS[listing as keyof typeof ENTRY_LISTING_KINDS], slug);
+    known = await isKnownSlug(req.nextUrl.origin, ENTRY_LISTING_KINDS[listing as keyof typeof ENTRY_LISTING_KINDS], slug);
   } else {
     return null;
   }
@@ -120,7 +124,7 @@ export async function proxy(req: NextRequest) {
   if (canonical) return canonical;
 
   if (!pathname.startsWith('/admin') && pathname !== '/') {
-    const rule = await resolveRedirect(pathname);
+    const rule = await resolveRedirect(req.nextUrl.origin, pathname);
     if (rule) {
       const target = /^https?:\/\//i.test(rule.to) ? rule.to : new URL(rule.to, req.nextUrl.origin);
       return NextResponse.redirect(target, rule.code);
