@@ -154,7 +154,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
               if (!location.hash) window.scrollTo(0, 0);
             } catch (e) {} try{
-              if (location.pathname.indexOf('/admin') === 0 || location.search.indexOf('__cms_preview=') !== -1) return;
               if (sessionStorage.getItem('thinklab-intro-seen')) return;
               document.documentElement.classList.add('js');
               sessionStorage.setItem('thinklab-intro-seen', '1');

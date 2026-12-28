@@ -1,38 +1,11 @@
-import { draftMode, headers } from 'next/headers';
-import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { getDb, document, requestContext } from './store';
-import { session } from './auth';
+import { getDb, requestContext } from './store';
 import { emptyContent, type Content, type Kind, type Document } from './schema';
 import { type RedirectRule } from './redirects';
 import { projects, articles, careers } from '../live';
 import { preferWebp } from '../webp';
 import { withImageSizes } from '../image-size';
 import { blogCategory } from '../blog-categories';
-
-/**
- * The draft being previewed in Admin Studio, or null.
- *
- * Draft mode is checked first, and request headers are only read inside it: reading
- * headers() unconditionally made every public page render per request, so nothing
- * could be prerendered or cached. Outside draft mode (every normal visitor, and the
- * build) this returns null without touching the request, so pages stay static.
- * Preview links (?__cms_preview=<id>) pass through /api/cms-preview, which checks the
- * admin session and turns draft mode on; see proxy.ts.
- */
-export const previewDocument = cache(async () => {
-  if (!(await draftMode()).isEnabled) return null;
-  const id = (await headers()).get('x-cms-preview');
-  if (!id) return null;
-  try {
-    if (!(await session())) notFound();
-    const d = await document(id);
-    if (!d || d.deleted) notFound();
-    return d;
-  } catch {
-    return null;
-  }
-});
 
 async function withQuickTimeout<T>(promise: Promise<T>, ms = 2000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -51,8 +24,7 @@ async function withQuickTimeout<T>(promise: Promise<T>, ms = 2000): Promise<T> {
 // Every published document, kept in memory for a short time. Pages read from this
 // snapshot instead of querying MongoDB several times per request, so most page views
 // never touch the database. It holds plain data only (no sockets), which is safe to
-// share between requests on Cloudflare Workers. Publishing clears it in the isolate
-// that handled the publish; other isolates pick the change up within PUBLISHED_TTL_MS.
+// share between requests on Cloudflare Workers.
 const PUBLISHED_TTL_MS = 15_000;
 // For rendering a page that will be cached for hours: a snapshot another isolate took just
 // before a publish would otherwise be cached as if it were the new content.
@@ -63,14 +35,6 @@ const snap = globalThis as typeof globalThis & {
   __cmsPublished?: Snapshot | null;
   __cmsRedirects?: RedirectSnapshot | null;
 };
-
-export function invalidatePublishedCache() {
-  snap.__cmsPublished = null;
-}
-
-export function invalidateRedirectsCache() {
-  snap.__cmsRedirects = null;
-}
 
 const toDocument = (d: Record<string, any>): Document =>
   ({
@@ -219,19 +183,16 @@ function parseItemTimestamp(item: { updated?: string | Date; date?: string }): n
 }
 
 /**
- * Published entries of a kind, newest CMS items first. `preview: false` skips the
- * draft-mode check, for generateStaticParams, which runs at build time where request
- * APIs like draftMode() aren't allowed.
+ * Published entries of a kind, newest CMS items first.
  */
-export async function entries(kind: 'projects' | 'blog' | 'careers', { preview: withPreview = true } = {}) {
+export async function entries(kind: 'projects' | 'blog' | 'careers') {
   const rows = (await documentsForRender())?.filter((d) => d.kind === kind) ?? null;
-  const preview = withPreview ? await previewDocument() : null;
   const fallback = { projects, blog: articles, careers }[kind].map((e) => ({
     ...emptyContent(),
     ...e,
     alt: e.title,
   }));
-  const result = rows
+  return rows
     ? rows
         .map((d) => ({
           ...d.published!,
@@ -257,16 +218,6 @@ export async function entries(kind: 'projects' | 'blog' | 'careers', { preview: 
           return ai - bi;
         })
     : fallback;
-
-  // In preview mode: place the draft being previewed on the very top of the list!
-  if (preview?.kind === kind && preview.draft) {
-    const previewItem = { ...preview.draft, slug: preview.slug };
-    return [
-      previewItem,
-      ...result.filter((e) => e.slug !== preview.slug),
-    ];
-  }
-  return result;
 }
 
 /** '/about/' → 'about', '/blog/x' → 'blog/x', '/' or '' → '/' (the slug format CMS page documents use). */
@@ -282,30 +233,28 @@ function toSlug(path: string) {
  */
 export const siteContent = cache(async (path: string) => {
   const slug = toSlug(path);
-  const [docs, preview] = await Promise.all([documentsForRender(), previewDocument()]);
-  let page = (docs?.find((d) => d.kind === 'page' && d.slug === slug)?.published ?? null) as Content | null;
-  let global = (docs?.find((d) => d.kind === 'global' && d.slug === 'site')?.published ?? null) as Content | null;
-  if (preview?.kind === 'page' && preview.slug === slug) page = preview.draft;
-  if (preview?.kind === 'global') global = preview.draft;
+  const docs = await documentsForRender();
+  const page = (docs?.find((d) => d.kind === 'page' && d.slug === slug)?.published ?? null) as Content | null;
+  const global = (docs?.find((d) => d.kind === 'global' && d.slug === 'site')?.published ?? null) as Content | null;
   // Custom pages the editor chose to show in the main menu.
   const menu = (docs ?? [])
     .filter((d) => d.kind === 'page' && d.slug !== '/' && d.published?.fields['page.menu'] === 'show')
     .map((d) => ({ title: d.published!.fields['page.menuLabel'] || d.published!.title, href: `/${d.slug}` }))
     .sort((a, b) => a.title.localeCompare(b.title));
-  return { page, global, previewId: preview?.id || null, menu };
+  return { page, global, menu };
 });
 
 /**
- * Site-wide content for the shared (site) layout: global sections, the menu and the
- * preview id. No page content: a layout isn't re-rendered on navigation, so it can't
+ * Site-wide content for the shared (site) layout: global sections and the
+ * menu. No page content: a layout isn't re-rendered on navigation, so it can't
  * know the current page; each page provides its own through <CmsPage path=...>.
  */
 export async function siteChrome() {
-  const { global, previewId, menu } = await siteContent('/');
-  return { page: null, global, previewId, menu };
+  const { global, menu } = await siteContent('/');
+  return { page: null, global, menu };
 }
 
-/** Active URL redirect rules configured in Admin Studio, cached for 15s. */
+/** Active URL redirect rules from the database, cached for 15s. */
 const publishedRedirects = cache(async (): Promise<RedirectRule[]> => {
   const uri = process.env.MONGODB_URI || process.env.DATABASE_URL;
   if (!uri) return [];

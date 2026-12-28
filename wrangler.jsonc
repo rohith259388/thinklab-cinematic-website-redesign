@@ -9,12 +9,8 @@
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
-	// Keep runtime secrets (MONGODB_URI, CMS_SETUP_SECRET, DEFAULT_ADMIN_EMAIL,
-	// DEFAULT_ADMIN_PASSWORD, CMS_ORIGIN, SMTP_*) out of wrangler.jsonc.
+	// Keep runtime secrets (MONGODB_URI, SMTP_*) out of wrangler.jsonc.
 	// Configure them in Cloudflare via `npx wrangler secret put <NAME>` (or .dev.vars locally).
-	"vars": {
-		"NEXT_PUBLIC_GOOGLE_CLIENT_ID": "325993927136-77ovcct1qf1j8l3mfqukg9guqq0tdnmn.apps.googleusercontent.com"
-	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"

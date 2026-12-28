@@ -24,9 +24,9 @@ import { ReadingProgress, ShareRow, useBlockReveal } from './ReadKit';
  * the article FAQ, a dark call-to-action card and "Keep reading".
  */
 export default function ArticleTemplate({ entry: original, related }: { entry: LiveEntry; related?: RelatedLinks }) {
-  const { entry, editing, html, doc, faq, faqData, altText, minutes } = useDetailDoc(original);
+  const { entry, html, doc, faq, faqData, altText, minutes } = useDetailDoc(original);
   const paper = useRef<HTMLDivElement>(null);
-  useBlockReveal(paper, [entry.slug, doc], editing);
+  useBlockReveal(paper, [entry.slug, doc]);
 
   const vijayawada = /vijayawada/i.test(`${entry.slug} ${entry.title} ${entry.category}`);
 
@@ -100,8 +100,8 @@ export default function ArticleTemplate({ entry: original, related }: { entry: L
                 {entry.summary}
               </p>
             )}
-            <RichContent doc={doc} editable={editing} html={html} midInsert={<ArticleTalkCta />} midInsertCount={3} />
-            {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}
+            <RichContent doc={doc} html={html} midInsert={<ArticleTalkCta />} midInsertCount={3} />
+            {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} />}
 
             {vijayawada && (
               <p className="art-local">

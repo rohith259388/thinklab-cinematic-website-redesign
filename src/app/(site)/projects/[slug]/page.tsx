@@ -1,7 +1,7 @@
 import CmsPage from '@/components/cms/Page';
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { entries, previewDocument, databaseDown, resolveRedirect } from "@/lib/cms/public";
+import { entries, databaseDown, resolveRedirect } from "@/lib/cms/public";
 import { withSafeHtml } from '@/lib/cms/safe-html';
 import { relatedLinks } from '@/lib/related';
 import DetailPage from "@/components/content/DetailPage";
@@ -12,7 +12,7 @@ type Props = { params: Promise<{ slug: string }> };
 // Prebuild every published, non-archived entry (archived ones only redirect away).
 // Entries published later are rendered on their first visit and cached from then on.
 export async function generateStaticParams() {
-  return (await entries("projects", { preview: false })).filter((e) => !e.archive).map((e) => ({ slug: e.slug }));
+  return (await entries("projects")).filter((e) => !e.archive).map((e) => ({ slug: e.slug }));
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -48,7 +48,7 @@ export default async function Page({ params }: Props) {
     if (await databaseDown()) throw new Error('Content temporarily unavailable');
     notFound();
   }
-  if (entry.archive && !(await previewDocument())) redirect(entry.source);
+  if (entry.archive) redirect(entry.source);
   // The case study's facts, "Next project" and the closing logo orbit come from the project list.
   const items = all.filter((e) => !e.archive).map((e) => toWorkItem(toProjectCard(e), e.date));
   const index = items.findIndex((i) => i.slug === slug);

@@ -1,8 +1,5 @@
 import type { MongoClient, Db } from "mongodb";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { randomUUID } from "node:crypto";
-import data from "../live-content.json";
-import { emptyContent, type Document, type Content, type Kind } from "./schema";
 
 export function normalizeMongoUri(rawUri: string): string {
   // Cloudflare Workers (workerd) lacks native DNS SRV resolution for mongodb+srv://
@@ -53,7 +50,7 @@ async function connect(): Promise<MongoClient> {
     throw new Error("CMS database is not configured. Set MONGODB_URI in environment variables.");
   }
   // Loaded on first use: the driver costs ~60ms of CPU, which requests that never query the
-  // database (login page, auth-config) can't afford on the Workers Free plan.
+  // database can't afford on the Workers Free plan.
   const { MongoClient } = await import("mongodb");
   const uri = normalizeMongoUri(rawUri);
   try {
@@ -106,43 +103,4 @@ export async function releaseDb(): Promise<void> {
   } catch {
     await closing;
   }
-}
-
-export async function initialize() {
-  // Database already contains seeded documents and indexes.
-  // Kept as a lightweight no-op to avoid subrequest overhead in edge runtimes.
-  return;
-}
-
-export async function documents(kind?: string): Promise<Document[]> {
-  const db = await getDb();
-  const filter: Record<string, unknown> = { deleted: false };
-  if (kind) filter.kind = kind;
-  const list = await db.collection("cms_documents").find(filter).sort({ updated: -1 }).toArray();
-  return list.map((d) => ({
-    id: d.id,
-    kind: d.kind,
-    slug: d.slug,
-    draft: d.draft,
-    published: d.published,
-    revision: d.revision ?? 1,
-    deleted: d.deleted ?? false,
-    updated: d.updated instanceof Date ? d.updated.toISOString() : String(d.updated || ""),
-  })) as Document[];
-}
-
-export async function document(id: string): Promise<Document | undefined> {
-  const db = await getDb();
-  const d = await db.collection("cms_documents").findOne({ id });
-  if (!d) return undefined;
-  return {
-    id: d.id,
-    kind: d.kind,
-    slug: d.slug,
-    draft: d.draft,
-    published: d.published,
-    revision: d.revision ?? 1,
-    deleted: d.deleted ?? false,
-    updated: d.updated instanceof Date ? d.updated.toISOString() : String(d.updated || ""),
-  } as Document;
 }

@@ -125,10 +125,10 @@ function parseMetric(value: string) {
 }
 
 /** Scroll reveals for everything marked [data-reveal] and every top-level story block. */
-function useCaseReveal(root: React.RefObject<HTMLElement | null>, off: boolean, deps: unknown) {
+function useCaseReveal(root: React.RefObject<HTMLElement | null>, deps: unknown) {
   useEffect(() => {
     const el = root.current;
-    if (!el || off) return;
+    if (!el) return;
     const items = Array.from(el.querySelectorAll<HTMLElement>('[data-reveal], .cs-content > .rich-copy > *'));
     // Back from a case study / reduced motion: everything is simply there.
     if (document.documentElement.dataset.pt || reducedMotion()) return;
@@ -145,7 +145,7 @@ function useCaseReveal(root: React.RefObject<HTMLElement | null>, off: boolean, 
       stops.forEach((s) => s());
       items.forEach((item) => delete item.dataset.rv);
     };
-  }, [root, off, deps]);
+  }, [root, deps]);
 }
 
 /** The lead paragraph, word by word: words light up from grey to ink as it scrolls through. */
@@ -205,7 +205,6 @@ export default function CaseStudy({
   faq,
   faqData,
   related,
-  editing,
   html,
   back,
   label,
@@ -218,7 +217,6 @@ export default function CaseStudy({
   faq?: ArticleFaqData;
   faqData: string | null;
   related?: RelatedLinks;
-  editing: boolean;
   html?: string;
   back: string;
   label: string;
@@ -236,10 +234,8 @@ export default function CaseStudy({
 
   // The lead paragraph becomes the overview statement; numbered headings become chapters.
   const { statement, storyDoc, minutes } = useMemo(() => {
-    const sections = editing ? chapterize(doc.sections) : shapeStory(chapterize(doc.sections), name, descriptor);
-    const leadAt = editing
-      ? -1
-      : sections.findIndex((s, i) => s.kind === 'p' && s.lead && !sections.slice(0, i).some((x) => x.kind === 'h'));
+    const sections = shapeStory(chapterize(doc.sections), name, descriptor);
+    const leadAt = sections.findIndex((s, i) => s.kind === 'p' && s.lead && !sections.slice(0, i).some((x) => x.kind === 'h'));
     const lead = leadAt >= 0 ? (sections[leadAt] as Extract<Section<RichBlock>, { kind: 'p' }>).c.text : undefined;
     const rest = leadAt >= 0 ? sections.filter((_, i) => i !== leadAt) : sections;
     const toc: TocEntry[] = rest.flatMap((s) =>
@@ -251,9 +247,9 @@ export default function CaseStudy({
       storyDoc: { sections: rest, toc },
       minutes: Math.max(1, Math.round(words / 220)),
     };
-  }, [doc, editing, entry.summary, name, descriptor]);
+  }, [doc, entry.summary, name, descriptor]);
 
-  useCaseReveal(root, editing, storyDoc);
+  useCaseReveal(root, storyDoc);
 
   const lines = current?.lineLabels ?? NONE;
   const scope = current?.tags && !/^Design · Development · Strategy$/.test(current.tags) ? current.tags : undefined;
@@ -349,8 +345,8 @@ export default function CaseStudy({
         {/* ── Story ── */}
         <section ref={story} id="story" className="cs-story cs-story--solo" aria-label="Case study">
           <div className="cs-content">
-            <RichContent doc={storyDoc} editable={editing} html={html} />
-            {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}
+            <RichContent doc={storyDoc} html={html} />
+            {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} />}
 
             {related && (related.service || related.posts.length > 0) && (
               <nav className="cs-related" aria-label="Related pages" data-reveal>

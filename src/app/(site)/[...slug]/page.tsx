@@ -6,7 +6,7 @@ import StageSetter from '@/components/experience/StageSetter';
 
 type Props = { params: Promise<{ slug: string[] }> };
 
-// Pages created in the Studio live at `/${slug}`. Multi-segment or unknown paths resolve redirects or render 404.
+// Custom pages from the database live at `/${slug}`. Multi-segment or unknown paths resolve redirects or render 404.
 export default async function CustomOrUnknownPage({ params }: Props) {
   const { slug } = await params;
   const fullPath = '/' + slug.join('/');

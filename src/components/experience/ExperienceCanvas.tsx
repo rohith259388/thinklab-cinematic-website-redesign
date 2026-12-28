@@ -266,10 +266,6 @@ function HalfRate({ active }: { active: boolean }) {
 }
 
 export default function ExperienceCanvas() {
-  const isCmsPreview =
-    typeof window !== 'undefined' &&
-    window.self !== window.top &&
-    window.location.search.includes('__cms_preview=');
   const quality = useMemo<Quality>(() => detectQuality(), []);
   // Freeze the organism (and its bloom pass) during transitions so the main thread and GPU
   // are free for the panel morph — matters most on low-power Windows/Android devices.
@@ -308,7 +304,7 @@ export default function ExperienceCanvas() {
     motion.reduced = quality === 'low';
   }, [quality]);
 
-  const effectiveMultisampling = isCmsPreview || level > 0 ? 0 : quality === 'high' ? 2 : 0;
+  const effectiveMultisampling = level > 0 ? 0 : quality === 'high' ? 2 : 0;
 
   return (
     <div className="experience-canvas pointer-events-none fixed inset-0 z-0" aria-hidden="true">
@@ -316,8 +312,7 @@ export default function ExperienceCanvas() {
         frameloop={paused ? 'never' : level >= 3 && refreshHz() > 45 ? 'demand' : 'always'}
         // Capped lower than before (1.8 / 1.5): this full-screen canvas redraws every frame
         // behind the page, and pixel count is what decides whether scrolling stays smooth.
-        // Inside the scaled CMS preview iframe, lock DPR to 1 to avoid WebGL resize flashes.
-        dpr={isCmsPreview ? 1 : dprCap ?? (quality === 'high' ? [1, 1.5] : quality === 'mid' ? [1, 1.25] : 1)}
+        dpr={dprCap ?? (quality === 'high' ? [1, 1.5] : quality === 'mid' ? [1, 1.25] : 1)}
         camera={{ fov: 40, near: 0.1, far: 60, position: [0, 0.05, 6.4] }}
         // With the EffectComposer active the scene renders into the composer's own target,
         // so canvas-level antialiasing would be wasted work; only 'low' (no composer) uses it.
@@ -325,7 +320,7 @@ export default function ExperienceCanvas() {
         style={{ pointerEvents: 'none' }}
       >
         <Precompile />
-        {!isCmsPreview && !paused && <QualityGovernor level={level} warm={warm} onDrop={drop} onSettle={settle} />}
+        {!paused && <QualityGovernor level={level} warm={warm} onDrop={drop} onSettle={settle} />}
         <HalfRate active={!paused && level >= 3 && refreshHz() > 45} />
         <Rig fx={quality !== 'low'} />
         {bloom && (

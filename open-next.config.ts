@@ -24,9 +24,9 @@ export default defineCloudflareConfig({
 	// free plan's 10ms of CPU (see cloudflare-worker.mjs).
 	enableCacheInterception: true,
 	// Rebuilds a cached page in the background once its `revalidate` time has passed
-	// (6 hours, set in src/app/(site)/layout.tsx; CMS publishes refresh pages at once).
+	// (6 hours, set in src/app/(site)/layout.tsx).
 	queue: memoryQueue,
-	// Records CMS publishes (revalidatePath) so cached pages are rebuilt. In a Durable
+	// Records revalidatePath calls so cached pages are rebuilt. In a Durable
 	// Object, not KV: KV writes fail once the daily limit is reached, and publishes then
 	// silently never appeared. One copy per region, so the check is quick everywhere.
 	tagCache: doShardedTagCache({

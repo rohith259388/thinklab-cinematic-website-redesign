@@ -7,8 +7,6 @@ import { SECURITY_HEADERS } from './lib/security-headers';
 // Set at build time from live-content.json (next.config.ts).
 const SERVICE_SLUGS = new Set((process.env.SERVICE_SLUGS || '').split(','));
 
-const PUBLIC_ADMIN_PATHS = ['/admin/login', '/admin/register'];
-
 // Crawler/file requests that must never fall through to the CMS catch-all page
 // (src/app/(site)/[slug]/page.tsx): that route streams a loading fallback before
 // its notFound() check resolves, so it answers these with 200 instead of 404.
@@ -19,7 +17,7 @@ const KNOWN_NON_ROUTES = new Set(['/sitemap_index.xml', '/llms.txt']);
 // plus the real static page folders. Confirmed the hard way: without this, the new
 // check below 404s sitemap.xml too. (robots.txt is a static file in public/.)
 const STATIC_TOP_LEVEL_ROUTES = new Set([
-  'about', 'admin', 'blog', 'careers', 'contact', 'hammer-time', 'projects', 'reviews', 'services',
+  'about', 'blog', 'careers', 'contact', 'hammer-time', 'projects', 'reviews', 'services',
   'digital-marketing-agency', 'social-media-marketing', 'content-marketing', 'social-media-agency', 'reels-shorts', 'video-editing',
   'robots.txt', 'sitemap.xml',
 ]);
@@ -52,15 +50,10 @@ function notFoundResponse(): NextResponse {
 
 async function staticNotFound(req: NextRequest): Promise<NextResponse | null> {
   // Interactive browser navigations and Next.js RSC transitions should render our
-  // branded React NotFoundView (not-found.tsx) instead of bare HTML — and, for a
-  // custom page, correctly fall through to the preview-aware React path too.
+  // branded React NotFoundView (not-found.tsx) instead of bare HTML.
   if (req.headers.get('sec-fetch-dest') === 'document' || req.headers.get('rsc') === '1') {
     return null;
   }
-  // Admin Studio previews load inside an iframe (sec-fetch-dest: iframe), and a draft
-  // that was never published isn't a "known" slug yet, so it would be hard-404'd here
-  // before reaching the preview redirect. Previews always go down the React path.
-  if (req.nextUrl.searchParams.has('__cms_preview')) return null;
   const segments = req.nextUrl.pathname.slice(1).split('/').filter(Boolean);
 
   if (segments.length === 2 && segments[0] === 'services') {
@@ -123,7 +116,7 @@ export async function proxy(req: NextRequest) {
   const canonical = canonicalRedirect(req);
   if (canonical) return canonical;
 
-  if (!pathname.startsWith('/admin') && pathname !== '/') {
+  if (pathname !== '/') {
     const rule = await resolveRedirect(req.nextUrl.origin, pathname);
     if (rule) {
       const target = /^https?:\/\//i.test(rule.to) ? rule.to : new URL(rule.to, req.nextUrl.origin);
@@ -135,53 +128,11 @@ export async function proxy(req: NextRequest) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
-  // A draft being previewed (?__cms_preview=...) is skipped inside staticNotFound(), so
-  // it goes down the real React/notFound()-aware path instead of being hard-404'd here.
   const notFound = await staticNotFound(req);
   if (notFound) return notFound;
 
-  // Fast path: no session cookie at all means the workspace can't be opened, so
-  // redirect before rendering anything. Expired/revoked sessions are caught by
-  // the server-side check in src/app/admin/page.tsx.
-  if (
-    pathname.startsWith('/admin') &&
-    !PUBLIC_ADMIN_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/')) &&
-    !req.cookies.get('cms_session')?.value
-  ) {
-    const url = req.nextUrl.clone();
-    url.pathname = '/admin/login';
-    url.search = '';
-    const res = NextResponse.redirect(url);
-    res.headers.set('Cache-Control', 'private, no-store');
-    return res;
-  }
-
-  const preview = req.nextUrl.searchParams.get('__cms_preview');
-  // Preview links go through /api/cms-preview once per load: it checks the admin
-  // session and turns on draft mode, without which the prerendered page would be
-  // served. It sends the browser back with __cms_draft=1, which ends the loop. Going
-  // through it every time (not just when the draft cookie is missing) also covers a
-  // stale draft cookie left over from a previous deployment.
-  if (preview && !req.nextUrl.searchParams.has('__cms_draft')) {
-    const url = req.nextUrl.clone();
-    url.pathname = '/api/cms-preview';
-    url.search = '';
-    url.searchParams.set('to', pathname + req.nextUrl.search);
-    const res = NextResponse.redirect(url);
-    res.headers.set('Cache-Control', 'private, no-store');
-    return res;
-  }
-
-  const headers = new Headers(req.headers);
-  headers.delete('x-cms-preview');
-  headers.delete('x-cms-path');
-  if (preview) headers.set('x-cms-preview', preview);
-  const res = NextResponse.next({ request: { headers } });
-  if (preview || pathname.startsWith('/admin')) {
-    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
-    res.headers.set('Cache-Control', 'private, no-store');
-    res.headers.set('Content-Security-Policy', "frame-ancestors 'self'");
-  } else if (isNonCanonicalPublicHost(req)) {
+  const res = NextResponse.next();
+  if (isNonCanonicalPublicHost(req)) {
     // A Vercel deployment alias or any other stray host serving this same codebase —
     // confirmed reachable and fully indexable in practice (same content, 200, no
     // deployment protection). Keeping it out of Google doesn't require taking it

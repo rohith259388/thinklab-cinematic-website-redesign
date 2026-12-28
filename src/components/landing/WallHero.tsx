@@ -36,7 +36,7 @@ export default function WallHero({
   lead: string;
   cta: string;
   ctaHref?: string;
-  /** Title and lead come from a CMS entry, so Admin Studio can edit them in place. */
+  /** Title and lead come from a CMS entry. */
   cms?: boolean;
 }) {
   const ring = useRef<HTMLDivElement>(null);

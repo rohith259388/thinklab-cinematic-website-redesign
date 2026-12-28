@@ -29,9 +29,9 @@ const omit = (b: { type: string; text: string; i: number }) => isFact(b) || isDe
  * card; then the application form on a dark panel, and other open roles.
  */
 export default function JobTemplate({ entry: original, others = [] }: { entry: LiveEntry; others?: OtherRole[] }) {
-  const { entry, editing, html, doc } = useDetailDoc(original, omit);
+  const { entry, html, doc } = useDetailDoc(original, omit);
   const paper = useRef<HTMLDivElement>(null);
-  useBlockReveal(paper, [entry.slug, doc], editing);
+  useBlockReveal(paper, [entry.slug, doc]);
 
   const { facts, department } = useMemo(() => {
     const facts = entry.blocks
@@ -93,7 +93,7 @@ export default function JobTemplate({ entry: original, others = [] }: { entry: L
       <div ref={paper} className="studio-content read-paper job-paper">
         <div className="job-layout">
           <article className="art-body job-body">
-            <RichContent doc={doc} editable={editing} html={html} />
+            <RichContent doc={doc} html={html} />
           </article>
 
           <aside className="job-aside">

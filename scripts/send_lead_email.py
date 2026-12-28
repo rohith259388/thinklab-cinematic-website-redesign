@@ -266,8 +266,7 @@ def generate_html_template(data: dict) -> str:
                 <tr>
                   <td class="px" style="padding: 16px 40px 32px 40px;">
                     <p style="margin: 0; font-family: {FONT}; font-size: 13px; line-height: 1.6; color: #8c887b;">
-                      Replying to this email goes straight to {first_name}. The lead is also saved in the
-                      <a href="{SITE_URL}/admin" style="color: #433f38; text-decoration: underline; text-decoration-color: #cfcabd;">admin portal</a>.
+                      Replying to this email goes straight to {first_name}. The lead is also saved in the website database.
                     </p>
                   </td>
                 </tr>
@@ -310,8 +309,7 @@ def generate_plain_text(data: dict) -> str:
         f"{'-' * 48}\n"
         f"{f['message']}\n"
         f"{'-' * 48}\n\n"
-        f"Reply to this email to respond directly to {f['name']}.\n"
-        f"Admin portal: {SITE_URL}/admin\n\n"
+        f"Reply to this email to respond directly to {f['name']}.\n\n"
         f"ThinkLab Digital Solutions - Vijayawada & Sydney\n"
     )
 

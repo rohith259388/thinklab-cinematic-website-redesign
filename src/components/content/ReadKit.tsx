@@ -83,10 +83,10 @@ export function ShareRow({ compact = false }: { title?: string; compact?: boolea
 }
 
 /** Structured content blocks rise in as they scroll into view. */
-export function useBlockReveal(root: RefObject<HTMLElement | null>, deps: unknown[], disabled: boolean) {
+export function useBlockReveal(root: RefObject<HTMLElement | null>, deps: unknown[]) {
   useEffect(() => {
     const el = root.current;
-    if (disabled || !el) return;
+    if (!el) return;
     const { gsap, ScrollTrigger } = ensureGsap();
     const ctx = gsap.context(() => {
       const items = el.querySelectorAll<HTMLElement>(REVEAL_SELECTOR);
@@ -99,5 +99,5 @@ export function useBlockReveal(root: RefObject<HTMLElement | null>, deps: unknow
     }, el);
     return () => ctx.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [disabled, ...deps]);
+  }, deps);
 }

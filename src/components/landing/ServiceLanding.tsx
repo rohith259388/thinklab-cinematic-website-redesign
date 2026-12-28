@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
-import { useCanvasContent } from "@/components/cms/Canvas";
 import StageSetter from "@/components/experience/StageSetter";
 import { CONTACT_META, LOCAL_SERVICES, SERVICES } from "@/lib/content";
 import { SERVICE_WORK_ALT, type ServiceProject } from "@/lib/landing-pages";
@@ -137,12 +136,12 @@ function rich(text: string, tone: keyof typeof LINK = "light"): ReactNode {
 }
 
 /** A run of paragraphs and bullet lists, as the copy has them. */
-function Body({ blocks, tone, ed, size = "text-lg", className = "" }: { blocks: Block[]; tone: "light" | "dark"; ed: (b?: Block) => object; size?: string; className?: string }) {
+function Body({ blocks, tone, size = "text-lg", className = "" }: { blocks: Block[]; tone: "light" | "dark"; size?: string; className?: string }) {
   const out: ReactNode[] = [];
   for (let k = 0; k < blocks.length; k++) {
     const b = blocks[k];
     if (b.type !== "li") {
-      out.push(<p key={b.i} {...ed(b)}>{rich(b.text, tone)}</p>);
+      out.push(<p key={b.i}>{rich(b.text, tone)}</p>);
       continue;
     }
     const run: Block[] = [];
@@ -151,7 +150,7 @@ function Body({ blocks, tone, ed, size = "text-lg", className = "" }: { blocks: 
     out.push(
       <ul key={run[0].i} className={`grid gap-x-6 gap-y-3 rounded-[22px] border p-5 sm:grid-cols-2 md:p-6 ${tone === "dark" ? "border-lp-cream/10 bg-lp-ink-2 text-lp-cream/85" : "border-lp-ink/10 bg-white/60 text-lp-ink/80"}`}>
         {run.map((li) => (
-          <li key={li.i} className="flex items-baseline gap-3 text-base leading-snug" {...ed(li)}>
+          <li key={li.i} className="flex items-baseline gap-3 text-base leading-snug">
             <span aria-hidden className={`h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full ${tone === "dark" ? "bg-lp-lav" : "bg-[#7a5bc7]"}`} />
             <span>{rich(li.text, tone)}</span>
           </li>
@@ -248,7 +247,7 @@ function ProjectCard({ p, hidden }: { p: ServiceProject; hidden?: boolean }) {
 }
 
 export default function ServiceLanding({
-  entry: original,
+  entry,
   related,
   projects,
 }: {
@@ -257,12 +256,6 @@ export default function ServiceLanding({
   /** Completed projects for this service; `matched: false` means every client (any matches first). */
   projects?: { matched: boolean; items: ServiceProject[] };
 }) {
-  const canvas = useCanvasContent();
-  const entry = canvas.previewId && canvas.page ? { ...original, ...canvas.page } : original;
-  const editing = Boolean(canvas.previewId);
-  /** Click-to-edit path for a content block in Admin Studio's preview. */
-  const ed = (b?: Block) => (editing && b ? { "data-cms-edit": `b:${b.i}` } : {});
-
   const layout = LAYOUT[entry.slug] ?? {};
   const local = LOCAL_SERVICES.find((s) => s.id === entry.slug);
   const doc = useMemo(
@@ -349,26 +342,26 @@ export default function ServiceLanding({
           <div className="mx-auto max-w-[1440px] px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20">
             {local && doc.opening.length > 0 && (
               <Reveal className="mb-20 grid gap-8 border-b border-lp-ink/15 pb-20 md:mb-28 md:pb-28 lg:grid-cols-12 lg:gap-12">
-                <p className="text-3xl font-black leading-[1.05] tracking-[-0.035em] md:text-5xl lg:col-span-5" {...ed(doc.opening[doc.opening.length - 1])}>
+                <p className="text-3xl font-black leading-[1.05] tracking-[-0.035em] md:text-5xl lg:col-span-5">
                   {doc.opening[doc.opening.length - 1].text}
                 </p>
                 <div className="space-y-5 text-lg leading-relaxed text-lp-ink/70 lg:col-span-6 lg:col-start-7">
                   {doc.opening.slice(0, -1).map((b, k) => (
-                    <p key={b.i} className={k === 0 && b.text.length < 80 ? "text-2xl font-bold tracking-tight text-[#7a5bc7]" : ""} {...ed(b)}>{rich(b.text)}</p>
+                    <p key={b.i} className={k === 0 && b.text.length < 80 ? "text-2xl font-bold tracking-tight text-[#7a5bc7]" : ""}>{rich(b.text)}</p>
                   ))}
                 </div>
               </Reveal>
             )}
             <Reveal className="max-w-5xl">
-              <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl xl:text-8xl" {...ed(doc.what?.heading)}>
+              <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl xl:text-8xl">
                 {doc.what?.heading?.text ?? "What We Do"}
               </h2>
               {local ? (
                 <div className="mt-8 grid gap-5 text-lg leading-relaxed text-lp-ink/70 lg:grid-cols-3 lg:gap-8">
-                  {doc.what?.body.map((b) => <p key={b.i} {...ed(b)}>{rich(b.text)}</p>)}
+                  {doc.what?.body.map((b) => <p key={b.i}>{rich(b.text)}</p>)}
                 </div>
               ) : overviewText && (
-                <p className="mt-5 md:line-clamp-3 text-lg leading-relaxed text-lp-ink/70" {...ed(overviewBlock)}>
+                <p className="mt-5 md:line-clamp-3 text-lg leading-relaxed text-lp-ink/70">
                   {overviewText}
                 </p>
               )}
@@ -413,10 +406,10 @@ export default function ServiceLanding({
                   <article className={`grid gap-8 border-lp-cream/15 py-12 md:py-16 lg:grid-cols-12 lg:gap-12 ${k ? "border-t" : "pt-0"}`}>
                     <div className="lg:col-span-5">
                       <span className="text-5xl font-black tracking-tighter text-lp-lav">{pad(k)}</span>
-                      <h3 className="mt-6 text-3xl font-bold leading-[1.05] tracking-tight md:text-5xl" {...ed(it.title)}>{it.title?.text}</h3>
+                      <h3 className="mt-6 text-3xl font-bold leading-[1.05] tracking-tight md:text-5xl">{it.title?.text}</h3>
                     </div>
                     <div className="lg:col-span-6 lg:col-start-7">
-                      <Body blocks={it.body} tone="dark" ed={ed} />
+                      <Body blocks={it.body} tone="dark" />
                     </div>
                   </article>
                 </Reveal>
@@ -431,7 +424,7 @@ export default function ServiceLanding({
             <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
               <Reveal className="grid gap-8 md:grid-cols-2 md:items-end">
                 <div>
-                  <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl" {...ed(doc.solutions.heading)}>
+                  <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-7xl">
                     {doc.solutions.heading.text}
                   </h2>
                 </div>
@@ -439,7 +432,7 @@ export default function ServiceLanding({
                   {doc.solutions.intro.map((b) => {
                     const { lead, bullets, tail } = splitBullets(b.text);
                     return (
-                      <div key={b.i} className="space-y-5" {...ed(b)}>
+                      <div key={b.i} className="space-y-5">
                         <p className="leading-relaxed">{lead}</p>
                         {bullets.length > 0 && (
                           <ul className="flex flex-wrap gap-2">
@@ -464,9 +457,9 @@ export default function ServiceLanding({
                         <span className="h-2 w-2 rounded-full bg-lp-lav/40 transition-all duration-500 group-hover:scale-150 group-hover:bg-lp-lav" />
                       </div>
                       <div className="relative mt-14">
-                        <h3 className="text-2xl font-bold leading-[1.1] tracking-tight md:text-[28px]" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
+                        <h3 className="text-2xl font-bold leading-[1.1] tracking-tight md:text-[28px]">{it.title?.text ?? it.fallbackTitle}</h3>
                         {it.body.map((b) => (
-                          <p key={b.i} className="mt-4 text-sm leading-relaxed text-lp-cream/60 transition-colors group-hover:text-lp-cream/85" {...ed(b)}>{rich(b.text, "dark")}</p>
+                          <p key={b.i} className="mt-4 text-sm leading-relaxed text-lp-cream/60 transition-colors group-hover:text-lp-cream/85">{rich(b.text, "dark")}</p>
                         ))}
                       </div>
                     </article>
@@ -484,11 +477,11 @@ export default function ServiceLanding({
               <div className="grid gap-16 lg:grid-cols-12 lg:gap-x-12">
                 <Reveal className="lg:col-span-4">
                   <div className="lg:sticky lg:top-28">
-                    <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-6xl" {...ed(doc.why.heading)}>
+                    <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-6xl">
                       {doc.why.heading.text}
                     </h2>
                     {doc.why.intro.map((b) => (
-                      <p key={b.i} className="mt-8 text-lg leading-relaxed text-lp-ink/60" {...ed(b)}>{rich(b.text)}</p>
+                      <p key={b.i} className="mt-8 text-lg leading-relaxed text-lp-ink/60">{rich(b.text)}</p>
                     ))}
                     <GrowCtaCard lazy className="mt-10 max-w-[480px]" />
                   </div>
@@ -501,9 +494,9 @@ export default function ServiceLanding({
                           <span className="font-lp-serif text-2xl italic text-lp-ink/35">No. {pad(k)}</span>
                           <span className="h-2 w-2 rounded-full bg-lp-ink/15 transition-all duration-300 group-hover:scale-150 group-hover:bg-[#7a5bc7]" />
                         </div>
-                        <h3 className="mt-8 text-3xl font-bold tracking-tight transition-colors group-hover:text-[#7a5bc7]" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
+                        <h3 className="mt-8 text-3xl font-bold tracking-tight transition-colors group-hover:text-[#7a5bc7]">{it.title?.text ?? it.fallbackTitle}</h3>
                         {it.body.map((b) => (
-                          <p key={b.i} className="mt-4 max-w-sm leading-relaxed text-lp-ink/60" {...ed(b)}>{rich(b.text)}</p>
+                          <p key={b.i} className="mt-4 max-w-sm leading-relaxed text-lp-ink/60">{rich(b.text)}</p>
                         ))}
                       </article>
                     </Reveal>
@@ -521,12 +514,12 @@ export default function ServiceLanding({
               <ProcessStairs
                 head={
                   <Reveal className="ps-headrow">
-                    <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl" {...ed(doc.process.heading)}>
+                    <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
                       {doc.process.heading.text}
                     </h2>
                     <div className="ps-intro">
                       {doc.process.intro.map((b) => (
-                        <p key={b.i} className="text-lp-cream/60" {...ed(b)}>{rich(b.text, "dark")}</p>
+                        <p key={b.i} className="text-lp-cream/60">{rich(b.text, "dark")}</p>
                       ))}
                       <Btn href="/contact" className="w-fit">Start your project</Btn>
                     </div>
@@ -536,9 +529,9 @@ export default function ServiceLanding({
                   label: it.title?.text ?? it.fallbackTitle ?? "",
                   content: (
                     <>
-                      <h3 className="text-2xl font-black leading-[1.05] tracking-tight md:text-[32px]" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
+                      <h3 className="text-2xl font-black leading-[1.05] tracking-tight md:text-[32px]">{it.title?.text ?? it.fallbackTitle}</h3>
                       {it.body.map((b) => (
-                        <p key={b.i} className="mt-4 text-[15px] leading-relaxed text-lp-cream/65" {...ed(b)}>{rich(b.text, "dark")}</p>
+                        <p key={b.i} className="mt-4 text-[15px] leading-relaxed text-lp-cream/65">{rich(b.text, "dark")}</p>
                       ))}
                     </>
                   ),
@@ -554,11 +547,11 @@ export default function ServiceLanding({
             <div className="mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
               <Reveal className="lg:col-span-5">
                 <div className="lg:sticky lg:top-32">
-                  <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl" {...ed(doc.process.heading)}>
+                  <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.04em] md:text-7xl">
                     {doc.process.heading.text}
                   </h2>
                   {doc.process.intro.map((b) => (
-                    <p key={b.i} className="mt-8 max-w-md text-lp-cream/60" {...ed(b)}>{rich(b.text, "dark")}</p>
+                    <p key={b.i} className="mt-8 max-w-md text-lp-cream/60">{rich(b.text, "dark")}</p>
                   ))}
                   <Btn href="/contact" className="mt-10 w-fit">Start your project</Btn>
                 </div>
@@ -569,9 +562,9 @@ export default function ServiceLanding({
                   <Reveal key={k} delay={(k % 4) * 100} className="relative pb-16 pl-24 last:pb-0">
                     <span className="absolute left-0 top-0 grid h-14 w-14 place-items-center rounded-full border border-lp-lav/40 bg-lp-ink text-sm font-bold text-lp-lav">{pad(k)}</span>
                     <p className="pt-1 text-[length:max(var(--fs-floor),11px)] font-bold uppercase tracking-[0.25em] text-lp-cream/40">Stage {pad(k)}</p>
-                    <h3 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" {...ed(it.title)}>{it.title?.text ?? it.fallbackTitle}</h3>
+                    <h3 className="mt-3 text-3xl font-black tracking-tight md:text-5xl">{it.title?.text ?? it.fallbackTitle}</h3>
                     {it.body.map((b) => (
-                      <p key={b.i} className="mt-4 max-w-md text-lg leading-relaxed text-lp-cream/60" {...ed(b)}>{rich(b.text, "dark")}</p>
+                      <p key={b.i} className="mt-4 max-w-md text-lg leading-relaxed text-lp-cream/60">{rich(b.text, "dark")}</p>
                     ))}
                   </Reveal>
                 ))}
@@ -585,14 +578,14 @@ export default function ServiceLanding({
           <section data-light-surface className="bg-lp-cream text-lp-ink">
             <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
               <Reveal className="max-w-4xl">
-                <h2 className="text-4xl font-black tracking-[-0.04em] md:text-6xl" {...ed(doc.voices.heading)}>{doc.voices.heading.text}</h2>
+                <h2 className="text-4xl font-black tracking-[-0.04em] md:text-6xl">{doc.voices.heading.text}</h2>
               </Reveal>
               <div className="mt-16 grid gap-8 lg:grid-cols-2 lg:gap-10">
                 {doc.voices.items.map((v, k) => (
                   <Reveal key={v.quote.i} delay={k * 120} className="flex">
                     <figure className={`relative flex w-full flex-col justify-between overflow-hidden rounded-[32px] p-8 md:p-12 ${k % 2 ? "bg-lp-ink text-lp-cream" : "bg-lp-lilac text-lp-ink"}`}>
                       <span aria-hidden className={`pointer-events-none absolute right-6 -top-4 text-[200px] font-black leading-none ${k % 2 ? "text-lp-lav/25" : "text-lp-lav/60"}`}>”</span>
-                      <blockquote className="relative text-2xl font-medium leading-[1.35] tracking-tight md:text-3xl" {...ed(v.quote)}>“{v.quote.text}”</blockquote>
+                      <blockquote className="relative text-2xl font-medium leading-[1.35] tracking-tight md:text-3xl">“{v.quote.text}”</blockquote>
                       <figcaption className="relative mt-12 flex items-center gap-4">
                         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-lp-lav font-bold text-lp-ink">{initialsOf(v.name)}</span>
                         <span>
@@ -619,12 +612,12 @@ export default function ServiceLanding({
                 <div className={`grid gap-12 ${faq || !g.items.length ? "lg:grid-cols-12" : ""}`}>
                   <Reveal className={faq || !g.items.length ? "lg:col-span-5" : "grid gap-8 md:grid-cols-2 md:items-end"}>
                     <div className={faq ? "lg:sticky lg:top-28" : ""}>
-                      <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-6xl" {...ed(g.heading)}>{g.heading.text}</h2>
+                      <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] md:text-6xl">{g.heading.text}</h2>
                       {faq && <SecondaryButton href="/contact" className="mt-10">Ask us anything</SecondaryButton>}
                     </div>
                     {!faq && g.items.length > 0 && g.intro.length > 0 && (
                       <div className={`max-w-md space-y-4 leading-relaxed md:justify-self-end ${muted}`}>
-                        {g.intro.map((b) => <p key={b.i} {...ed(b)}>{rich(b.text, light ? "light" : "dark")}</p>)}
+                        {g.intro.map((b) => <p key={b.i}>{rich(b.text, light ? "light" : "dark")}</p>)}
                       </div>
                     )}
                   </Reveal>
@@ -633,7 +626,7 @@ export default function ServiceLanding({
                   {!g.items.length && (
                     <Reveal className={`space-y-6 text-lg leading-relaxed lg:col-span-6 lg:col-start-7 ${muted}`} delay={100}>
                       {g.intro.map((b, j) => (
-                        <p key={b.i} className={j === 0 ? `text-2xl font-bold leading-snug tracking-tight ${light ? "text-lp-ink" : "text-lp-cream"}` : ""} {...ed(b)}>
+                        <p key={b.i} className={j === 0 ? `text-2xl font-bold leading-snug tracking-tight ${light ? "text-lp-ink" : "text-lp-cream"}` : ""}>
                           {rich(b.text, light ? "light" : "dark")}
                         </p>
                       ))}
@@ -646,11 +639,11 @@ export default function ServiceLanding({
                       {g.items.map((it) => (
                         <details key={it.title!.i} className="group border-b border-lp-ink/15">
                           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 [&::-webkit-details-marker]:hidden">
-                            <span className="text-xl font-bold tracking-tight md:text-2xl" {...ed(it.title)}>{it.title!.text}</span>
+                            <span className="text-xl font-bold tracking-tight md:text-2xl">{it.title!.text}</span>
                             <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-lp-ink/15 text-xl transition-transform duration-300 group-open:rotate-45 group-open:bg-lp-ink group-open:text-lp-cream">+</span>
                           </summary>
                           {it.body.map((b) => (
-                            <p key={b.i} className="-mt-1 max-w-2xl pb-7 leading-relaxed text-lp-ink/65" {...ed(b)}>{rich(b.text)}</p>
+                            <p key={b.i} className="-mt-1 max-w-2xl pb-7 leading-relaxed text-lp-ink/65">{rich(b.text)}</p>
                           ))}
                         </details>
                       ))}
@@ -670,13 +663,12 @@ export default function ServiceLanding({
                           <Reveal key={j} delay={(j % 3) * 90} className="flex">
                             <article
                               className={`group flex w-full flex-col justify-between gap-12 rounded-[28px] border p-8 transition-colors duration-500 ${light ? "border-lp-ink/10 bg-white/60 hover:border-[#7a5bc7]/50" : "border-lp-cream/10 bg-lp-ink-2 hover:border-lp-lav/50"}`}
-                              {...ed(it.li ?? it.title)}
                             >
                               <span className={`text-sm font-bold ${light ? "text-[#7a5bc7]" : "text-lp-lav"}`}>{pad(j)}</span>
                               <div>
                                 <h3 className="text-2xl font-bold leading-[1.1] tracking-tight md:text-[28px]">{name}</h3>
                                 {text && <p className={`mt-3 leading-relaxed ${muted}`}>{text}</p>}
-                                {it.body.length > 0 && <Body blocks={it.body} tone={light ? "light" : "dark"} ed={ed} size="text-base" className="mt-4" />}
+                                {it.body.length > 0 && <Body blocks={it.body} tone={light ? "light" : "dark"} size="text-base" className="mt-4" />}
                               </div>
                             </article>
                           </Reveal>
@@ -685,7 +677,7 @@ export default function ServiceLanding({
                     </div>
                     {g.outro.map((b) => (
                       <Reveal key={b.i}>
-                        <p className={`mt-10 max-w-2xl text-lg leading-relaxed ${muted}`} {...ed(b)}>{rich(b.text, light ? "light" : "dark")}</p>
+                        <p className={`mt-10 max-w-2xl text-lg leading-relaxed ${muted}`}>{rich(b.text, light ? "light" : "dark")}</p>
                       </Reveal>
                     ))}
                   </>
@@ -727,10 +719,10 @@ export default function ServiceLanding({
               <Eyebrow className="text-lp-cream/60" dot={false}>{CONTACT_META.title}</Eyebrow>
               {doc.closing ? (
                 <>
-                  <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]" {...ed(doc.closing.heading)}>{doc.closing.heading!.text}</h2>
+                  <h2 className="mt-5 text-4xl font-black leading-[0.95] tracking-[-0.045em] md:text-5xl xl:text-[64px]">{doc.closing.heading!.text}</h2>
                   <div className="mt-5 max-w-lg space-y-3 text-base leading-relaxed text-lp-cream/70 md:text-[17px]">
                     {doc.closing.body.map((b, k, all) => (
-                      <p key={b.i} className={all.length > 1 && k === all.length - 1 ? "font-bold text-lp-cream" : ""} {...ed(b)}>{rich(b.text, "dark")}</p>
+                      <p key={b.i} className={all.length > 1 && k === all.length - 1 ? "font-bold text-lp-cream" : ""}>{rich(b.text, "dark")}</p>
                     ))}
                   </div>
                 </>

@@ -1,8 +1,7 @@
 'use client';
-import { useCanvasContent } from '@/components/cms/Canvas';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ensureGsap } from '@/lib/gsap';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
@@ -23,9 +22,7 @@ import CaseStudy, { type CaseProject } from '@/components/case-study/CaseStudy';
 import { PrimaryButton } from '@/components/ui/SiteButton';
 import { CAREERS_OPEN } from '@/lib/content';
 
-export default function DetailPage({ entry: originalEntry, page, back, label, related, project }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks; project?: CaseProject }) {
-  const canvas=useCanvasContent();
-  const entry=canvas.previewId && canvas.page ? {...originalEntry,...canvas.page} : originalEntry;
+export default function DetailPage({ entry, page, back, label, related, project }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks; project?: CaseProject }) {
   const isJob = back === '/careers';
   const unifiedLayout = page === 'services' || page === 'blog' || isJob;
   const chartKind = isJob ? 'careers' : page === 'services' ? 'services' : 'blog';
@@ -45,29 +42,15 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
   const altText = 'alt' in entry && typeof entry.alt === 'string' ? entry.alt : entry.title;
   const projectHero = page === 'projects' && Boolean(entry.image);
   const body = useRef<HTMLDivElement>(null);
-  const editing = Boolean(canvas.previewId);
   const html = 'html' in entry ? (entry.html as string | undefined) : undefined;
-  // Published HTML arrives sanitized from the server (lib/cms/safe-html.ts). Admin Studio's
-  // live preview sends draft HTML straight to the browser, so only there is the sanitizer
-  // loaded, on demand, keeping it out of every visitor's JavaScript.
-  const [sanitize, setSanitize] = useState<((h: string) => string) | null>(null);
-  useEffect(() => {
-    if (!editing) return;
-    let live = true;
-    import('@/lib/cms/sanitize').then((m) => live && setSanitize(() => m.sanitizeArticleHtml));
-    return () => { live = false; };
-  }, [editing]);
-  // Auto-layout: the editor's copy is read for lists, facts, steps, quotes… (lib/cms/structure).
-  // While editing, draft HTML is held back until the sanitizer has loaded.
-  const doc = useMemo(
-    () => (editing ? structureEntry(blocks, sanitize ? html : undefined, sanitize ?? undefined) : structureEntry(blocks, html)),
-    [blocks, html, editing, sanitize],
-  );
+  // Auto-layout: the copy is read for lists, facts, steps, quotes… (lib/cms/structure).
+  // Its HTML arrives sanitized from the server (lib/cms/safe-html.ts).
+  const doc = useMemo(() => structureEntry(blocks, html), [blocks, html]);
 
   // Case-study content rises into the expanded page block by block as it scrolls in.
   useEffect(() => {
     const root = body.current;
-    if (editing || !root) return;
+    if (!root) return;
     const { gsap, ScrollTrigger } = ensureGsap();
     const ctx = gsap.context(() => {
       const items = root.querySelectorAll<HTMLElement>(
@@ -83,7 +66,7 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
       });
     }, root);
     return () => ctx.revert();
-  }, [projectHero, editing, entry.slug, doc]);
+  }, [projectHero, entry.slug, doc]);
   // Project case studies have their own cinematic template (it keeps the card → hero transition's end frame).
   if (projectHero) {
     return (
@@ -95,7 +78,6 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
         faq={faq}
         faqData={faqData}
         related={related}
-        editing={editing}
         html={html}
         back={back}
         label={label}
@@ -154,8 +136,8 @@ export default function DetailPage({ entry: originalEntry, page, back, label, re
       {metrics.length > 0 && <div className="project-metrics">{metrics.map(m => <div key={m.label}><strong>{m.value}</strong><span>{m.label}</span></div>)}</div>}
       {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData }} />}
       {unifiedLayout && <DetailVisualCharts doc={doc} kind={chartKind} title={entry.title} category={entry.category} />}
-      <RichContent doc={doc} editable={editing} html={html} cardProse={unifiedLayout} />
-      {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} editable={editing} />}
+      <RichContent doc={doc} html={html} cardProse={unifiedLayout} />
+      {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} />}
       {page === 'blog' && /vijayawada/i.test(`${entry.slug} ${entry.title} ${entry.category}`) && (
         <div className={unifiedLayout ? 'rx-prose-card mt-6' : 'mt-6'}>
           <p className="m-0 text-sm text-[#c6c2d2]">

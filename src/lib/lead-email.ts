@@ -61,7 +61,7 @@ function detailRow(label: string, valueHtml: string, last = false) {
                 </tr>`;
 }
 
-export function renderLeadEmail(lead: Lead, siteUrl: string): RenderedEmail {
+export function renderLeadEmail(lead: Lead): RenderedEmail {
   const f = fields(lead);
   const e = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, esc(v)])) as typeof f;
   const firstName = esc(f.name.split(/\s+/)[0]);
@@ -170,7 +170,7 @@ export function renderLeadEmail(lead: Lead, siteUrl: string): RenderedEmail {
                 </tr>
                 <tr>
                   <td class="px" style="padding: 16px 40px 32px 40px;">
-                    <p style="margin: 0; font-family: ${FONT}; font-size: 13px; line-height: 1.6; color: #8c887b;">Use the button above to reply to ${firstName} directly. The lead is also saved in the <a href="${esc(siteUrl)}/admin" style="color: #433f38; text-decoration: underline; text-decoration-color: #cfcabd;">admin portal</a>.</p>
+                    <p style="margin: 0; font-family: ${FONT}; font-size: 13px; line-height: 1.6; color: #8c887b;">Use the button above to reply to ${firstName} directly. The lead is also saved in the website database.</p>
                   </td>
                 </tr>
               </table>
@@ -208,7 +208,6 @@ export function renderLeadEmail(lead: Lead, siteUrl: string): RenderedEmail {
     rule,
     '',
     `To reply, email ${f.name} at ${f.email || "the address above"}.`,
-    `Admin portal: ${siteUrl}/admin`,
     '',
     'ThinkLab Digital Solutions - Vijayawada & Sydney',
     '',
@@ -231,14 +230,13 @@ export async function sendLeadEmail(lead: Lead): Promise<void> {
   const rawPass = (process.env.SMTP_PASS ?? '').trim();
   const smtpPass = rawPass.replace(/\s/g, '').length === 16 ? rawPass.replace(/\s/g, '') : rawPass;
   const admin = (process.env.ADMIN_NOTIFICATION_EMAIL ?? 'info@thinklabdigitalsolutions.com').trim();
-  const siteUrl = (process.env.SITE_URL ?? 'https://www.thinklabdigitalsolutions.com').replace(/\/+$/, '');
 
   if (!smtpUser || !smtpPass) {
     console.warn('[leads:mail] SMTP_USER / SMTP_PASS are not set — notification skipped.');
     return;
   }
 
-  const rendered = renderLeadEmail(lead, siteUrl);
+  const rendered = renderLeadEmail(lead);
 
   // No external Reply-To / Auto-Submitted headers: Gmail treats a cross-domain
   // Reply-To as a phishing signal. The client's address is a mailto link in the body.

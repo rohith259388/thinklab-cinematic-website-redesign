@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { useCanvasContent } from '@/components/cms/Canvas';
+import { useMemo } from 'react';
 import { faqJsonLd, structureEntry } from './RichContent';
 import type { LiveEntry } from '@/lib/live';
 import type { ArticleFaqData } from '@/lib/cms/schema';
@@ -9,17 +8,12 @@ import type { ArticleFaqData } from '@/lib/cms/schema';
 type Block = LiveEntry['blocks'][number] & { i: number };
 
 /**
- * Shared document logic for the article and job templates (same rules as DetailPage):
- * merges the CMS live preview, drops the summary repeated in the body, structures the
- * copy for RichContent, and loads the HTML sanitizer only while editing.
+ * Shared document logic for the article and job templates (same rules as DetailPage): drops
+ * the summary repeated in the body and structures the copy for RichContent.
  *
- * `omit` removes extra blocks from the body (e.g. job facts shown in the header);
- * each block keeps its original index `i`, so CMS click-to-edit paths still match.
+ * `omit` removes extra blocks from the body (e.g. job facts shown in the header).
  */
-export function useDetailDoc(original: LiveEntry, omit?: (b: Block) => boolean) {
-  const canvas = useCanvasContent();
-  const entry: LiveEntry = canvas.previewId && canvas.page ? { ...original, ...(canvas.page as Partial<LiveEntry>) } : original;
-  const editing = Boolean(canvas.previewId);
+export function useDetailDoc(entry: LiveEntry, omit?: (b: Block) => boolean) {
   const html = 'html' in entry ? ((entry as { html?: string }).html ?? undefined) : undefined;
 
   const blocks = useMemo(
@@ -33,20 +27,7 @@ export function useDetailDoc(original: LiveEntry, omit?: (b: Block) => boolean) 
     [entry.blocks, entry.summary],
   );
 
-  const [sanitize, setSanitize] = useState<((h: string) => string) | null>(null);
-  useEffect(() => {
-    if (!editing) return;
-    let live = true;
-    import('@/lib/cms/sanitize').then((m) => live && setSanitize(() => m.sanitizeArticleHtml));
-    return () => {
-      live = false;
-    };
-  }, [editing]);
-
-  const doc = useMemo(
-    () => (editing ? structureEntry(blocks, sanitize ? html : undefined, sanitize ?? undefined) : structureEntry(blocks, html)),
-    [blocks, html, editing, sanitize],
-  );
+  const doc = useMemo(() => structureEntry(blocks, html), [blocks, html]);
 
   const faq = 'faq' in entry ? ((entry as { faq?: ArticleFaqData }).faq ?? undefined) : undefined;
   const faqItems = (faq?.items ?? []).filter((it) => it.title.trim() && it.body.trim());
@@ -57,9 +38,9 @@ export function useDetailDoc(original: LiveEntry, omit?: (b: Block) => boolean) 
   const words = entry.blocks.reduce((n, b) => n + (b.text ? b.text.split(/\s+/).length : 0), 0) + (html ? html.replace(/<[^>]+>/g, ' ').split(/\s+/).length : 0);
   const minutes = Math.max(2, Math.round(words / 200));
 
-  return { entry, editing, html, blocks, doc, toc: doc.toc.length >= 3 ? doc.toc : [], faq, faqData, altText, minutes };
+  return { entry, html, blocks, doc, toc: doc.toc.length >= 3 ? doc.toc : [], faq, faqData, altText, minutes };
 }
 
-/** Reveal the structured blocks as they scroll in (skipped while editing). */
+/** Reveal the structured blocks as they scroll in. */
 export const REVEAL_SELECTOR =
   '.rx-cards > *, .rx-prose-card, .rx-stats > *, .rx-steps > li, .rx-quotes > *, .rx-checklist, .rx-facts, .rx-note, .rx-callout, .rx-heading--num';

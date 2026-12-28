@@ -15,7 +15,7 @@
  *      runs out of CPU or is cut off half-way;
  *   4. as a last resort serves the KV copy an older deployment made.
  *
- * Signed-in editors, CMS previews, /admin, /api and anything that isn't a plain page view go
+ * /api and anything that isn't a plain page view go
  * straight to Next.js, exactly as before.
  */
 import app from './.open-next/worker.js';
@@ -46,9 +46,7 @@ const versionOf = (env) => env.CF_VERSION_METADATA?.id || 'dev';
 /** The edge-cache key for a plain public page view, or null when Next.js must handle it. */
 function cacheKey(request, url, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
-  if (/^\/(admin|api|_next|cdn-cgi)(\/|$)/.test(url.pathname)) return null;
-  // Draft mode and signed-in editors always see the live result.
-  if (/(?:^|;\s*)(cms_session|__prerender_bypass|__next_preview_data)=/.test(request.headers.get('cookie') || '')) return null;
+  if (/^\/(api|_next|cdn-cgi)(\/|$)/.test(url.pathname)) return null;
   // Next.js' own cache revalidation.
   if (request.headers.has('x-prerender-revalidate')) return null;
 
@@ -56,11 +54,7 @@ function cacheKey(request, url, env) {
   const isRsc = request.headers.get('rsc') === '1';
   const rsc = url.searchParams.get('_rsc');
   if (isRsc !== (rsc !== null)) return null;
-  // No public page reads its query string on the server, so `/contact?x=1` is `/contact`. Only
-  // CMS previews differ.
-  for (const name of url.searchParams.keys()) {
-    if (name.startsWith('__cms_')) return null;
-  }
+  // No public page reads its query string on the server, so `/contact?x=1` is `/contact`.
 
   // Per deployment: a page from an older one points at scripts and styles that no longer exist.
   const key = new URL(url.pathname, url.origin);

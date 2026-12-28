@@ -1,5 +1,4 @@
 import { getDb, releaseDb } from '@/lib/cms/store';
-import { session } from '@/lib/cms/auth';
 
 // Cloudflare's edge cache (Workers Cache API). Worker responses are not cached by the CDN on
 // their own, so without this every first view in a region waited on MongoDB (~1.5s an image).
@@ -36,9 +35,8 @@ export async function GET(
       ],
     });
 
-    if (!publicRef && !(await session())) {
-      return new Response(null, { status: 404 });
-    }
+    // Only images used by published content are public.
+    if (!publicRef) return new Response(null, { status: 404 });
 
     const buffer = Buffer.isBuffer(mediaDoc.bytes)
       ? mediaDoc.bytes
@@ -52,14 +50,11 @@ export async function GET(
         'X-Content-Type-Options': 'nosniff',
         // Asset ids are random UUIDs and their bytes never change, so published
         // images can be cached by browsers and Cloudflare's edge indefinitely.
-        'Cache-Control': publicRef
-          ? 'public, max-age=31536000, immutable'
-          : 'private, no-store',
+        'Cache-Control': 'public, max-age=31536000, immutable',
         'Content-Security-Policy': "default-src 'none'; sandbox",
       },
     });
-    // Only published images are shared from the edge; drafts stay private to the editor.
-    if (publicRef && cache) {
+    if (cache) {
       try {
         await cache.put(cacheKey, res.clone());
       } catch {

@@ -32,31 +32,6 @@ The ESLint React immutability rule is disabled only for the original Three.js sc
 
 The site runs on Cloudflare Workers (`thinklab-website` on the info@thinklabdigitalsolutions.com account) through the OpenNext adapter. Every push to `main` deploys automatically via `.github/workflows/deploy.yml`, which needs a `CLOUDFLARE_API_TOKEN` repository secret with the "Edit Cloudflare Workers" template permissions. To deploy by hand, run `npx wrangler login` and then `npm run deploy`; `npm run preview` runs the production build locally in the Workers runtime. Production variables such as `DATABASE_URL`, `CMS_ORIGIN` and `CMS_SETUP_SECRET` are set with `npx wrangler secret put <NAME>`.
 
-## Visual CMS (ThinkLab Studio)
+## Content
 
-ThinkLab Studio is available at `/admin`. It provides visual in-context editing of site copy, typography, sections, projects, and articles.
-
-### Quick Setup & Admin Access
-
-When sharing or cloning this repository, follow these 3 steps to access the admin panel:
-
-1. **Configure Environment Variables**:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Set `DATABASE_URL` to your PostgreSQL database (local Postgres, Docker, Supabase, Neon, etc.). Ensure `CMS_ORIGIN` matches the exact local development URL (default: `http://localhost:3000`).
-
-2. **Seed the Static Admin User**:
-   ```bash
-   npm run seed:admin
-   ```
-
-   *(Optional: pass custom credentials with `npm run seed:admin -- --email user@example.com --password YourPasswordHere123`)*
-
-3. **Start the Application & Log In**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000/admin](http://localhost:3000/admin) in your browser and enter your credentials.
-
-See [CMS.md](CMS.md) for full architecture, publishing workflows, security guardrails, and schema specifications.
+There is no admin panel. Published pages, blog posts, projects, careers, uploaded images and redirects are read from MongoDB (`cms_documents`, `cms_media`, `cms_redirects`); without a database the site uses `src/lib/live-content.json`. Changes are made in the database or in code, and cached pages pick up database changes within six hours or on the next deploy.

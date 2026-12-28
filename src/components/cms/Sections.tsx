@@ -38,11 +38,12 @@ function Button({ href, label }: { href: string; label: string }) {
 
 export function SectionView({
   section: s,
-  preview,
+  preview = false,
   global,
 }: {
   section: Section;
-  preview: boolean;
+  /** Shows editor placeholders and hidden sections. */
+  preview?: boolean;
   global: boolean;
 }) {
   if (s.hidden && !preview) return null;
