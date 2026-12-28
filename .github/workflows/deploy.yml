@@ -41,8 +41,14 @@ jobs:
           for round in $(seq 1 10); do
             : > failed.txt
             while read -r page; do
-              code=$(curl -s -o /dev/null --max-time 60 -w '%{http_code}' "$page") || true
-              [ "$code" = 200 ] || echo "$page" >> failed.txt
+              # LAST-GOOD is an older deployment's copy (cloudflare-worker.mjs): a 200, but its
+              # styles are gone, so the new page still has to be rendered.
+              result=$(curl -s -o /dev/null --max-time 60 -w '%{http_code} %header{x-edge-cache}' "$page") || true
+              case "$result" in
+                *LAST-GOOD*) echo "$page" >> failed.txt ;;
+                200*) ;;
+                *) echo "$page" >> failed.txt ;;
+              esac
               sleep 0.5
             done < todo.txt
             echo "Round $round: $(wc -l < failed.txt) failed"
@@ -50,4 +56,4 @@ jobs:
             [ -s todo.txt ] || exit 0
             sleep 10
           done
-          echo "::error::These pages never loaded:"; cat todo.txt; exit 1
+          echo "::error::These pages never loaded in their new version:"; cat todo.txt; exit 1
