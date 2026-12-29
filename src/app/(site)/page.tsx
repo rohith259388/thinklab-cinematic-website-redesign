@@ -4,7 +4,6 @@ import CmsPage from "@/components/cms/Page";
 import { toProjectCard } from "@/lib/live";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Mail, Phone } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/SiteButton";
 import {
   BRAND,
@@ -152,10 +151,6 @@ export default async function HomePage() {
               <header className="hx-head">
                 <h2>
                   <CmsText field="home.projects.title" split><SplitWords text="Projects" /></CmsText>
-                  <span className="hx-count">
-                    {" "}
-                    / {projectCards.length}
-                  </span>
                 </h2>
                 <Reveal className="hx-head-aside">
                   <p>
@@ -312,45 +307,48 @@ export default async function HomePage() {
             </section>
 
             {/* 7. CONTACT */}
-            <section id="contact" className="home-contact hx-contact" aria-label="Contact Thinklab Digital Solutions">
-              <ContactBook>
-                <h2>
-                  <CmsText field="home.contact.title" split><SplitWords text="It starts with" /></CmsText>
-                  <br />
-                  <span className="muted">
-                    <CmsText field="home.contact.accent" split><SplitWords text="a conversation." /></CmsText>
-                  </span>
-                </h2>
-                <p>
-                  <CmsText field="home.contact.body">
-                    Share a few details about your project and we’ll take it from there.
-                  </CmsText>
-                </p>
-                <ul className="home-contact-lines">
+            <section id="contact" className="hx-contact" aria-label="Contact Thinklab Digital Solutions">
+              <div className="hx-contact-main">
+                <header>
+                  <h2>
+                    <CmsText field="home.contact.title" split><SplitWords text="It starts with" /></CmsText>
+                    <br />
+                    <span className="muted">
+                      <CmsText field="home.contact.accent" split><SplitWords text="a conversation." /></CmsText>
+                    </span>
+                  </h2>
+                  <p>
+                    <CmsText field="home.contact.body">
+                      Share a few details about your project and we’ll take it from there.
+                    </CmsText>
+                  </p>
+                </header>
+                <ul className="hx-contact-lines">
                   <li>
-                    <a href={`mailto:${BRAND.email}`}>
-                      <span className="home-contact-icon"><Mail size={16} /></span>
-                      {BRAND.email}
-                    </a>
+                    <span>Email</span>
+                    <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
                   </li>
                   {BRAND.phones.map((p) => (
                     <li key={p.href}>
-                      <a href={p.href}>
-                        <span className="home-contact-icon"><Phone size={16} /></span>
-                        {p.label} <span className="micro-label">{p.region}</span>
-                      </a>
+                      <span>{p.region}</span>
+                      <a href={p.href}>{p.label}</a>
                     </li>
                   ))}
                 </ul>
-                <div className="home-contact-next">
-                  <h3><CmsText field="home.contact.next.title">What happens next</CmsText></h3>
-                  <ol>
-                    <li><CmsText field="home.contact.next.1">We reply within one business day.</CmsText></li>
-                    <li><CmsText field="home.contact.next.2">We get to know your goals on an introductory call.</CmsText></li>
-                    <li><CmsText field="home.contact.next.3">We propose the right scope of work for you.</CmsText></li>
-                  </ol>
-                </div>
-              </ContactBook>
+                <ContactBook />
+              </div>
+              <div className="hx-contact-photo">
+                <img
+                  src="/images/services/studio/crm-services-full.webp"
+                  srcSet="/images/services/studio/crm-services-640.webp 640w, /images/services/studio/crm-services-full.webp 896w"
+                  sizes="(max-width: 1000px) 90vw, 40vw"
+                  width={896}
+                  height={1152}
+                  alt="A woman smiling on a phone call while taking notes at her desk"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
             </section>
           </div>
         </>

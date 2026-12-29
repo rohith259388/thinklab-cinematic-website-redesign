@@ -493,35 +493,6 @@ h6 {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23644be2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right center / 18px;
 }
 
-/* Home page: the short enquiry form. */
-.lf-compact {
-  padding: clamp(22px, 2.2vw, 34px);
-}
-
-.lf-compact .lf-title {
-  max-width: none;
-  padding-right: 0;
-  font-size: clamp(23px, calc(1.9 * var(--vw)), 30px);
-}
-
-.lf-compact .lf-grid {
-  gap: 16px 28px;
-  margin: 20px 0 16px;
-}
-
-.lf-compact .lf-label {
-  font-size: 14px;
-}
-
-.lf-compact .lf-input {
-  padding: 7px 0 8px;
-  font-size: 16px;
-}
-
-.lf-compact .lf-foot {
-  margin-top: 20px;
-}
-
 .lf-done {
   display: flex;
   flex-direction: column;
@@ -2288,123 +2259,6 @@ button {
   letter-spacing: .06em;
 }
 
-.site-footer {
-  position: relative;
-  z-index: 10;
-  background: #191a19;
-  color: #efefe7;
-  padding: 55px 4.5vw 25px;
-}
-
-.footer-invitation {
-  display: block;
-  position: relative;
-  font-size: clamp(65px, calc(12.8 * var(--vw)), 200px);
-  line-height: .95;
-  letter-spacing: -.075em;
-  padding: 70px 0 85px;
-}
-
-.footer-invitation>span:not(.footer-arrow) {
-  color: #c6b0e8;
-  transition: color .5s;
-}
-
-.footer-arrow {
-  position: absolute;
-  right: 1vw;
-  top: 25%;
-  width: 18vw;
-  height: 18vw;
-  border: 1px solid #777a7155;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  transition: background .5s, transform .5s;
-}
-
-.footer-arrow svg {
-  width: 60%;
-  height: 60%;
-}
-
-.footer-invitation:hover .footer-arrow {
-  background: #c6b0e8;
-  color: #191a19;
-  transform: rotate(45deg);
-}
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr 0.95fr 1.15fr;
-  gap: 32px;
-  border-top: 1px solid #777a7144;
-  padding-top: 35px;
-  padding-bottom: 65px;
-}
-
-.footer-grid .micro-label {
-  color: #898d81;
-  font-size: max(var(--fs-floor), 8px);
-}
-
-.footer-grid p {
-  margin-top: 18px;
-  font-size: 14px;
-  line-height: 1.75;
-}
-
-.footer-grid>div>a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 215px;
-  font-size: 14px;
-  margin-top: 20px;
-}
-
-.footer-grid nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 25px;
-  align-content: start;
-}
-
-.footer-grid nav a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-}
-
-.footer-links-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.footer-links-list a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-}
-
-.footer-grid a:hover {
-  color: #c6b0e8;
-}
-
-.footer-baseline {
-  border-top: 1px solid #777a7144;
-  display: flex;
-  justify-content: space-between;
-  padding-top: 24px;
-  gap: 20px;
-  color: #898d81;
-  font-size: max(var(--fs-floor), 9px);
-}
-
 @media (min-width: 1700px) {
   .hero-description {
     max-width: 380px;
@@ -2485,10 +2339,6 @@ button {
     font-size: 15px;
   }
 
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -3008,70 +2858,6 @@ button {
     display: none;
   }
 
-  .site-footer {
-    padding: 35px 24px 25px;
-  }
-
-  .footer-invitation {
-    font-size: calc(15 * var(--vw));
-    padding: 45px 0 50px;
-  }
-
-  .footer-arrow {
-    width: 17vw;
-    height: 17vw;
-    top: 32%;
-    right: 0;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 35px 20px;
-    padding-bottom: 40px;
-  }
-
-  /* Phones: every block takes the full width, and links are big enough to tap. */
-  .footer-grid>div {
-    grid-column: 1 / -1;
-  }
-
-  .footer-grid>div>a {
-    max-width: none;
-    margin-top: 6px;
-    justify-content: flex-start;
-    gap: 9px;
-    font-size: 16px;
-  }
-
-  .footer-grid a svg {
-    flex: none;
-  }
-
-  .footer-links-list,
-  .footer-grid nav {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 18px;
-    padding-left: 0;
-  }
-
-  .footer-links-list a,
-  .footer-grid nav a {
-    padding: 6px 0;
-    font-size: 14px;
-    line-height: 1.3;
-  }
-
-  .footer-baseline {
-    flex-wrap: wrap;
-    font-size: max(var(--fs-floor), 8px);
-    gap: 15px;
-  }
-
-  .footer-baseline>span:nth-child(2) {
-    display: none;
-  }
 }
 
 
@@ -4232,20 +4018,6 @@ button {
   color: #aaa6b2;
   margin-top: 8px;
   font-size: 12px;
-}
-
-.footer-social {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-  margin: 32px 0;
-  font-size: 12px;
-}
-
-.footer-social a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .menu-body nav a {
@@ -6277,154 +6049,6 @@ html[data-pt="forward"] .project-hero [data-pt-copy]>* {
 }
 
 
-/* ── Home page contact section ─────────────────────────────────────── */
-.home-contact {
-  position: relative;
-  margin: 0;
-  padding: clamp(28px, 3vw, 44px) 4vw clamp(40px, 4vw, 60px);
-  color: #16161d;
-  /* Sideways only: the book's cover swings up out of the panel as it turns. */
-  overflow-x: clip;
-}
-
-.home-contact-intro .micro-label {
-  color: #644be2;
-}
-
-.home-contact-intro h2 {
-  margin-top: 22px;
-  font-family: var(--font-display);
-  font-size: clamp(36px, calc(4.2 * var(--vw)), 68px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-.home-contact-intro h2 .muted {
-  color: #6b6978;
-}
-
-.home-contact-intro>p {
-  margin-top: 20px;
-  max-width: 420px;
-  font-size: 15px;
-  line-height: 1.65;
-  color: #34352f;
-}
-
-.home-contact-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-.home-contact-lines a {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 15px;
-  color: #16161d;
-  transition: color .3s;
-  word-break: break-all;
-}
-
-.home-contact-lines a:hover {
-  color: #644be2;
-}
-
-.home-contact-lines .micro-label {
-  color: #5c5a66;
-  word-break: normal;
-}
-
-.home-contact-next {
-  max-width: 420px;
-  margin-top: clamp(28px, 3vw, 44px);
-  padding-top: 22px;
-  border-top: 1px solid rgba(22, 22, 29, .14);
-}
-
-.home-contact-next h3 {
-  font-size: 20px;
-  letter-spacing: -.02em;
-}
-
-.home-contact-next ol {
-  margin-top: 14px;
-  counter-reset: step;
-}
-
-.home-contact-next li {
-  display: flex;
-  gap: 16px;
-  padding: 7px 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: #34352f;
-  counter-increment: step;
-}
-
-.home-contact-next li::before {
-  content: counter(step);
-  flex: none;
-  width: 1ch;
-  color: #644be2;
-}
-
-.home-contact-icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(126, 111, 240, 0.3);
-  background: rgba(126, 111, 240, 0.1);
-  color: #644be2;
-}
-
-/* Two-column home page enquiry: matter on the left, paper form sheet on the right. */
-.home-contact-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(32px, 4.5vw, 72px);
-  max-width: 1360px;
-  margin: 0 auto;
-  align-items: start;
-}
-
-.home-contact-form {
-  min-width: 0;
-}
-
-.home-contact-intro h2 {
-  margin-top: 0;
-}
-
-@media (max-width: 960px) {
-  .home-contact-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
-  }
-}
-
-@media (max-width: 700px) {
-  .home-contact {
-    margin: 0;
-    padding: 32px 18px 48px;
-  }
-
-  /* Contact details, then straight to the form. */
-  .home-contact-next {
-    display: none;
-  }
-
-  .home-contact-grid {
-    gap: 26px;
-  }
-}
-
 /* ── Menu always fits the viewport ─────────────────────────────────────
    Link size is derived from the available height and the number of links
    (--menu-count, set in Nav), capped by the width-based size. Each row is
@@ -6567,20 +6191,6 @@ html.js .intro-overlay {
 @media (max-width: 767px) {
   :root {
     --fs-floor: 12px;
-  }
-
-  .footer-grid nav a,
-  .footer-grid>div>a,
-  .footer-links-list a,
-  .footer-social a,
-  .footer-baseline a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  .footer-social {
-    font-size: 14px;
   }
 
   .art-back,
@@ -6851,10 +6461,6 @@ html.js .intro-overlay {
   border-top: 1px solid #ffffff1f;
   font-size: 14px;
   color: #a5a0b1;
-}
-
-.grow-banner small span:last-child {
-  color: #c5b0ff;
 }
 
 .grow-banner > img {

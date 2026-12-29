@@ -124,7 +124,6 @@ export default function GrowCtaCard({
         {/* Bottom subtle detail badge */}
         <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between text-[length:max(var(--fs-floor),11px)] font-mono text-[#8f8a9a]">
           <span>Strategy & Scale</span>
-          <span className="text-[#c5b0ff]">Direct with Founders</span>
         </div>
       </div>
     </div>

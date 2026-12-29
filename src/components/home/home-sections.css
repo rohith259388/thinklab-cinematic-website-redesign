@@ -174,13 +174,6 @@
 }
 
 /* ── 2. Projects: one large sheet and three small ones, all on one screen ── */
-.hx .hx-count {
-  font-size: .34em;
-  letter-spacing: -.03em;
-  vertical-align: 1.35em;
-  color: #85828f;
-}
-
 .hx .hx-work.section-pad {
   display: flex;
   flex-direction: column;
@@ -559,8 +552,7 @@
   color: #e9e7f0;
 }
 
-.hx .grow-banner small,
-.hx .grow-banner small span:last-child {
+.hx .grow-banner small {
   color: #dcdae4;
 }
 
@@ -919,134 +911,224 @@
   display: none;
 }
 
-/* ── 7. Contact: a split screen, light on one side and paper on the other ── */
+/* ── 7. Contact: a photo, with the direct lines and the form beside it on white ── */
 .hx .hx-contact {
-  margin: clamp(96px, 12vw, 212px) 0 0;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 40px 40px 0 0;
-  background: linear-gradient(0deg, rgba(5, 5, 5, .84), rgba(5, 5, 5, .42)), url("/images/art/silk-hero.webp") 30% center / cover #050505;
-}
-
-.hx .hx-contact .home-contact-grid {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 0;
-  align-items: stretch;
-  max-width: none;
-}
-
-.hx .hx-contact .home-contact-intro {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(56px, 6vw, 108px) clamp(24px, 4vw, 72px) clamp(48px, 5vw, 84px) var(--gutter);
-  color: #fcfcf7;
-}
-
-.hx .hx-contact .home-contact-intro h2 {
-  margin: 0;
-  font-family: inherit;
-  font-size: clamp(46px, 6.5vw, 118px);
-  line-height: .95;
-  letter-spacing: -.065em;
-}
-
-.hx .hx-contact .home-contact-intro h2 .muted {
-  color: #c5b0ff;
-}
-
-.hx .hx-contact .home-contact-intro > p {
-  max-width: 400px;
-  margin-top: 28px;
-  font-size: 18px;
-  line-height: 1.5;
-  color: #e9e7f0;
-}
-
-.hx .hx-contact .home-contact-lines {
-  gap: 0;
-  margin-top: 40px;
-}
-
-.hx .hx-contact .home-contact-lines a {
-  display: flex;
-  padding: 16px 0;
-  border-bottom: 1px solid rgba(252, 252, 247, .18);
-  font-size: clamp(18px, 1.7vw, 28px);
-  letter-spacing: -.03em;
-  color: #fcfcf7;
-  word-break: normal;
-  overflow-wrap: anywhere;
-}
-
-.hx .hx-contact .home-contact-lines a:hover {
-  color: #c5b0ff;
-}
-
-.hx .hx-contact .micro-label {
-  margin-left: auto;
-  color: #bdbbc4;
-}
-
-.hx .hx-contact .home-contact-icon {
-  border: 1px solid rgba(252, 252, 247, .22);
-  background: rgba(252, 252, 247, .07);
-  color: #c5b0ff;
-}
-
-.hx .hx-contact .home-contact-next {
-  max-width: none;
-  margin-top: auto;
-  padding-top: 52px;
-  border: 0;
-}
-
-.hx .hx-contact .home-contact-next ol {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 18px;
-}
-
-.hx .hx-contact .home-contact-next li {
-  flex-direction: column;
-  gap: 8px;
-  padding: 0;
-  font-size: 16px;
-  color: #dcdae4;
-}
-
-.hx .hx-contact .home-contact-next li::before {
-  font-size: 30px;
-  line-height: 1;
-  color: #c5b0ff;
-}
-
-.hx .hx-contact .home-contact-form {
-  display: flex;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 96px);
+  min-height: min(100svh, 1000px);
+  margin-top: clamp(96px, 12vw, 212px);
+  padding: clamp(20px, 4.6svh, 56px) var(--gutter);
+  border-radius: 40px 40px 0 0;
   background: #fcfcf7;
-  border-radius: 40px 0 0 0;
+  color: #16161d;
+}
+
+.hx .hx-contact-photo {
+  position: relative;
+  order: -1;
+  overflow: hidden;
+  border-radius: 32px;
+}
+
+.hx .hx-contact-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+}
+
+.hx .hx-contact-lines {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin: 0;
+  padding: clamp(9px, 1.9svh, 20px) 0;
+  border-block: 1px solid rgba(22, 22, 29, .16);
+  list-style: none;
+}
+
+.hx .hx-contact-lines span {
+  display: block;
+  font-size: 14px;
+  color: #5d5b66;
+}
+
+.hx .hx-contact-lines a {
+  font-size: clamp(16px, 1.36vw, 22px);
+  letter-spacing: -.035em;
+  transition: color .3s;
+}
+
+.hx .hx-contact-lines a:hover {
+  color: #644be2;
+}
+
+.hx .hx-contact-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(16px, 3svh, 40px);
+  padding-block: clamp(4px, 1.4svh, 18px);
+}
+
+.hx .hx-contact h2 {
+  font-size: min(6.1vw, 12svh, 116px);
+}
+
+.hx .hx-contact h2 .muted {
+  color: #644be2;
+}
+
+.hx .hx-contact header p {
+  margin-top: clamp(6px, 1.8svh, 22px);
+  text-wrap: balance;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #34352f;
 }
 
 .hx .hx-contact .lf-sheet {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-  padding: clamp(48px, 5vw, 92px) var(--gutter) clamp(48px, 5vw, 92px) clamp(28px, 4.6vw, 84px);
+  padding: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
 }
 
-.hx .hx-contact .lf-title {
-  font-size: clamp(28px, 2.6vw, 46px);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -.05em;
+.hx .hx-contact .lf-grid {
+  gap: clamp(10px, 2.2svh, 26px) 32px;
+  margin: 0 0 clamp(10px, 2.2svh, 26px);
 }
 
 .hx .hx-contact .lf-input {
-  font-size: 18px;
+  padding-block: clamp(5px, 1.1svh, 11px);
+}
+
+/* The line under the field thickens instead of a box that runs into the label. */
+.hx .hx-contact .lf-input:focus-visible {
+  outline: 0;
+  box-shadow: 0 2px 0 #644be2;
+}
+
+.hx .hx-contact .lf-foot {
+  margin-top: clamp(14px, 2.8svh, 32px);
+}
+
+/* One column: the heading and form first, then the photo. */
+@media (max-width: 1000px) {
+  .hx .hx-contact {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: clamp(44px, 7vw, 72px) var(--gutter);
+  }
+
+  .hx .hx-contact-photo {
+    order: 0;
+    height: clamp(300px, 60vw, 540px);
+  }
+
+  .hx .hx-contact-photo img {
+    object-position: 50% 52%;
+  }
+
+  /* After the form, just above the photo. */
+  .hx .hx-contact-lines {
+    order: 1;
+  }
+
+  .hx .hx-contact-main {
+    gap: 32px;
+  }
+
+  .hx .hx-contact h2 {
+    font-size: clamp(46px, 9vw, 90px);
+  }
+
+  .hx .hx-contact .lf-grid {
+    gap: 20px 28px;
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .hx .hx-contact {
+    border-radius: 30px 30px 0 0;
+  }
+
+  .hx .hx-contact h2 {
+    font-size: 13vw;
+  }
+
+  .hx .hx-contact-photo {
+    border-radius: 24px;
+  }
+
+  .hx .hx-contact-lines {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+    padding-block: 18px;
+  }
+
+  .hx .hx-contact-lines li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .hx .hx-contact-lines a {
+    font-size: 19px;
+  }
+}
+
+/* Desktop: the contact section fits one screen, clear of the menu bar (81px). */
+@media (min-width: 1001px) {
+  .hx .hx-contact {
+    padding-top: 92px;
+    padding-bottom: clamp(16px, 3.6svh, 44px);
+  }
+
+  .hx .hx-contact h2 {
+    font-size: min(6.1vw, 10.6svh, 108px);
+  }
+
+  .hx .hx-contact-main {
+    gap: clamp(10px, 2.2svh, 36px);
+    padding-block: 0;
+  }
+
+  .hx .hx-contact .lf-grid {
+    gap: clamp(8px, 1.8svh, 24px) 32px;
+    margin-bottom: clamp(8px, 1.8svh, 24px);
+  }
+
+  .hx .hx-contact .lf-input {
+    padding-block: clamp(4px, .9svh, 11px);
+  }
+
+  .hx .hx-contact .lf-foot {
+    margin-top: clamp(12px, 2.2svh, 30px);
+  }
+}
+
+/* Short laptop screens: the heading speaks for itself, and the rows sit closer. */
+@media (min-width: 1001px) and (max-height: 720px) {
+  .hx .hx-contact header p {
+    display: none;
+  }
+
+  .hx .hx-contact .lf-foot {
+    margin-top: 10px;
+  }
+
+  .hx .hx-contact .lf-input {
+    padding-block: 3px;
+  }
+
+  .hx .hx-contact .lf-grid {
+    gap: 7px 32px;
+    margin-bottom: 7px;
+  }
 }
 
 /* ── Tablet and below ── */
@@ -1075,28 +1157,15 @@
   }
 
 
-  .hx .hx-contact .home-contact-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
-  .hx .hx-contact .home-contact-intro {
-    padding-right: var(--gutter);
-  }
 
-  .hx .hx-contact .home-contact-form {
-    border-radius: 40px 40px 0 0;
-  }
 
-  .hx .hx-contact .lf-sheet {
-    padding-inline: var(--gutter);
-  }
 }
 
 /* ── Phone ── */
 @media (max-width: 700px) {
   .hx .hx-faq.section-pad,
-  .hx .grow-banner--home,
-  .hx .hx-contact {
+  .hx .grow-banner--home {
     border-radius: 30px;
   }
 
@@ -1182,17 +1251,8 @@
     padding: 8px;
   }
 
-  .hx .hx-contact {
-    border-radius: 30px 30px 0 0;
-  }
 
-  .hx .hx-contact .home-contact-form {
-    border-radius: 30px 30px 0 0;
-  }
 
-  .hx .hx-contact .lf-sheet {
-    padding-block: 40px 48px;
-  }
 }
 
 /* ── Projects, upright screens: two wide sheets, then two halves ── */
