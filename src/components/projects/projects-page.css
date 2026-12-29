@@ -1,0 +1,84 @@
+/* The Projects page. "Work that speaks", taken at its word: the opening is a voice made of
+   every project; below, the cards glide into place as the page scrolls. */
+
+/* ── Opening: the voice, the width of the screen ── */
+.sv .sv-open.pv-hero .sv-open-cta { margin-top: 0; padding-top: clamp(16px, 3svh, 36px); }
+.pv-voice { display: flex; flex: 1 1 0; flex-direction: column; justify-content: center; align-self: stretch; min-height: clamp(290px, 44svh, 560px); margin-inline: calc(var(--gutter) * -1); }
+.pv-stage { position: relative; display: flex; flex: 1 1 0; max-height: 440px; }
+.pv-wave { position: relative; flex: 1; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.pv-wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* How a visitor knows it moves: a tag that rides on the wave, and an arrow at either end. */
+.pv-tag { position: absolute; bottom: 8px; left: 0; display: flex; justify-content: center; width: 100%; pointer-events: none; }
+.pv-tag i { display: flex; align-items: center; gap: 9px; padding: 11px 18px; border-radius: 99px; background: #fcfcf7; box-shadow: 0 10px 28px -12px rgb(44 28 122 / .35), inset 0 0 0 1px rgb(100 75 226 / .16); font-size: 17px; font-style: normal; line-height: 1.2; white-space: nowrap; color: #2b1c7a; transition: opacity .35s, transform .5s var(--ease); }
+.pv-tag[data-on="false"] i { opacity: 0; transform: translateY(8px); }
+.pv-tag svg { flex: none; color: #644be2; }
+.pv-tag .slide svg { animation: pv-slide 1.5s ease-in-out infinite alternate; }
+@keyframes pv-slide { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+.pv-step { position: absolute; top: 50%; left: var(--gutter); display: grid; place-items: center; width: 54px; height: 54px; margin-top: -27px; border-radius: 50%; background: #fcfcf7; box-shadow: 0 10px 28px -12px rgb(44 28 122 / .35), inset 0 0 0 1px rgb(100 75 226 / .16); color: #2b1c7a; transition: background-color .3s, color .3s; }
+.pv-step + .pv-step { right: var(--gutter); left: auto; }
+.pv-step:focus-visible { outline: 3px solid #644be2; outline-offset: 4px; }
+@media (hover: hover) { .pv-step:hover { background: #20211f; color: #fcfcf7; } }
+.pv-wave:focus-visible { outline: 3px solid #644be2; outline-offset: -6px; border-radius: 24px; }
+.pv-said { display: block; align-self: center; max-width: calc(100vw - 40px); margin-top: 10px; border-radius: 14px; }
+.pv-said:focus-visible { outline: 3px solid #644be2; outline-offset: 6px; }
+.pv-said > span { display: block; animation: pv-say .45s var(--ease) both; }
+.pv-said strong { display: block; font-size: clamp(25px, 2.5vw, 42px); font-weight: 400; line-height: 1.1; letter-spacing: -.045em; }
+.pv-said svg { display: inline-block; width: .72em; height: .72em; vertical-align: -.02em; color: #644be2; transition: transform .35s var(--ease); }
+.pv-said:hover svg { transform: translate(3px, -3px); }
+.pv-said small { display: block; margin-top: 6px; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.35; color: #55535f; }
+@keyframes pv-say { from { opacity: 0; transform: translateY(10px); } }
+
+/* ── Every project: the original cards, two to a row, gliding into place as they scroll ── */
+@media (min-width: 1001px) { .hx .pv-all .hx-head { align-items: center; } }
+.pv-all { overflow-x: clip; }
+.pv-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(44px, 4.4vw, 72px) 24px; }
+.pv-cards[data-all="false"] li:nth-child(n + 7) { display: none; }
+.pv-cards a { display: block; border-radius: 24px; }
+.pv-cards a:focus-visible { outline: 3px solid #644be2; outline-offset: 6px; }
+.pv-face { position: relative; display: grid; place-items: center; aspect-ratio: 820 / 430; border-radius: 24px; overflow: hidden; background: #fff; }
+.pv-face[data-dark] { background: #120d21; }
+.pv-logo { position: absolute; inset: 18%; display: block; }
+.pv-logo[data-wait] img { visibility: hidden; }
+.pv-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pv-cover { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.pv-cover img { width: 100%; height: 100%; object-fit: cover; }
+html[data-pt] .pv-face b { padding: 0 12%; font-size: clamp(20px, 2.6vw, 40px); font-weight: 400; line-height: 1.1; letter-spacing: -.03em; text-align: center; }
+.pv-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 18px; padding-bottom: 14px; border-bottom: 1px solid rgb(32 33 31 / .2); }
+.pv-foot > span { min-width: 0; }
+.pv-foot h3 { font-size: clamp(22px, 1.9vw, 30px); line-height: 1.15; }
+.pv-foot small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; margin-top: 4px; font-size: 18px; line-height: 1.3; color: #34352f; }
+.pv-foot svg { flex: none; width: 26px; height: 26px; }
+.pv-more { display: flex; align-items: center; gap: 10px; min-height: 54px; margin: clamp(36px, 4vw, 60px) auto 0; padding: 0 26px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(32 33 31 / .2); font-size: 18px; transition: background-color .3s, color .3s; }
+.pv-more svg { width: 20px; height: 20px; }
+.pv-more:focus-visible { outline: 3px solid #644be2; outline-offset: 4px; }
+/* The scroll: the row glides up as one while its logos draw back to size, slowing to a stop as
+   it reaches the reader. Only movement and scale, so it stays fluid on any screen. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pv-cards li { view-timeline: --card; }
+    .pv-cards a, .pv-logo, .pv-cover img, .pv-face b { animation: pv-glide cubic-bezier(.39, .575, .565, 1) both; animation-timeline: --card; animation-range: entry 0% cover 52%; }
+    .pv-logo, .pv-cover img, .pv-face b { animation-name: pv-draw; }
+    .pv-more { animation: pv-follow cubic-bezier(.39, .575, .565, 1) both; animation-timeline: view(); animation-range: entry 0% cover 52%; }
+  }
+}
+@keyframes pv-glide { from { transform: translate3d(0, var(--rise, 110px), 0) scale(.88); } to { transform: none; } }
+@keyframes pv-draw { from { transform: scale(1.2); } to { transform: none; } }
+@keyframes pv-follow { from { transform: translate3d(0, var(--rise, 110px), 0); } to { transform: none; } }
+@media (hover: hover) {
+  .pv-more:hover { background: #20211f; color: #fcfcf7; }
+}
+@media (max-width: 1000px) {
+  .pv-stage { max-height: 340px; }
+}
+@media (max-width: 700px) {
+  .pv-step { width: 48px; height: 48px; margin-top: -24px; }
+  .pv-cards { gap: 30px 12px; }
+  .pv-all { --rise: 64px; }
+  .pv-cards a, .pv-face { border-radius: 20px; }
+  .pv-face { aspect-ratio: 1; }
+  .pv-foot { margin-top: 12px; padding-bottom: 10px; }
+  .pv-foot h3 { font-size: 18px; }
+  .pv-foot small { font-size: 15px; }
+  .pv-foot svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pv-said > span, .pv-tag .slide svg { animation: none; } .pv-cards * { animation: none; transition: none; } }

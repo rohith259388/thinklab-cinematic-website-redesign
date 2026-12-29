@@ -32,7 +32,7 @@ export default function LeadForm({
   // The home page shows a short version; the Contact page has every field.
   const compact = source === 'home';
   // The Services pages ask for the same few fields, under the form's own heading.
-  const short = compact || source.startsWith('services');
+  const short = compact || source.startsWith('services') || source === 'projects';
   const SendButton = compact ? PrimaryButton : SecondaryButton;
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
