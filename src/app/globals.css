@@ -1171,78 +1171,6 @@ button {
   pointer-events: auto;
 }
 
-/* Index rail: every featured service, always reachable. */
-.journey-rail {
-  position: absolute;
-  left: 3.5vw;
-  top: 24%;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 210px;
-}
-
-.journey-rail-label {
-  color: #8d8996;
-  margin-bottom: 8px;
-}
-
-.journey-rail-item {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  padding: 7px 0;
-  font-size: 13px;
-  color: rgba(244, 241, 255, .62);
-  transition: color .4s;
-}
-
-.journey-rail-item:hover,
-.journey-rail-item[data-active] {
-  color: #f4f1ff;
-}
-
-.journey-rail-index {
-  font-family: var(--font-plex), monospace;
-  font-size: 10px;
-  color: #c5b0ff;
-}
-
-.journey-rail-fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, .1);
-}
-
-.journey-rail-fill::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #c5b0ff;
-  transform-origin: left;
-  transform: scaleX(var(--fill, 0));
-}
-
-.journey-rail-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
-  font-family: var(--font-plex), monospace;
-  font-size: 10px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #c5b0ff;
-}
-
-.journey-rail-all:hover {
-  color: #f4f1ff;
-}
-
 /* The service itself, annotated off the core. */
 /* The active service, middle of the right-hand side, clear of the orbit. */
 .journey-service {
@@ -1418,7 +1346,6 @@ button {
   filter: none;
 }
 
-.journey-rail,
 .journey-service {
   z-index: 20;
 }
@@ -2682,33 +2609,6 @@ button {
   }
 
   /* Phones: no decorative layer — just the service. */
-  /* Rail becomes a tappable 01–04 progress strip. */
-  .journey-rail {
-    top: auto;
-    bottom: 5%;
-    left: 24px;
-    right: 24px;
-    width: auto;
-    flex-direction: row;
-    align-items: flex-end;
-    gap: 8px;
-  }
-
-  .journey-rail-label,
-  .journey-rail-name {
-    display: none;
-  }
-
-  .journey-rail-item {
-    flex: 1;
-    padding: 18px 0 10px;
-  }
-
-  .journey-rail-all {
-    margin: 0 0 9px 6px;
-    white-space: nowrap;
-  }
-
   /* The violet night of the Projects card, so the section isn't bare black. */
   .journey-lock {
     background: #0a0714 radial-gradient(120% 80% at 100% 0%, #2a1170 0%, #150c2e 48%, #0a0714 100%);

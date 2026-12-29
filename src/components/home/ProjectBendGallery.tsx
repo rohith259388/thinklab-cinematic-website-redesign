@@ -34,10 +34,13 @@ export default function ProjectBendGallery({
   pageBg = '#f0f0e9',
   cardBg = '#ffffff',
   aboveFold = false,
+  flat = false,
 }: {
   projects: ProjectCard[];
   /** The gallery starts on the first screen (the /projects page): load the first row at once. */
   aboveFold?: boolean;
+  /** Plain, still cards: no scroll bend at any size (home page). */
+  flat?: boolean;
   pageBg?: string;
   cardBg?: string;
 }) {
@@ -52,7 +55,8 @@ export default function ProjectBendGallery({
     if (typeof window === 'undefined') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (!hasWebGL()) {
+    // Phones get the flat cards too: on a small screen the bend only squashes the text.
+    if (flat || !hasWebGL() || matchMedia('(max-width: 700px)').matches) {
       canvas.dataset.galleryReady = '1'; // flat DOM cards are ready immediately
       return; // WebGL fallback
     }
@@ -348,7 +352,7 @@ export default function ProjectBendGallery({
       stopWaiting();
       cleanup?.();
     };
-  }, [projects, pageBg, cardBg]);
+  }, [projects, pageBg, cardBg, flat]);
 
   return (
     <>

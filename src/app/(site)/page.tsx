@@ -3,16 +3,13 @@ import { Loader } from '@/components/ui/Loader';
 import CmsPage from "@/components/cms/Page";
 import { toProjectCard } from "@/lib/live";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowUpRight, Mail, Phone, Star } from "lucide-react";
+import Image from "next/image";
+import { Mail, Phone } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/SiteButton";
 import {
   BRAND,
-  SERVICES,
   HOME_FAQS,
-  WHY_US,
   FEATURES,
-  TESTIMONIALS,
   BLOGS,
 } from "@/lib/content";
 import GrowBanner from "@/components/ui/GrowBanner";
@@ -23,6 +20,7 @@ import InsightsBento from "@/components/home/InsightsBento";
 import { entries, siteContent } from "@/lib/cms/public";
 import { CmsText } from "@/components/cms/Canvas";
 import { Reveal, SplitWords } from "@/components/ui/Reveal";
+import "@/components/home/home-sections.css";
 
 const ProjectBendGallery = dynamic(() => import("@/components/home/ProjectBendGallery"), {
   loading: () => <Loader minHeight={500} />,
@@ -60,9 +58,6 @@ export default async function HomePage() {
     entries("blog"),
   ]);
   const projectCards = projects.map(toProjectCard);
-
-  // Every service, in site order
-  const primaryServices = SERVICES;
 
   // Latest insights: newly created insights appear on top (5 blogs in balanced 2+3 Bento layout)
   const homeInsights = (articles && articles.length > 0)
@@ -109,72 +104,25 @@ export default async function HomePage() {
           {/* 1. HERO SECTION */}
           <HomeJourney />
 
-          <div className="studio-content home-ink">
-            {/* 1. SERVICES */}
-            <section id="services" className="services-section section-pad">
-              <div className="services-grid">
-                <div className="services-intro">
+          <div className="studio-content home-ink hx">
+            {/* 1. HOW WE WORK — three stepped columns under numerals cut out of light */}
+            <section className="hx-process section-pad">
+              <header className="hx-process-intro">
                   <h2>
-                    <CmsText field="home.services.title" split><SplitWords text="Different skills." /></CmsText>
+                    <CmsText field="home.process.title" split><SplitWords text="Great work." /></CmsText>
                     <br />
                     <span className="muted">
-                      <CmsText field="home.services.accent" split><SplitWords text="One big picture." /></CmsText>
+                      <CmsText field="home.process.accent" split><SplitWords text="No guesswork." /></CmsText>
                     </span>
                   </h2>
+                  <div>
                   <p>
-                    <CmsText field="home.services.body">
-                      From the first conversation to your next breakthrough.
-                      Everything your brand needs, working together.
+                    <CmsText field="home.process.body">
+                      A clear process. An open conversation.
+                      <br />A shared commitment to getting it right.
                     </CmsText>
                   </p>
-                  <SecondaryButton href="/services">
-                    <CmsText field="home.services.cta">View All Services</CmsText>
-                  </SecondaryButton>
-                  <div className="capability-mark" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-                <div className="service-list">
-                  {primaryServices.map((s, i) => (
-                    <Reveal key={s.id} y={22}>
-                      <Link href={`/services/${s.id}`} className="service-row">
-                        <span className="micro-label">{s.index}</span>
-                        <div>
-                          <h2>
-                            <CmsText field={`home.service.${i}.title`}>
-                              {s.title.replace("Workflow/AI", "Workflow / AI")}
-                            </CmsText>
-                          </h2>
-                          <div className="service-row-desc">
-                            <p>
-                              <CmsText field={`home.service.${i}.desc`}>
-                                {s.description}
-                              </CmsText>
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowUpRight size={23} />
-                      </Link>
-                    </Reveal>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 2. HOW WE WORK (PROCESS) */}
-            <section className="process-section section-pad">
-              <div className="section-heading">
-                <h2>
-                  <CmsText field="home.process.title" split><SplitWords text="Great work." /></CmsText>
-                  <br />
-                  <span className="muted">
-                    <CmsText field="home.process.accent" split><SplitWords text="No guesswork." /></CmsText>
-                  </span>
-                </h2>
-                <div className="process-aside">
-                  <div className="process-cta">
+                  <div className="hx-ctas">
                     <PrimaryButton href="/contact">
                       <CmsText field="home.process.cta.primary">Start Your Project</CmsText>
                     </PrimaryButton>
@@ -182,41 +130,37 @@ export default async function HomePage() {
                       <CmsText field="home.process.cta.secondary">See Our Work</CmsText>
                     </SecondaryButton>
                   </div>
-                  <p>
-                    <CmsText field="home.process.body">
-                      A clear process. An open conversation.
-                      <br />A shared commitment to getting it right.
-                    </CmsText>
-                  </p>
-                </div>
-              </div>
-              <div className="process-grid">
-                {FEATURES.map((stage, i) => (
-                  <Reveal key={stage.title}>
-                    <article>
-                      <span className="process-number">0{i + 1}</span>
-                      <h3><CmsText field={`home.feature.${i}.title`}>{stage.title}</CmsText></h3>
-                      <p><CmsText field={`home.feature.${i}.desc`}>{stage.description}</CmsText></p>
-                    </article>
-                  </Reveal>
-                ))}
-              </div>
+                  </div>
+              </header>
+                <ol className="hx-steps">
+                  {FEATURES.map((stage, i) => (
+                    <li key={stage.title}>
+                      <Reveal y={26} delay={i * 0.12}>
+                        <article className="hx-step">
+                          <span className="hx-step-num" aria-hidden="true">{i + 1}</span>
+                          <h3><CmsText field={`home.feature.${i}.title`}>{stage.title}</CmsText></h3>
+                          <p><CmsText field={`home.feature.${i}.desc`}>{stage.description}</CmsText></p>
+                        </article>
+                      </Reveal>
+                    </li>
+                  ))}
+                </ol>
             </section>
 
-            {/* 3. PROJECTS */}
-            <section id="works" className="selected-work section-pad">
-              <div className="section-heading">
+            {/* 2. PROJECTS — an interlocking wall of large and small sheets */}
+            <section id="works" className="hx-work section-pad">
+              <header className="hx-head">
                 <h2>
                   <CmsText field="home.projects.title" split><SplitWords text="Projects" /></CmsText>
-                  <span className="project-heading-count">
+                  <span className="hx-count">
                     {" "}
                     / {projectCards.length}
                   </span>
                 </h2>
-                <Reveal>
+                <Reveal className="hx-head-aside">
                   <p>
                     <CmsText field="home.projects.body">
-                      A few of the brands we’ve helped
+                      A few of the brands we’ve helped{" "}
                       <br />
                       find their next chapter.
                     </CmsText>
@@ -225,16 +169,16 @@ export default async function HomePage() {
                     <CmsText field="home.projects.cta">View All Projects</CmsText>
                   </SecondaryButton>
                 </Reveal>
-              </div>
-              <ProjectBendGallery projects={projectCards.slice(0, 4)} pageBg="#f0f0e9" cardBg="#ffffff" />
+              </header>
+              <ProjectBendGallery projects={projectCards.slice(0, 4)} pageBg="#f0f0e9" cardBg="#ffffff" flat />
             </section>
 
-            {/* 4. TESTIMONIALS */}
-            <section className="testimonials-section section-pad">
-              <div className="section-heading">
+            {/* 3. TESTIMONIALS — a turning ring of cards, the one in front lit from within */}
+            <section className="hx-reviews section-pad">
+              <header className="hx-reviews-head">
                 <h2>
                   <CmsText field="home.testimonials.title" split><SplitWords text="In their" /></CmsText>
-                  <br />
+                  {" "}
                   <span className="muted">
                     <CmsText field="home.testimonials.accent" split><SplitWords text="own words." /></CmsText>
                   </span>
@@ -247,119 +191,128 @@ export default async function HomePage() {
                       working with Thinklab Digital Solutions.
                     </CmsText>
                   </p>
+                </Reveal>
+              </header>
+
+              <BookTestimonials
+                cta={
                   <SecondaryButton href="/reviews">
                     <CmsText field="home.testimonials.cta">View All Reviews</CmsText>
                   </SecondaryButton>
-                </Reveal>
-              </div>
-
-              <BookTestimonials />
+                }
+              />
             </section>
 
-            <div className="px-4 pb-16 md:px-10 md:pb-24">
+            <div className="hx-banner-wrap">
               <GrowBanner
+                className="grow-banner--home"
                 title={<CmsText field="home.banner.title">Are you ready to grow?</CmsText>}
                 text={<CmsText field="home.banner.body">Book a session with the team and leave with a clear next step for your business.</CmsText>}
                 button={<CmsText field="home.banner.cta">Book Now</CmsText>}
               />
             </div>
 
-            {/* 5. ABOUT US */}
-            <section id="studio" className="studio-intro section-pad">
-              <div className="intro-grid">
-                <Reveal>
-                  <svg
-                    className="intro-symbol"
-                    viewBox="0 0 120 120"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <ellipse cx="60" cy="60" rx="16" ry="54" />
-                    <ellipse cx="60" cy="60" rx="16" ry="54" transform="rotate(60 60 60)" />
-                    <ellipse cx="60" cy="60" rx="16" ry="54" transform="rotate(120 60 60)" />
-                  </svg>
-                  <p className="small-note">
-                    <CmsText field="home.intro.note">
-                      Helping Brands
-                      <br />
-                      Grow Faster Online.
-                    </CmsText>
-                  </p>
-                </Reveal>
-                <div>
-                  <h2 className="statement">
-                    <CmsText field="home.intro.title" split><SplitWords text="About Thinklab" /></CmsText>
-                    <br />
-                    <span className="muted">
-                      <CmsText field="home.intro.accent" split><SplitWords text="Digital Solutions." delay={0.1} /></CmsText>
-                    </span>
-                  </h2>
-                  <div className="intro-bottom">
-                    <Reveal>
-                      <div className="space-y-4 text-base md:text-lg leading-relaxed text-[#0b0b12]/80 dark:text-white/80">
-                        <p>
-                          <CmsText field="home.intro.body1">
-                            Thinklab Digital Solutions is a full-service digital agency providing digital marketing, website development, automation, CRM, and strategic consulting services.
-                          </CmsText>
-                        </p>
-                        <p>
-                          <CmsText field="home.intro.body2">
-                            We help businesses improve visibility, generate qualified leads, and streamline operations through data-driven solutions tailored to their growth goals.
-                          </CmsText>
-                        </p>
-                      </div>
-                    </Reveal>
-                    <Reveal delay={0.15}>
-                      <SecondaryButton href="/about">
-                        <CmsText field="home.intro.cta">Meet the minds</CmsText>
-                      </SecondaryButton>
-                    </Reveal>
-                  </div>
-                </div>
+            {/* 4. ABOUT US — the emblem as a window onto the light, the words set around it */}
+            <section id="studio" className="hx-about section-pad">
+              <h2 className="statement">
+                <CmsText field="home.intro.title" split><SplitWords text="About Thinklab" /></CmsText>
+                <br />
+                <span className="muted">
+                  <CmsText field="home.intro.accent" split><SplitWords text="Digital Solutions." delay={0.1} /></CmsText>
+                </span>
+              </h2>
+              <div className="hx-about-emblem" aria-hidden="true">
+                <Image src="/images/art/silk-tile.webp" alt="" fill unoptimized sizes="(max-width: 1000px) 60vw, 34vw" />
               </div>
+              <Reveal className="hx-about-note">
+                <p>
+                  <CmsText field="home.journey.title">
+                    From first idea
+                    <br />
+                    to lasting growth.
+                  </CmsText>
+                </p>
+              </Reveal>
+              <Reveal className="hx-about-body" delay={0.1}>
+                <ol className="hx-journey">
+                  <li>
+                    <h3><CmsText field="home.journey.then.label">Then</CmsText></h3>
+                    <p>
+                      <CmsText field="home.journey.then">
+                        We began as a team of strategists and engineers who believed digital growth should be measurable, honest and built to last.
+                      </CmsText>
+                    </p>
+                  </li>
+                  <li>
+                    <h3><CmsText field="home.journey.now.label">Now</CmsText></h3>
+                    <p>
+                      <CmsText field="home.journey.now">
+                        A full-service digital agency bringing marketing, websites, automation, CRM and consulting together.
+                      </CmsText>
+                    </p>
+                  </li>
+                  <li>
+                    <h3><CmsText field="home.journey.next.label">Next</CmsText></h3>
+                    <p>
+                      <CmsText field="home.journey.next">
+                        Giving every ambitious business the same intelligent, integrated digital systems.
+                      </CmsText>
+                    </p>
+                  </li>
+                </ol>
+                <SecondaryButton href="/about">
+                  <CmsText field="home.intro.cta">Meet the minds</CmsText>
+                </SecondaryButton>
+              </Reveal>
             </section>
 
-            {/* 6. FAQ'S */}
-            <section className="faq-section section-pad">
-              <div>
+            {/* 5. FAQ'S — a sheet of large questions that open in place */}
+            <section className="hx-faq section-pad">
+              <header className="hx-head">
                 <h2>
                   <CmsText field="home.faq.title">Frequently Asked</CmsText>
                   <br />
                   <span className="muted"><CmsText field="home.faq.accent">Questions.</CmsText></span>
                 </h2>
-                <SecondaryButton href="/contact">
-                  <CmsText field="home.faq.cta">Have another one?</CmsText>
-                </SecondaryButton>
-              </div>
-              <Accordion items={HOME_FAQS} />
-            </section>
-
-            {/* 7. INSIGHTS */}
-            <section className="insights-section section-pad">
-              <div className="section-heading">
-                <h2>
-                  <CmsText field="home.insights.title" split><SplitWords text="Dive into our collection of" /></CmsText>
-                  <br />
-                  <span className="muted">
-                    <CmsText field="home.insights.accent" split><SplitWords text="engaging blog posts." /></CmsText>
-                  </span>
-                </h2>
-                <Reveal>
-                  <p>
-                    <CmsText field="home.insights.body">
-                      Strategic ideas, modern frameworks, and practical guides.
-                    </CmsText>
-                  </p>
-                  <SecondaryButton href="/blog">
-                    <CmsText field="home.insights.cta">Read Blogs</CmsText>
+                <div className="hx-head-aside">
+                  <SecondaryButton href="/contact">
+                    <CmsText field="home.faq.cta">Have another one?</CmsText>
                   </SecondaryButton>
-                </Reveal>
+                </div>
+              </header>
+              <div className="hx-faq-list">
+                <Accordion items={HOME_FAQS} />
               </div>
-              <InsightsBento insights={homeInsights.slice(0, 2)} />
             </section>
 
-            {/* 9. CONTACT */}
-            <section id="contact" className="home-contact" aria-label="Contact Thinklab Digital Solutions">
+            {/* 6. INSIGHTS — a lead story and a second, set like a magazine spread */}
+            <section className="hx-insights section-pad">
+              <div className="hx-insights-grid">
+                <header className="hx-insights-intro">
+                  <h2>
+                    <CmsText field="home.insights.title" split><SplitWords text="Dive into our collection of" /></CmsText>
+                    <br />
+                    <span className="muted">
+                      <CmsText field="home.insights.accent" split><SplitWords text="engaging blog posts." /></CmsText>
+                    </span>
+                  </h2>
+                  <Reveal>
+                    <p>
+                      <CmsText field="home.insights.body">
+                        Strategic ideas, modern frameworks, and practical guides.
+                      </CmsText>
+                    </p>
+                    <SecondaryButton href="/blog">
+                      <CmsText field="home.insights.cta">Read Blogs</CmsText>
+                    </SecondaryButton>
+                  </Reveal>
+                </header>
+                <InsightsBento insights={homeInsights.slice(0, 2)} />
+              </div>
+            </section>
+
+            {/* 7. CONTACT */}
+            <section id="contact" className="home-contact hx-contact" aria-label="Contact Thinklab Digital Solutions">
               <ContactBook>
                 <h2>
                   <CmsText field="home.contact.title" split><SplitWords text="It starts with" /></CmsText>

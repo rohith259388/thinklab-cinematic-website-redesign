@@ -73,7 +73,7 @@ const OFFERINGS: Record<string, Offering[]> = {
 const JOURNEY_SERVICES = SERVICES.slice(0, CHAPTERS.length).map((s) => ({
   ...s,
   title: s.title.replace('Workflow/AI', 'Workflow / AI'),
-  offerings: (OFFERINGS[s.id] ?? s.capabilities.map((c) => ({ title: c, description: '' }))).slice(0, 4),
+  offerings: (OFFERINGS[s.id] ?? s.capabilities.map((c): Offering => ({ title: c, description: '' }))).slice(0, 4),
 }));
 const SERVICE_ICONS: Record<string, LucideIcon> = {
   'digital-marketing': TrendingUp,
@@ -92,7 +92,6 @@ const ALL_SERVICES: Offering[] = SERVICES.map((s) => ({
 }));
 const ORBIT_SLOTS = Array.from({ length: Math.max(4, ALL_SERVICES.length) }, (_, i) => i);
 const FINALE_FACE = JOURNEY_SERVICES.length;
-const TOTAL = String(SERVICES.length).padStart(2, '0');
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
@@ -166,8 +165,6 @@ export default function HomeJourney() {
     const serviceCards = serviceRefs.current;
     const slots = slotRefs.current;
     const lock = lockRef.current!;
-    const rail = lock.querySelector<HTMLElement>('[data-rail]')!;
-    const railItems = Array.from(rail.querySelectorAll<HTMLElement>('[data-rail-item]'));
     const ringSvgs = Array.from(lock.querySelectorAll<SVGSVGElement>('[data-ring-svg]'));
     const ringLines = Array.from(lock.querySelectorAll<SVGEllipseElement>('[data-ring-line]'));
     const ringDust = Array.from(lock.querySelectorAll<SVGEllipseElement>('[data-ring-dust]'));
@@ -406,22 +403,12 @@ export default function HomeJourney() {
         setLockOn(visible);
         if (!visible) placeOrbit(performance.now());
 
-        const railVis = 1 - clamp01((p - CHAPTERS[3].out) / 0.04);
-        rail.style.opacity = railVis.toFixed(3);
-        rail.style.visibility = railVis <= 0.001 ? 'hidden' : 'visible';
-
         let idx = 0;
         for (let i = 1; i < CHAPTERS.length; i++) idx += smooth(clamp01((p - CHAPTERS[i].at + 0.03) / 0.05));
 
         const finaleAt = clamp01((p - CHAPTERS[3].out + 0.005) / 0.03);
         const active = finaleAt >= 0.5 ? FINALE_FACE : Math.round(idx);
         showFace(active);
-        railItems.forEach((item, i) => {
-          const from = CHAPTERS[i].at;
-          const to = CHAPTERS[i + 1]?.at ?? CHAPTERS[i].out;
-          item.style.setProperty('--fill', clamp01((p - from) / (to - from)).toFixed(3));
-          item.toggleAttribute('data-active', i === active);
-        });
 
         // Finale: kicker -> brand name -> CTA, rising one after another over the rotating 7-service orbit.
         let any = 0;
@@ -537,20 +524,6 @@ export default function HomeJourney() {
               <ellipse data-ring-dust className="journey-ring-dust journey-ring-dust--fine" rx="0" ry="0" />
             </g>
           </svg>
-
-          <nav data-rail className="journey-rail" aria-label="Featured services">
-            <span className="micro-label journey-rail-label">What we do</span>
-            {JOURNEY_SERVICES.map((s) => (
-              <Link key={s.id} data-rail-item href={`/services/${s.id}`} className="journey-rail-item">
-                <span className="journey-rail-index">{s.index}</span>
-                <span className="journey-rail-name">{s.title}</span>
-                <span className="journey-rail-fill" aria-hidden="true" />
-              </Link>
-            ))}
-            <Link href="/services" className="journey-rail-all">
-              All {TOTAL} services <ArrowUpRight size={12} />
-            </Link>
-          </nav>
 
           {/* Orbiting slots: 4 show the active service's offerings in chapters 0..3; all 7 show every service in the finale. */}
           {ORBIT_SLOTS.map((j) => (

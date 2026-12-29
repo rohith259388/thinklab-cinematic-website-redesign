@@ -64,176 +64,43 @@ function CardImage({
 }
 
 /**
- * Editorial 5-card Asymmetric Bento Grid for Homepage Insights:
- *  - Featured spotlight card in clean light editorial palette (7 cols)
- *  - Lilac architectural visual split card (5 cols)
- *  - Tactile editorial cards with framed imagery & kinetic hover bar (4 cols each)
+ * Homepage insights set like a magazine spread: a lead story and a smaller second one
+ * (stacked on phones). Styles live in home-sections.css (.hx-post*).
  */
 export default function InsightsBento({ insights }: { insights: HomeInsightItem[] }) {
-  const lead = insights[0];
-  const secondary = insights[1];
-  const rowTwo = insights.slice(2, 5);
-  const leadIntro = getVisibleIntro(lead?.summary);
-  const secondaryIntro = getVisibleIntro(secondary?.summary) && (secondary?.excerpt || secondary?.summary);
-
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 mt-12">
-      {/* HERO FEATURED SPOTLIGHT (7 cols) */}
-      {lead && (
-        <Reveal delay={0.04} className="md:col-span-2 lg:col-span-7">
-          <Link
-            href={lead.slug ? `/blog/${lead.slug}` : '/blog'}
-            className="group flex h-full flex-col rounded-[28px] bg-white/90 border border-[#27291d]/12 p-5 md:p-6 shadow-[0_18px_45px_-20px_rgba(24,23,32,0.14)] transition-all duration-500 hover:-translate-y-1 hover:border-[#644be2]/50 hover:shadow-[0_24px_55px_-18px_rgba(100,75,226,0.2)]"
-          >
-            {/* The cover carries its own lettering: shown whole and clean, with nothing over it. */}
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px]">
-              <CardImage
-                src={lead.image}
-                size={lead.imageSize}
-                alt={lead.title}
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="font-mono text-[length:max(var(--fs-floor),11px)] tracking-[0.18em] px-3 py-1 rounded-full bg-[#644be2] text-white font-medium">
-                  FEATURED
-                </span>
-                <span className="font-mono text-[length:max(var(--fs-floor),11px)] px-3 py-1 rounded-full bg-[#ebe6fb] text-[#3d2e8c] border border-[#644be2]/20">
-                  {lead.tag}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 font-mono text-[length:max(var(--fs-floor),11px)] text-[#34352f]">
-                {lead.date && <span>{lead.date}</span>}
-                {lead.readTime && (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock size={12} />
-                    {lead.readTime}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-1 items-end justify-between gap-6">
-              <div className="max-w-2xl self-start">
-                <h3 className="text-xl sm:text-2xl lg:text-[26px] font-medium text-[#181720] leading-[1.18] tracking-[-0.025em] group-hover:text-[#573ed9] transition-colors duration-300">
-                  <CmsText field="home.blog.0.title">{lead.title}</CmsText>
-                </h3>
-                {leadIntro && (
-                  <p className="mt-2.5 text-sm text-[#34352f] leading-relaxed line-clamp-2">
-                    {leadIntro}
-                  </p>
-                )}
-              </div>
-              <span className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#181720] text-white group-hover:bg-[#644be2] group-hover:rotate-45 transition-all duration-500 shadow-lg">
-                <ArrowUpRight size={20} />
-              </span>
-            </div>
-          </Link>
-        </Reveal>
-      )}
-
-      {/* ARCHITECTURAL LILAC FEATURE CARD (5 cols) */}
-      {secondary && (
-        <Reveal delay={0.1} className="md:col-span-1 lg:col-span-5">
-          <Link
-            href={secondary.slug ? `/blog/${secondary.slug}` : '/blog'}
-            className="group flex flex-col justify-between h-full min-h-[380px] lg:min-h-[440px] rounded-[28px] bg-gradient-to-b from-[#ebe6fb] to-[#f8f7f3] border border-[#644be2]/20 p-5 md:p-6 transition-all duration-500 hover:-translate-y-1 hover:border-[#644be2]/55 hover:shadow-[0_24px_48px_-16px_rgba(100,75,226,0.22)]"
-          >
-            <div className="flex min-h-0 flex-1 flex-col">
-              <div className="relative aspect-[16/9] w-full rounded-[20px] overflow-hidden bg-transparent mb-5">
+    <div className="hx-posts">
+      {insights.map((post, i) => {
+        const intro = getVisibleIntro(post.summary) && (post.excerpt || post.summary);
+        return (
+          <Reveal key={post.slug || post.title} delay={0.04 + i * 0.08}>
+            <Link href={post.slug ? `/blog/${post.slug}` : '/blog'} className="hx-post group">
+              <div className="hx-post-cover">
                 <CardImage
-                  src={secondary.image}
-                  size={secondary.imageSize}
-                  alt={secondary.title}
-                  sizes="(max-width: 1024px) 50vw, 38vw"
+                  src={post.image}
+                  size={post.imageSize}
+                  alt={post.title}
+                  sizes={i ? "(max-width: 900px) 100vw, 34vw" : "(max-width: 900px) 100vw, 60vw"}
                   className="transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 font-mono text-[length:max(var(--fs-floor),10px)] tracking-[0.08em] uppercase px-2.5 py-1 rounded-full bg-white/90 text-[#181524] font-medium">
-                  {secondary.tag}
-                </span>
               </div>
-
-              <h3 className="text-xl lg:text-[23px] font-medium text-[#181720] leading-[1.22] tracking-[-0.02em] group-hover:text-[#573ed9] transition-colors">
-                <CmsText field="home.blog.1.title">{secondary.title}</CmsText>
-              </h3>
-              {secondaryIntro && (
-                <p className="mt-2.5 text-sm text-[#34352f] leading-relaxed line-clamp-3 lg:line-clamp-6">
-                  {secondaryIntro}
-                </p>
-              )}
-            </div>
-
-            <div className="pt-5 mt-5 border-t border-[#27291d]/12 flex items-center justify-between">
-              <div className="flex items-center gap-2.5 font-mono text-[length:max(var(--fs-floor),11px)] text-[#34352f]">
-                {secondary.date && <span>{secondary.date}</span>}
-                {secondary.date && secondary.readTime && <span>·</span>}
-                {secondary.readTime && <span>{secondary.readTime}</span>}
-              </div>
-              <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[#573ed9]">
-                Read article
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#644be2]/30 group-hover:bg-[#644be2] group-hover:text-white group-hover:border-[#644be2] group-hover:rotate-45 transition-all duration-300">
-                  <ArrowUpRight size={14} />
-                </span>
-              </span>
-            </div>
-          </Link>
-        </Reveal>
-      )}
-
-      {/* TACTILE EDITORIAL TRIO (4 cols each) */}
-      {rowTwo.map((blog, idx) => {
-        const i = idx + 2;
-        const intro = getVisibleIntro(blog.summary);
-        return (
-          <Reveal key={blog.slug || blog.title} delay={0.12 + idx * 0.06} className="md:col-span-1 lg:col-span-4">
-            <Link
-              href={blog.slug ? `/blog/${blog.slug}` : '/blog'}
-              className="group relative flex flex-col justify-between h-full rounded-[24px] bg-white/85 backdrop-blur-sm border border-[#27291d]/12 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:border-[#7e6ff0]/50 hover:shadow-[0_22px_45px_-16px_rgba(100,75,226,0.18)]"
-            >
-              <div>
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-transparent">
-                  <CardImage
-                    src={blog.image}
-                    size={blog.imageSize}
-                    alt={blog.title}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 32vw"
-                    className="transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d0c14]/70 via-[#0d0c14]/15 to-transparent" />
-                  <span className="absolute bottom-3 left-3 font-mono text-[length:max(var(--fs-floor),10px)] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full bg-[#c5b0ff] text-[#180a40] font-medium">
-                    {blog.tag}
-                  </span>
-                </div>
-
-                {/* Kinetic violet progress divider */}
-                <div className="relative h-[2px] w-full bg-[#27291d]/8 overflow-hidden">
-                  <div className="h-full w-0 bg-gradient-to-r from-[#644be2] to-[#a280ff] group-hover:w-full transition-all duration-500 ease-out" />
-                </div>
-
-                <div className="p-5 pb-2">
-                  <h3 className="text-[18px] font-medium text-[#181720] leading-[1.3] tracking-[-0.015em] group-hover:text-[#573ed9] transition-colors">
-                    <CmsText field={`home.blog.${i}.title`}>{blog.title}</CmsText>
-                  </h3>
-                  {intro && (
-                    <p className="mt-2 text-xs sm:text-sm text-[#34352f] leading-relaxed line-clamp-2">
-                      {intro}
-                    </p>
+              <div className="hx-post-body">
+                <div className="hx-post-meta">
+                  <span className="hx-post-tag">{post.tag}</span>
+                  {post.date && <span>{post.date}</span>}
+                  {post.readTime && (
+                    <span className="inline-flex items-center gap-1">
+                      <Clock size={12} />
+                      {post.readTime}
+                    </span>
                   )}
                 </div>
-              </div>
-
-              <div className="px-5 pb-5 pt-4 flex items-center justify-between text-xs font-mono">
-                <span className="text-[#34352f]">{blog.date || 'Thinklab Digital Solutions Journal'}</span>
-                <span className="inline-flex items-center gap-1.5 text-[#573ed9] font-medium">
-                  Explore
-                  <ArrowUpRight
-                    size={15}
-                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
+                <h3>
+                  <CmsText field={`home.blog.${i}.title`}>{post.title}</CmsText>
+                </h3>
+                {intro && <p>{intro}</p>}
+                <span className="hx-post-go" aria-hidden="true">
+                  <ArrowUpRight size={18} />
                 </span>
               </div>
             </Link>

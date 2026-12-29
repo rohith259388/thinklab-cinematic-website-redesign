@@ -3,29 +3,11 @@ import { CmsText, CmsLink } from "@/components/cms/Canvas";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { BRAND, LOCAL_SERVICES, NAV, SERVICES } from "@/lib/content";
 import { LANDING_PAGES } from "@/lib/landing-pages";
+import './footer.css';
 
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <CmsLink
-        global
-        field="footer.cta"
-        href="/contact"
-        className="footer-invitation"
-      >
-        <CmsText global field="footer.cta.line1">
-          Let’s grow
-        </CmsText>
-        <br />
-        <span>
-          <CmsText global field="footer.cta.line2">
-            your brand.
-          </CmsText>
-        </span>
-        <span className="footer-arrow">
-          <ArrowUpRight strokeWidth={1} />
-        </span>
-      </CmsLink>
       <div className="footer-grid">
         <div>
           <span className="micro-label">
@@ -140,6 +122,25 @@ export default function Footer() {
           <ArrowUpRight size={14} />
         </a>
       </div>
+      <CmsLink
+        global
+        field="footer.cta"
+        href="/contact"
+        className="footer-invitation"
+      >
+        <CmsText global field="footer.cta.line1">
+          Let’s grow
+        </CmsText>
+        {" "}
+        <span>
+          <CmsText global field="footer.cta.line2">
+            your brand.
+          </CmsText>
+        </span>
+        <span className="footer-arrow">
+          <ArrowUpRight strokeWidth={1} />
+        </span>
+      </CmsLink>
       <div className="footer-baseline">
         <span>© {new Date().getFullYear()} Thinklab Digital Solutions</span>
         <span>STRATEGY · DESIGN · TECHNOLOGY</span>
