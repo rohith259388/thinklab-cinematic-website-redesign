@@ -1,0 +1,331 @@
+/* The enquiry section of the Services pages (ContactBook with its own intro). The home page
+   has its own design in home-sections.css. */
+
+.hx-enquiry .lf-compact {
+  padding: clamp(22px, 2.2vw, 34px);
+}
+
+.hx-enquiry .lf-compact .lf-title {
+  max-width: none;
+  padding-right: 0;
+  font-size: clamp(23px, calc(1.9 * var(--vw)), 30px);
+}
+
+.hx-enquiry .lf-compact .lf-grid {
+  gap: 16px 28px;
+  margin: 20px 0 16px;
+}
+
+.hx-enquiry .lf-compact .lf-label {
+  font-size: 14px;
+}
+
+.hx-enquiry .lf-compact .lf-input {
+  padding: 7px 0 8px;
+  font-size: 16px;
+}
+
+.hx-enquiry .lf-compact .lf-foot {
+  margin-top: 20px;
+}
+
+.home-contact {
+  position: relative;
+  margin: 0;
+  padding: clamp(28px, 3vw, 44px) 4vw clamp(40px, 4vw, 60px);
+  color: #16161d;
+  overflow-x: clip;
+}
+
+.home-contact-intro .micro-label {
+  color: #644be2;
+}
+
+.home-contact-intro h2 {
+  margin-top: 22px;
+  font-family: var(--font-display);
+  font-size: clamp(36px, calc(4.2 * var(--vw)), 68px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.home-contact-intro h2 .muted {
+  color: #6b6978;
+}
+
+.home-contact-intro>p {
+  margin-top: 20px;
+  max-width: 420px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #34352f;
+}
+
+.home-contact-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.home-contact-lines a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  color: #16161d;
+  transition: color .3s;
+  word-break: break-all;
+}
+
+.home-contact-lines a:hover {
+  color: #644be2;
+}
+
+.home-contact-lines .micro-label {
+  color: #5c5a66;
+  word-break: normal;
+}
+
+.home-contact-next {
+  max-width: 420px;
+  margin-top: clamp(28px, 3vw, 44px);
+  padding-top: 22px;
+  border-top: 1px solid rgba(22, 22, 29, .14);
+}
+
+.home-contact-next h3 {
+  font-size: 20px;
+  letter-spacing: -.02em;
+}
+
+.home-contact-next ol {
+  margin-top: 14px;
+  counter-reset: step;
+}
+
+.home-contact-next li {
+  display: flex;
+  gap: 16px;
+  padding: 7px 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #34352f;
+  counter-increment: step;
+}
+
+.home-contact-next li::before {
+  content: counter(step);
+  flex: none;
+  width: 1ch;
+  color: #644be2;
+}
+
+.home-contact-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(126, 111, 240, 0.3);
+  background: rgba(126, 111, 240, 0.1);
+  color: #644be2;
+}
+
+.home-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 4.5vw, 72px);
+  max-width: 1360px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.home-contact-form {
+  min-width: 0;
+}
+
+.home-contact-intro h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 960px) {
+.home-contact-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+}
+
+@media (max-width: 700px) {
+.home-contact {
+  margin: 0;
+  padding: 32px 18px 48px;
+}
+.home-contact-next {
+  display: none;
+}
+.home-contact-grid {
+  gap: 26px;
+}
+}
+
+.hx .hx-enquiry {
+  margin: clamp(96px, 12vw, 212px) 0 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 40px 40px 0 0;
+  background: linear-gradient(0deg, rgba(5, 5, 5, .84), rgba(5, 5, 5, .42)), url("/images/art/silk-hero.webp") 30% center / cover #050505;
+}
+
+.hx .hx-enquiry .home-contact-grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  max-width: none;
+}
+
+.hx .hx-enquiry .home-contact-intro {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(56px, 6vw, 108px) clamp(24px, 4vw, 72px) clamp(48px, 5vw, 84px) var(--gutter);
+  color: #fcfcf7;
+}
+
+.hx .hx-enquiry .home-contact-intro h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: clamp(46px, 6.5vw, 118px);
+  line-height: .95;
+  letter-spacing: -.065em;
+}
+
+.hx .hx-enquiry .home-contact-intro h2 .muted {
+  color: #c5b0ff;
+}
+
+.hx .hx-enquiry .home-contact-intro > p {
+  max-width: 400px;
+  margin-top: 28px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #e9e7f0;
+}
+
+.hx .hx-enquiry .home-contact-lines {
+  gap: 0;
+  margin-top: 40px;
+}
+
+.hx .hx-enquiry .home-contact-lines a {
+  display: flex;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(252, 252, 247, .18);
+  font-size: clamp(18px, 1.7vw, 28px);
+  letter-spacing: -.03em;
+  color: #fcfcf7;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.hx .hx-enquiry .home-contact-lines a:hover {
+  color: #c5b0ff;
+}
+
+.hx .hx-enquiry .micro-label {
+  margin-left: auto;
+  color: #bdbbc4;
+}
+
+.hx .hx-enquiry .home-contact-icon {
+  border: 1px solid rgba(252, 252, 247, .22);
+  background: rgba(252, 252, 247, .07);
+  color: #c5b0ff;
+}
+
+.hx .hx-enquiry .home-contact-next {
+  max-width: none;
+  margin-top: auto;
+  padding-top: 52px;
+  border: 0;
+}
+
+.hx .hx-enquiry .home-contact-next ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.hx .hx-enquiry .home-contact-next li {
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  font-size: 16px;
+  color: #dcdae4;
+}
+
+.hx .hx-enquiry .home-contact-next li::before {
+  font-size: 30px;
+  line-height: 1;
+  color: #c5b0ff;
+}
+
+.hx .hx-enquiry .home-contact-form {
+  display: flex;
+  background: #fcfcf7;
+  border-radius: 40px 0 0 0;
+}
+
+.hx .hx-enquiry .lf-sheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(48px, 5vw, 92px) var(--gutter) clamp(48px, 5vw, 92px) clamp(28px, 4.6vw, 84px);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.hx .hx-enquiry .lf-title {
+  font-size: clamp(28px, 2.6vw, 46px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -.05em;
+}
+
+.hx .hx-enquiry .lf-input {
+  font-size: 18px;
+}
+
+@media (max-width: 1000px) {
+.hx .hx-enquiry .home-contact-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hx .hx-enquiry .home-contact-intro {
+  padding-right: var(--gutter);
+}
+.hx .hx-enquiry .home-contact-form {
+  border-radius: 40px 40px 0 0;
+}
+.hx .hx-enquiry .lf-sheet {
+  padding-inline: var(--gutter);
+}
+}
+
+@media (max-width: 700px) {
+.hx .hx-enquiry {
+  border-radius: 30px;
+}
+.hx .hx-enquiry {
+  border-radius: 30px 30px 0 0;
+}
+.hx .hx-enquiry .home-contact-form {
+  border-radius: 30px 30px 0 0;
+}
+.hx .hx-enquiry .lf-sheet {
+  padding-block: 40px 48px;
+}
+}

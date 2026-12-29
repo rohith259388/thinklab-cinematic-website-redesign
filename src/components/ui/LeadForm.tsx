@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { SERVICES } from '@/lib/content';
-import { SecondaryButton } from '@/components/ui/SiteButton';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 
 const SERVICE_CHOICES = ['', ...SERVICES.map((s) => s.title)];
 
@@ -30,7 +30,10 @@ export default function LeadForm({
   onSent?: (name: string) => void;
 }) {
   // The home page shows a short version; the Contact page has every field.
-  const compact = source === 'home' || source.startsWith('services');
+  const compact = source === 'home';
+  // The Services pages ask for the same few fields, under the form's own heading.
+  const short = compact || source.startsWith('services');
+  const SendButton = compact ? PrimaryButton : SecondaryButton;
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [doneMsg, setDoneMsg] = useState('');
@@ -104,7 +107,8 @@ export default function LeadForm({
 
   const fields = (
     <form onSubmit={submit} aria-label="Project enquiry form">
-      <h3 className="lf-title">Tell us what you have in mind.</h3>
+      {/* On the home page the section's own heading introduces the form. */}
+      {!compact && <h3 className="lf-title">Tell us what you have in mind.</h3>}
 
       <div className="lf-grid">
         <label className="lf-label">
@@ -127,10 +131,15 @@ export default function LeadForm({
             minLength={7}
             maxLength={25}
             pattern="^[+0-9\s\-()]{7,25}$"
-            title="Please enter a valid phone number (at least 7 digits)"
+            // A title would pop up on hover, so the message is set only when the number is wrong.
+            onInvalid={(e) => {
+              const field = e.currentTarget;
+              field.setCustomValidity(field.validity.valueMissing ? '' : 'Please enter a valid phone number (at least 7 digits)');
+            }}
+            onInput={(e) => e.currentTarget.setCustomValidity('')}
           />
         </label>
-        {compact ? (
+        {short ? (
           <label className="lf-label">
             What can we help with?
             <select key={preselect} name="service" defaultValue={preselect} className="lf-input lf-select">
@@ -147,7 +156,7 @@ export default function LeadForm({
         )}
       </div>
 
-      {!compact && (
+      {!short && (
         <fieldset className="lf-services" key={preselect}>
           <legend className="lf-label">What can we help with?</legend>
           {SERVICE_CHOICES.map((title) => (
@@ -166,7 +175,7 @@ export default function LeadForm({
           name="message"
           minLength={10}
           maxLength={4000}
-          rows={compact ? 2 : 3}
+          rows={short ? 2 : 3}
           className="lf-input"
           placeholder="Tell us about your project, goals and timeline"
         />
@@ -179,18 +188,18 @@ export default function LeadForm({
       )}
 
       <div className="lf-foot">
-        <SecondaryButton
+        <SendButton
           type="submit"
           disabled={status === 'sending'}
           icon={status === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : undefined}
         >
           {status === 'sending' ? 'Sending your message' : 'Send your enquiry'}
-        </SecondaryButton>
-        {/* The home page already says this in the steps beside the form. */}
-        {!compact && <p className="lf-note">We reply within one business day.</p>}
+        </SendButton>
+        {/* The Services pages already say this in the steps beside the form. */}
+        {(compact || !short) && <p className="lf-note">We reply within one business day.</p>}
       </div>
     </form>
   );
 
-  return onSent ? fields : <Sheet className={compact ? 'lf-compact' : ''}>{fields}</Sheet>;
+  return onSent ? fields : <Sheet className={short ? 'lf-compact' : ''}>{fields}</Sheet>;
 }

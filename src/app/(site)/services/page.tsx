@@ -17,6 +17,7 @@ import { SplitWords } from '@/components/ui/Reveal';
 import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import { pageMetadata } from '@/lib/seo';
 import '@/components/home/home-sections.css';
+import '@/components/home/contact-book.css';
 import '@/components/services/services.css';
 
 const defaultMetadata: Metadata = pageMetadata({
@@ -112,7 +113,7 @@ export default function ServicesPage() {
         </section>
 
         {/* 6. CONTACT — as on the home page */}
-        <section id="contact" className="home-contact hx-contact" aria-label="Contact Thinklab Digital Solutions">
+        <section id="contact" className="home-contact hx-enquiry" aria-label="Contact Thinklab Digital Solutions">
           <ContactBook source="services">
             <h2>
               <CmsText field="services.contact.title" split><SplitWords text="Tell us your goal." /></CmsText>

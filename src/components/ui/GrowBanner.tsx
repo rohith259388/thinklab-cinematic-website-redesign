@@ -31,7 +31,7 @@ export default function GrowBanner({
         <h2>{title}</h2>
         <p>{text}</p>
         <PrimaryButton href={href}>{button}</PrimaryButton>
-        <small><span>Strategy &amp; Scale</span><span>Direct with Founders</span></small>
+        <small>Strategy &amp; Scale</small>
       </div>
       <PersonImage {...PEOPLE[person]} sizes="(max-width: 700px) 80vw, 46vw" loading="lazy" decoding="async" />
     </section>

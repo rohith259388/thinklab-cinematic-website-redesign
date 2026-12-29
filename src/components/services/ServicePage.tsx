@@ -18,6 +18,7 @@ import ServicesClients from './ServicesClients';
 import ServicesRibbons from './ServicesRibbons';
 import { LOCAL_SHOW, SHOW } from './show';
 import '@/components/home/home-sections.css';
+import '@/components/home/contact-book.css';
 import './services.css';
 import './service-page.css';
 
@@ -355,7 +356,7 @@ export default function ServicePage({ entry, related, projects }: {
         )}
 
         {/* CONTACT — as on the Services page, with this service already chosen */}
-        <section id="contact" className="home-contact hx-contact" aria-label="Contact Thinklab Digital Solutions">
+        <section id="contact" className="home-contact hx-enquiry" aria-label="Contact Thinklab Digital Solutions">
           <ContactBook source={`services/${entry.slug}`} service={formService}>
             {doc.closing ? (
               <>

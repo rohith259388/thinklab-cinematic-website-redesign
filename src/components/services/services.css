@@ -152,7 +152,7 @@
 .hx.sv .hx-faq-list button { grid-template-columns: minmax(0, 1fr) auto; }
 .hx.sv .hx-faq-list button > span:first-child { display: none; }
 .hx.sv .hx-faq-list .acc-panel p { margin-left: 0; }
-.hx.sv .hx-contact .home-contact-next li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #c5b0ff; }
+.hx.sv .hx-enquiry .home-contact-next li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #c5b0ff; }
 
 /* ── Phones and upright tablets ── */
 @media (max-width: 700px), (max-width: 1000px) and (orientation: portrait) {

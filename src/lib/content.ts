@@ -335,14 +335,14 @@ export const TESTIMONIALS: {
 }[] = [
   {
     name: 'Jonathan Zrihen',
-    role: 'CEO',
+    role: 'President & CEO',
     company: 'Clarins',
     logo: '/images/testimonials/clarins.webp',
     quote: 'They refined our brand’s digital presence and increased customer retention. The personalised strategies made a huge impact.',
   },
   {
     name: 'Laurie Kane',
-    role: 'CEO',
+    role: 'Managing Director',
     company: 'SolarPlus',
     logo: '/images/testimonials/solarplus.webp',
     quote: 'Their marketing approach brought in more foot traffic and online orders. The data driven insights made all the difference.',

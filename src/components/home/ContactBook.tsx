@@ -5,32 +5,26 @@ import { Suspense, type ReactNode } from 'react';
 import { Loader } from '@/components/ui/Loader';
 
 const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
-  loading: () => (
-    <div className="lf-sheet">
-      <Loader minHeight={420} />
-    </div>
-  ),
+  loading: () => <Loader minHeight={300} />,
 });
 
 /**
- * Clean two-column home page enquiry section: editorial details on the left and the
- * LeadForm paper sheet directly beside it on the right (no book flip).
+ * The enquiry section. Without children it is the home page's short form. With children (the
+ * Services pages) those are the details on the left and the form sits beside them.
  */
-export default function ContactBook({ children, source = 'home', service }: { children: ReactNode; source?: string; service?: string }) {
+export default function ContactBook({ children, source = 'home', service }: { children?: ReactNode; source?: string; service?: string }) {
+  const form = (
+    <Suspense
+      fallback={children ? <div className="lf-sheet"><Loader minHeight={420} /></div> : <Loader minHeight={300} />}
+    >
+      <LeadForm source={source} service={service} />
+    </Suspense>
+  );
+  if (!children) return form;
   return (
     <div className="home-contact-grid">
       <div className="home-contact-intro">{children}</div>
-      <div className="home-contact-form">
-        <Suspense
-          fallback={
-            <div className="lf-sheet">
-              <Loader minHeight={420} />
-            </div>
-          }
-        >
-          <LeadForm source={source} service={service} />
-        </Suspense>
-      </div>
+      <div className="home-contact-form">{form}</div>
     </div>
   );
 }
