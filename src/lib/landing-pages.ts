@@ -157,22 +157,6 @@ export const LANDING_IMG = {
   },
 };
 
-/** Illustration of the work itself on each /services/[slug] page (its hero uses the service's own image). */
-export const SERVICE_WORK_ALT: Record<string, string> = {
-  "digital-marketing": "Search growth chart, channel mix and a top search result for a business",
-  "website-development": "A business website shown on desktop and on a phone",
-  "brand-strategy": "Brand system with logo, typography, colour palette, business card and tone of voice",
-  "workflow-automation": "Enquiries from forms, chat and email routed by an AI assistant to the CRM, team and customer",
-  "crm-services": "Sales pipeline board with leads moving from new to won",
-  "strategic-planning": "Yearly growth roadmap with five workstreams across four quarters",
-  "pr-events": "Event seating plan, invitation with check-in code and promotion channels",
-  "seo-company-vijayawada": "Organic clicks chart, site health score and keyword ranking gains",
-  "google-ads-agency-vijayawada": "Live Google Ads campaigns for search, display, YouTube, Performance Max and remarketing",
-  "social-media-marketing-agency-vijayawada": "Monthly social media content calendar beside an Instagram post",
-  "real-estate-digital-marketing-vijayawada": "Property enquiries list, falling cost per lead and the marketing channels behind a project",
-  "web-development-company-vijayawada": "A business website beside its site map and pre-launch checklist",
-};
-
 /**
  * Completed projects shown in the scrolling strip on each /services/[slug] page, keyed by
  * service slug and in display order. Matched from each project's own case study (what

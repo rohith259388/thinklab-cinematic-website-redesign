@@ -16,7 +16,7 @@ const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
  * Clean two-column home page enquiry section: editorial details on the left and the
  * LeadForm paper sheet directly beside it on the right (no book flip).
  */
-export default function ContactBook({ children }: { children: ReactNode }) {
+export default function ContactBook({ children, source = 'home', service }: { children: ReactNode; source?: string; service?: string }) {
   return (
     <div className="home-contact-grid">
       <div className="home-contact-intro">{children}</div>
@@ -28,7 +28,7 @@ export default function ContactBook({ children }: { children: ReactNode }) {
             </div>
           }
         >
-          <LeadForm source="home" />
+          <LeadForm source={source} service={service} />
         </Suspense>
       </div>
     </div>

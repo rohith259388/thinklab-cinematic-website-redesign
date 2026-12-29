@@ -12,7 +12,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -26,8 +26,10 @@ jobs:
       # No prerendered pages are uploaded (see open-next.config.ts), so load every page in the
       # sitemap until it is rendered and saved, before visitors and Google arrive. Slowly, and
       # again for the pages that failed: the free plan cuts off renders that come too fast.
+      # The site is already live by now, so pages still cold at the end are a warning, not a
+      # failed deploy: they are rendered when next visited.
       - name: Warm all pages
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           sleep 20
           site=https://www.thinklabdigitalsolutions.com
@@ -38,22 +40,33 @@ jobs:
           done
           [ -s todo.txt ] || { echo "::error::The sitemap never loaded"; exit 1; }
           echo "$(wc -l < todo.txt) pages"
-          for round in $(seq 1 10); do
+          # Stop by itself before the step's time limit does.
+          end=$((SECONDS + 25 * 60))
+          round=0
+          while [ -s todo.txt ] && [ $SECONDS -lt $end ]; do
+            round=$((round + 1))
             : > failed.txt
+            : > why.txt
             while read -r page; do
+              if [ $SECONDS -ge $end ]; then echo "$page" >> failed.txt; continue; fi
               # LAST-GOOD is an older deployment's copy (cloudflare-worker.mjs): a 200, but its
               # styles are gone, so the new page still has to be rendered.
-              result=$(curl -s -o /dev/null --max-time 60 -w '%{http_code} %header{x-edge-cache}' "$page") || true
+              result=$(curl -s -o /dev/null --max-time 30 -w '%{http_code} %header{x-edge-cache}' "$page") || true
               case "$result" in
-                *LAST-GOOD*) echo "$page" >> failed.txt ;;
-                200*) ;;
-                *) echo "$page" >> failed.txt ;;
+                200*LAST-GOOD*) ;;
+                200*) sleep 1; continue ;;
               esac
-              sleep 0.5
+              echo "$page" >> failed.txt
+              echo "$result" >> why.txt
+              # A failure means the CPU allowance is used up: give it time to recover.
+              sleep 4
             done < todo.txt
             echo "Round $round: $(wc -l < failed.txt) failed"
+            sort why.txt | uniq -c
             mv failed.txt todo.txt
-            [ -s todo.txt ] || exit 0
-            sleep 10
+            [ -s todo.txt ] && sleep 30
           done
-          echo "::error::These pages never loaded in their new version:"; cat todo.txt; exit 1
+          if [ -s todo.txt ]; then
+            echo "::warning::Deployed, but $(wc -l < todo.txt) pages are not loaded in their new version yet"
+            cat todo.txt
+          fi

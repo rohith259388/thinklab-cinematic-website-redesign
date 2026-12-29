@@ -1,12 +1,12 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { Reveal } from './Reveal';
 
 export interface QA {
   q: string;
-  a: string;
+  a: ReactNode;
 }
 
 /**

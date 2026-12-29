@@ -5,7 +5,7 @@ import { serviceDetails, toProjectCard } from '@/lib/live';
 import { entries, resolveRedirect } from '@/lib/cms/public';
 import { clientLogo, SERVICE_PROJECTS, type ServiceProject } from '@/lib/landing-pages';
 import { relatedLinks } from '@/lib/related';
-import ServiceLanding from '@/components/landing/ServiceLanding';
+import ServicePage from '@/components/services/ServicePage';
 import { BRAND } from '@/lib/content';
 import { normalizeTitle } from '@/lib/seo';
 
@@ -114,7 +114,7 @@ export default async function Page({ params }: Props) {
           ]),
         }}
       />
-      <ServiceLanding entry={entry} related={await relatedLinks('services', entry)} projects={await serviceProjects(slug)} />
+      <ServicePage entry={entry} related={await relatedLinks('services', entry)} projects={await serviceProjects(slug)} />
     </CmsPage>
   );
 }

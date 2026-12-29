@@ -20,19 +20,22 @@ function Sheet({ children, className = '' }: { children: ReactNode; className?: 
  */
 export default function LeadForm({
   source = 'contact',
+  service,
   onSent,
 }: {
   source?: string;
+  /** The service already chosen in "What can we help with?". */
+  service?: string;
   /** Given: the caller supplies the page around the form and shows the thank-you (ContactBook). */
   onSent?: (name: string) => void;
 }) {
   // The home page shows a short version; the Contact page has every field.
-  const compact = source === 'home';
+  const compact = source === 'home' || source.startsWith('services');
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [doneMsg, setDoneMsg] = useState('');
   const params = useSearchParams();
-  const pre = params.get('service') ?? '';
+  const pre = params.get('service') ?? service ?? '';
   const preselect = SERVICES.some((s) => s.title === pre) ? pre : '';
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -184,7 +187,7 @@ export default function LeadForm({
           {status === 'sending' ? 'Sending your message' : 'Send your enquiry'}
         </SecondaryButton>
         {/* The home page already says this in the steps beside the form. */}
-        {source !== 'home' && <p className="lf-note">We reply within one business day.</p>}
+        {!compact && <p className="lf-note">We reply within one business day.</p>}
       </div>
     </form>
   );
