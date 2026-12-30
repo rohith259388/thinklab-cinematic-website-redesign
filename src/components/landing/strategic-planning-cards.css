@@ -24,7 +24,8 @@
 .spc-sheet p a { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ── What we do ── */
-.spc-what { display: grid; gap: 36px; padding: clamp(28px, 4.6vw, 84px); border-radius: 40px; background: #fcfcf7; }
+/* Kept to the middle on very wide screens, as this section is on the other service pages */
+.spc-what { max-width: max(152svh, 1760px); margin-inline: auto; display: grid; gap: 36px; padding: clamp(28px, 4.6vw, 84px); border-radius: 40px; background: #fcfcf7; }
 .spc-what > div { display: grid; gap: 30px; justify-items: start; }
 .spc-what p { font-size: clamp(22px, 2.1vw, 36px); line-height: 1.24; letter-spacing: -.035em; color: #644be2; }
 

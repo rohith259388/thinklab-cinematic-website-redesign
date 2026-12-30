@@ -17,11 +17,13 @@
 .sd .sv-row a { display: block; transition: opacity .3s; }
 .sd .sv-row a:hover img { opacity: 1; }
 
-/* What we do */
-.sd-do-grid { display: grid; grid-template-columns: min(40vw, 640px) minmax(0, 1fr); gap: clamp(32px, 7vw, 130px); align-items: center; margin-top: clamp(22px, 2.6vw, 44px); }
+/* What we do. On very wide screens it keeps to the middle, and the photo and words grow with the height */
+.hx.sd .sd-do { --gutter: max(clamp(20px, 5vw, 84px), (100vw - max(152svh, 1760px)) / 2); --grow: min(1.55svh, .9vw); }
+.sd-do-grid { display: grid; grid-template-columns: min(40vw, max(640px, 62svh)) minmax(0, 1fr); gap: clamp(32px, 7vw, 130px); align-items: center; margin-top: clamp(22px, 2.6vw, 44px); }
 .sd-do .sv-photo { aspect-ratio: auto; height: clamp(420px, 72svh, 48vw); }
-.sd-do-words { max-width: 640px; }
-.hx .sd-do-words h3 { margin-bottom: clamp(14px, 1.6vw, 26px); font-size: clamp(32px, 3.5vw, 60px); line-height: 1.02; letter-spacing: -.055em; text-wrap: balance; }
+.sd-do-words { max-width: max(640px, var(--grow) * 42); }
+.sd-do :is(.sd-copy, .sd-plus li) { font-size: max(18px, var(--grow)); }
+.hx .sd-do-words h3 { margin-bottom: clamp(14px, 1.6vw, 26px); font-size: clamp(32px, 3.5vw, max(60px, var(--grow) * 3.6)); line-height: 1.02; letter-spacing: -.055em; text-wrap: balance; }
 .sd-do-words .sd-plus { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin: clamp(20px, 2.2vw, 36px) 0; }
 .sd-do-words .sd-plus li { margin: 0; }
 

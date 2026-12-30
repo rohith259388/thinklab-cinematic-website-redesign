@@ -28,6 +28,8 @@
 @keyframes sv-slide { to { transform: translateX(-50%); } }
 
 /* ── 2. Services: one at a time ── */
+/* On very wide screens the section keeps to the middle, as wide as its height can fill, and its words grow with it */
+.hx .sv-show { --gutter: max(clamp(20px, 5vw, 84px), (100vw - max(152svh, 1760px)) / 2); }
 .sv-show { position: relative; margin-top: clamp(16px, 3vw, 52px); }
 .sv-show #services { position: absolute; top: 70px; scroll-margin-top: 0; }
 
@@ -80,8 +82,12 @@
   .sv-list { position: relative; flex: 1; min-height: 0; margin: 0 var(--gutter); container-type: size; }
   .sv-list a { display: flex; align-items: center; height: 100%; }
   .sv-list .sv-photo { flex: none; width: min(90cqh, 40vw); height: 100%; }
-  .sv-list .sv-words { flex: none; width: min(38vw, 680px); margin-inline: auto; }
-  .hx .sv-list h3 { font-size: min(3.7vw, 8svh, 72px); }
+  .sv-list .sv-words { flex: none; width: min(38vw, max(680px, 60svh)); margin-inline: auto; }
+  .hx .sv-list h3 { font-size: min(3.7vw, 8svh, max(72px, 6.4svh)); }
+  .sv-list p { font-size: clamp(18px, min(1.55vw, 3svh), max(25px, 2.1svh)); }
+  .sv-foot li { font-size: max(17px, min(1.5svh, .9vw)); }
+  .hx .sv-aside p { font-size: max(18px, min(1.5svh, .9vw)); }
+  .sv-orb { width: clamp(116px, min(11vw, 20svh), max(158px, 13svh)); }
   .sv-foot { max-width: none; }
 }
 

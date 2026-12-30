@@ -17,7 +17,7 @@ import ServiceOpening from './ServiceOpening';
 import SolutionPanels from './SolutionPanels';
 import StageSteps from './StageSteps';
 import WhyReasons from './WhyReasons';
-import { LOCAL_SHOW, SHOW } from './show';
+import { LOCAL_SHOW, SHOW, studioPhoto } from './show';
 import '@/components/home/home-sections.css';
 import '@/components/home/contact-book.css';
 import './services.css';
@@ -165,8 +165,7 @@ export default function ServicePage({ entry, related, projects }: {
             <div className="sv-photo" style={{ '--at': photo === 'team' ? '22% 50%' : show?.at } as CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
               <img
-                src={`/images/services/studio/${photo}-full.webp`}
-                srcSet={photo === 'team' ? undefined : `/images/services/studio/${photo}-640.webp 640w, /images/services/studio/${photo}-full.webp 896w`}
+                {...(photo === 'team' ? { src: '/images/services/studio/team-full.webp' } : studioPhoto(photo))}
                 sizes="(max-width: 700px) 90vw, 40vw"
                 alt={photo === 'team' ? 'Team and client talking around a table in a bright office' : show?.alt ?? ''}
                 loading="lazy"
@@ -354,7 +353,7 @@ export default function ServicePage({ entry, related, projects }: {
                 <Link href={`/services/${s.id}`}>
                   <span className="sv-photo" style={{ '--at': SHOW[s.id].at } as CSSProperties}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
-                    <img src={`/images/services/studio/${s.id}-640.webp`} alt="" loading="lazy" decoding="async" />
+                    <img src={studioPhoto(s.id).src} alt="" loading="lazy" decoding="async" />
                   </span>
                   <span>{s.title.replace('Workflow/AI', 'Workflow & AI')}<ArrowUpRight size={20} aria-hidden="true" /></span>
                 </Link>

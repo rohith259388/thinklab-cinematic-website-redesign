@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
 import { SERVICES } from '@/lib/content';
-import { SHOW } from './show';
+import { SHOW, studioPhoto } from './show';
 
 const ALL = SERVICES.map((s) => ({ ...s, ...SHOW[s.id], title: s.title.replace('Workflow/AI', 'Workflow & AI') }));
 
@@ -114,8 +114,7 @@ export default function ServicesShow({ limit, cta }: { limit?: number; cta?: Rea
                 <span className="sv-photo">
                   {/* eslint-disable-next-line @next/next/no-img-element -- already sized and optimised */}
                   <img
-                    src={`/images/services/studio/${s.id}-640.webp`}
-                    srcSet={`/images/services/studio/${s.id}-640.webp 640w, /images/services/studio/${s.id}-full.webp 896w`}
+                    {...studioPhoto(s.id)}
                     sizes="(orientation: portrait) 92vw, 50vw"
                     alt={s.alt}
                     width={896}
