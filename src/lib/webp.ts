@@ -17,10 +17,13 @@ const LIVE_IMAGE = /\/images\/live\/([^"'\s)?#]+)\.(png|jpe?g)/gi;
 // transformation (no `v<digits>/` straight after `upload/`) are left alone.
 const CLOUDINARY = /(https:\/\/res\.cloudinary\.com\/[^/\s"'<>]+\/image\/upload\/)(v\d+\/)/g;
 
+// The CMS copy of the PVR Group logo lost parts of its small lettering when its background was removed.
+const PVR_LOGO = /\/images\/live\/pVXSUdvRv1Zo4iG2w0mkaRMhyYE_transparent\.(png|webp)/g;
+
 function swap(s: string): string {
   if (s.includes('res.cloudinary.com/')) s = s.replace(CLOUDINARY, '$1f_auto,q_auto,c_limit,w_1600/$2');
   if (!s.includes('/images/live/')) return s;
-  return s.replace(LIVE_IMAGE, (m, name: string, ext: string) =>
+  return s.replace(PVR_LOGO, '/images/live/bhaskara-homes-pvr_transparent.webp').replace(LIVE_IMAGE, (m, name: string, ext: string) =>
     HAS_WEBP.has(`${name}.${ext}`) ? `/images/live/${name}.webp` : m,
   );
 }

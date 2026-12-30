@@ -1,388 +1,103 @@
-'use client';
-
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
-import RichContent, { type RichBlock } from '@/components/content/RichContent';
 import ArticleFaqSection from '@/components/content/ArticleFaqSection';
-import { PrimaryButton } from '@/components/ui/SiteButton';
-import { GalleryBackLink } from '@/components/transition/ProjectTransition';
-import ProjectsMarquee from '@/components/projects/ProjectsMarquee';
-import ProjectsCta from '@/components/projects/ProjectsCta';
 import type { WorkItem } from '@/components/projects/data';
-import { CountUp } from '@/components/ui/Reveal';
-import { watchInView } from '@/lib/inview';
 import type { LiveEntry } from '@/lib/live';
 import type { ArticleFaqData } from '@/lib/cms/schema';
-import type { Section, StructuredDoc, TocEntry } from '@/lib/cms/structure';
 import type { RelatedLinks } from '@/lib/related';
+import { readCase, type Part } from './case';
 import CaseHero from './CaseHero';
+import CaseCopy from './CaseCopy';
 import CaseNext from './CaseNext';
+import CaseStatement from './CaseStatement';
+import CaseWork from './CaseWork';
 import './case-study.css';
 
-export type Metric = { value: string; label: string };
-export type CaseProject = { current?: WorkItem; next?: WorkItem; items: WorkItem[]; index: number };
+type Entry = LiveEntry & { html?: string; alt?: string; faq?: ArticleFaqData };
 
-const NONE: string[] = [];
-const CHAPTER = /^(\d{1,2})\s*[—–-]\s+(\S.*)$/;
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** "01 — Website Redesign" headings become numbered chapters (big display number + title). */
-function chapterize(sections: Section<RichBlock>[]): Section<RichBlock>[] {
-  return sections.map((s) => {
-    if (s.kind !== 'h' || s.num) return s;
-    const m = s.c.text.match(CHAPTER);
-    if (!m) return s;
-    const html = s.c.html?.replace(/^(\s*(?:<[^>]+>\s*)*)\d{1,2}\s*[—–-]\s+/, '$1');
-    return { ...s, num: m[1].padStart(2, '0'), c: { ...s.c, text: m[2], html } };
-  });
+/** What is known about the project, one row each. */
+function factsOf(entry: Entry, current: WorkItem, site?: string) {
+  const [industry, place] = /selected work/i.test(entry.category) ? [] : entry.category.split(/\s*\|\s*/);
+  const scope = /^Design · Development · Strategy$/.test(current.tags) || current.tags.length > 90 ? undefined : current.tags;
+  const year = current.year ?? entry.date?.match(/\b20\d{2}\b/)?.[0];
+  return ([
+    ['Industry', industry],
+    ['Location', place],
+    ['Project', scope],
+    ['Services', current.lineLabels.join(' · ')],
+    ['Year', year],
+    ['Website', site && <a href={site} target="_blank" rel="noreferrer">{new URL(site).hostname.replace(/^www\./, '')}<ArrowUpRight size={18} aria-hidden="true" /></a>],
+  ] as const).filter(([, value]) => value);
 }
 
-type Sec = Section<RichBlock>;
-const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
-const textOf = (s: Sec) => (s.kind === 'h' || s.kind === 'p' ? s.c.text.trim() : '');
-const isShort = (s: Sec) => (s.kind === 'h' || s.kind === 'p') && textOf(s).length <= 70 && !/[.!?]$/.test(textOf(s));
+const Panel = ({ part, tone }: { part: Part; tone: string }) => (
+  <article className="cs-card" data-tone={tone}>
+    <h2>{part.title}</h2>
+    <CaseCopy bits={part.bits} />
+  </article>
+);
 
 /**
- * Shapes the editor's copy into case-study visuals (published view only; the Studio editor keeps
- * the plain structure so every line stays click-to-edit):
- * - an opening heading that just repeats the client's name is dropped (the hero already says it);
- * - "Product → Order → Payment" lines become a numbered flow;
- * - "We delivered:" followed by a run of short lines becomes a deliverables grid.
+ * A project page. The copy is sorted into its parts by readCase, and a part with nothing in it is
+ * left out, so a short project and a long one both make a complete page.
  */
-function shapeStory(sections: Sec[], name: string, descriptor?: string): Sec[] {
-  const words = [name, descriptor].flatMap((t) => (t ? [t.split(/\s+/)[0].toLowerCase()] : [])).filter((w) => w.length > 2);
-  let out = sections;
-  // A title + subtitle pair opening the copy ("Amaraone — Website & Digital Marketing for
-  // Sandhatri Group" / "Building the digital presence…"): only a lead paragraph may precede it.
-  const h = out.findIndex((s) => !(s.kind === 'p' && s.lead));
-  const title = textOf(out[h] ?? out[0]).toLowerCase();
-  if (out[h]?.kind === 'h' && out[h + 1]?.kind === 'h' && words.some((w) => title.includes(w))) out = out.filter((_, i) => i !== h);
-
-  const shaped: Sec[] = [];
-  for (let i = 0; i < out.length; i++) {
-    const s = out[i];
-    const text = textOf(s);
-    const steps = text.split(/\s*→\s*/).filter(Boolean);
-    if (steps.length >= 3 && text.length <= 180) {
-      const html = steps
-        .map((t, k) => `${k ? '<i aria-hidden="true"></i>' : ''}<span role="listitem"><b>${String(k + 1).padStart(2, '0')}</b>${esc(t)}</span>`)
-        .join('');
-      shaped.push({ kind: 'raw', html: `<div class="cs-flow" role="list">${html}</div>` });
-      continue;
-    }
-    if (s.kind === 'h' && /:$/.test(text)) {
-      let j = i + 1;
-      while (j < out.length && isShort(out[j]) && !/:$/.test(textOf(out[j]))) j++;
-      if (j - i - 1 >= 3) {
-        const list = out.slice(i + 1, j).map((x) => `<li>${esc(textOf(x))}</li>`).join('');
-        shaped.push({
-          kind: 'raw',
-          html: `<div class="cs-deliver"><p class="cs-deliver-intro">${esc(text.replace(/:$/, ''))}</p><ul>${list}</ul></div>`,
-        });
-        i = j - 1;
-        continue;
-      }
-    }
-    shaped.push(s);
-  }
-  return shaped;
-}
-
-/** Words in the story, for the reading-time estimate. */
-function countWords(sections: Section<RichBlock>[]): number {
-  const n = (t?: string) => (t ? t.split(/\s+/).filter(Boolean).length : 0);
-  return sections.reduce((sum, s) => {
-    switch (s.kind) {
-      case 'p':
-      case 'h':
-      case 'note':
-        return sum + n(s.c.text);
-      case 'checklist':
-        return sum + s.items.reduce((a, c) => a + n(c.text), 0);
-      case 'cards':
-      case 'steps':
-        return sum + s.items.reduce((a, c) => a + n(c.title.text) + n(c.body?.text), 0);
-      case 'stats':
-        return sum + s.items.reduce((a, c) => a + n(c.label.text) + n(c.body?.text), 0);
-      case 'facts':
-        return sum + s.rows.reduce((a, r) => a + n(r.key) + n(r.value.text), 0);
-      case 'quotes':
-        return sum + s.items.reduce((a, q) => a + n(q.quote.text), 0);
-      case 'callout':
-        return sum + n(s.title.text) + n(s.body?.text);
-      default:
-        return sum;
-    }
-  }, 0);
-}
-
-/** "30%" → prefix "", 30, suffix "%" so the number can count up; anything else stays as written. */
-function parseMetric(value: string) {
-  const m = value.trim().match(/^([^\d]*)(\d{1,6})([^\d]*)$/);
-  return m ? { prefix: m[1], end: Number(m[2]), suffix: m[3] } : null;
-}
-
-/** Scroll reveals for everything marked [data-reveal] and every top-level story block. */
-function useCaseReveal(root: React.RefObject<HTMLElement | null>, deps: unknown) {
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const items = Array.from(el.querySelectorAll<HTMLElement>('[data-reveal], .cs-content > .rich-copy > *'));
-    // Back from a case study / reduced motion: everything is simply there.
-    if (document.documentElement.dataset.pt || reducedMotion()) return;
-    const stops = items.map((item) => {
-      item.dataset.rv = 'armed';
-      let stop = () => {};
-      stop = watchInView(item, 8, () => {
-        stop();
-        item.dataset.rv = 'in';
-      });
-      return () => stop();
-    });
-    return () => {
-      stops.forEach((s) => s());
-      items.forEach((item) => delete item.dataset.rv);
-    };
-  }, [root, deps]);
-}
-
-/** The lead paragraph, word by word: words light up from grey to ink as it scrolls through. */
-function Statement({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const words = text.split(/\s+/).filter(Boolean);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const spans = Array.from(el.querySelectorAll<HTMLElement>('[data-w]'));
-    if (reducedMotion()) {
-      spans.forEach((s) => s.setAttribute('data-lit', ''));
-      return;
-    }
-    let raf = 0;
-    let lit = -1;
-    const update = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
-      const n = Math.round(p * spans.length);
-      if (n === lit) return;
-      for (let i = 0; i < spans.length; i++) spans[i].toggleAttribute('data-lit', i < n);
-      lit = n;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [text]);
+export default function CaseStudy({ entry, related, current, next }: { entry: Entry; related: RelatedLinks; current: WorkItem; next?: WorkItem }) {
+  const study = readCase(entry);
+  const [head, ...tail] = entry.title.split(/\s+[—–]\s+/);
+  const name = head.replace(/\s*\(.*\)\s*$/, '');
+  const { about, challenge, approach, outcome } = study;
 
   return (
-    <p ref={ref} className="cs-statement">
-      {words.map((w, i) => (
-        <span key={i} data-w="">
-          {w}{' '}
-        </span>
-      ))}
-    </p>
-  );
-}
-
-export default function CaseStudy({
-  entry,
-  alt,
-  doc,
-  metrics,
-  faq,
-  faqData,
-  related,
-  html,
-  back,
-  label,
-  project,
-}: {
-  entry: LiveEntry;
-  alt: string;
-  doc: StructuredDoc<RichBlock>;
-  metrics: Metric[];
-  faq?: ArticleFaqData;
-  faqData: string | null;
-  related?: RelatedLinks;
-  html?: string;
-  back: string;
-  label: string;
-  project?: CaseProject;
-}) {
-  const root = useRef<HTMLDivElement>(null);
-  const story = useRef<HTMLElement>(null);
-  const current = project?.current;
-  const items = project?.items ?? [];
-
-  const [name, descriptor] = useMemo(() => {
-    const [head, ...tail] = entry.title.split(/\s+[—–]\s+/);
-    return [head.replace(/\s*\(.*\)\s*$/, ''), tail.join(' — ') || undefined];
-  }, [entry.title]);
-
-  // The lead paragraph becomes the overview statement; numbered headings become chapters.
-  const { statement, storyDoc, minutes } = useMemo(() => {
-    const sections = shapeStory(chapterize(doc.sections), name, descriptor);
-    const leadAt = sections.findIndex((s, i) => s.kind === 'p' && s.lead && !sections.slice(0, i).some((x) => x.kind === 'h'));
-    const lead = leadAt >= 0 ? (sections[leadAt] as Extract<Section<RichBlock>, { kind: 'p' }>).c.text : undefined;
-    const rest = leadAt >= 0 ? sections.filter((_, i) => i !== leadAt) : sections;
-    const toc: TocEntry[] = rest.flatMap((s) =>
-      s.kind === 'h' && s.level === 2 && !/[:→]/.test(s.c.text) ? [{ id: s.id, title: s.c.text, num: s.num }] : [],
-    );
-    const words = countWords(sections) + (lead ? 0 : entry.summary.split(/\s+/).length);
-    return {
-      statement: lead ?? entry.summary,
-      storyDoc: { sections: rest, toc },
-      minutes: Math.max(1, Math.round(words / 220)),
-    };
-  }, [doc, entry.summary, name, descriptor]);
-
-  useCaseReveal(root, storyDoc);
-
-  const lines = current?.lineLabels ?? NONE;
-  const scope = current?.tags && !/^Design · Development · Strategy$/.test(current.tags) ? current.tags : undefined;
-  const year = current?.year ?? entry.date?.match(/\b(19|20)\d{2}\b/)?.[0];
-  const marquee = useMemo(() => {
-    const base = [name, ...lines, 'Case study'];
-    return base.join('').length < 60 ? [...base, ...base] : base;
-  }, [name, lines]);
-
-  return (
-    <div ref={root} className="cs" data-case={entry.slug}>
+    <div className="cs">
       <StageSetter page="projects" />
-      {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData }} />}
+      <CaseHero slug={entry.slug} name={name} descriptor={tail.join(' — ') || undefined} image={entry.image} alt={entry.alt || `${name} logo`} study={study} />
 
-      <CaseHero
-        slug={entry.slug}
-        name={name}
-        descriptor={descriptor}
-        summary={entry.summary}
-        image={entry.image}
-        imageSize={entry.imageSize}
-        alt={alt}
-        year={year}
-        lines={lines}
-        metrics={metrics}
-        back={back}
-        label={label}
-      />
-
-      <div className="cs-body pj-page" data-occlude>
-        {/* ── Overview ── */}
-        <section className="cs-intro" aria-label="Overview">
-          <div className="cs-intro-main">
-            <Statement text={statement} />
+      <div className="studio-content home-ink hx cs-body" data-occlude="">
+        <section className="cs-brief" aria-label="About the project">
+          <div>
+            {study.statement && <CaseStatement text={study.statement} />}
+            {about && <CaseCopy bits={about.bits} />}
           </div>
-          <aside className="cs-facts" data-reveal aria-label="Project facts">
-            <dl>
-              <div>
-                <dt>Client</dt>
-                <dd>{name}</dd>
-              </div>
-              {lines.length > 0 && (
-                <div>
-                  <dt>Services</dt>
-                  <dd className="cs-chips">
-                    {lines.map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                  </dd>
-                </div>
-              )}
-              {scope && (
-                <div>
-                  <dt>Scope</dt>
-                  <dd>{scope}</dd>
-                </div>
-              )}
-              {year && (
-                <div>
-                  <dt>Year</dt>
-                  <dd>{year}</dd>
-                </div>
-              )}
-              <div>
-                <dt>Read</dt>
-                <dd>{minutes} min</dd>
-              </div>
-            </dl>
-            <PrimaryButton href="/contact" className="mt-6">Start a similar project</PrimaryButton>
-          </aside>
+          <dl className="cs-facts">
+            {factsOf(entry, current, study.site).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
         </section>
 
-        {/* ── Results ── */}
-        {metrics.length > 0 && (
-          <section className="cs-results" aria-label="Results" data-reveal>
-            <div className="cs-results-grid" style={{ '--n': metrics.length } as CSSProperties}>
-              {metrics.map((m) => {
-                const parsed = parseMetric(m.value);
-                return (
-                  <div key={m.label} className="cs-metric">
-                    <strong>
-                      {parsed ? <CountUp end={parsed.end} prefix={parsed.prefix} suffix={parsed.suffix} duration={1.8} /> : m.value}
-                    </strong>
-                    <span className="cs-metric-label">{m.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <span className="cs-results-ring" aria-hidden="true" />
+        {(challenge || approach) && (
+          <section className="cs-pair" data-one={!challenge || !approach || undefined}>
+            {challenge && <Panel part={challenge} tone="paper" />}
+            {approach && <Panel part={approach} tone="lilac" />}
           </section>
         )}
 
-        {/* ── Story ── */}
-        <section ref={story} id="story" className="cs-story cs-story--solo" aria-label="Case study">
-          <div className="cs-content">
-            <RichContent doc={storyDoc} html={html} />
-            {faq && faq.items.length > 0 && <ArticleFaqSection faq={faq} />}
+        {study.work.length > 0 && (
+          <section className="cs-did" aria-labelledby="what-we-did">
+            <h2 id="what-we-did">What we did.</h2>
+            <CaseWork work={study.work} client={{ name, image: entry.image }} />
+          </section>
+        )}
 
-            {related && (related.service || related.posts.length > 0) && (
-              <nav className="cs-related" aria-label="Related pages" data-reveal>
-                {related.service && (
-                  <Link href={related.service.href} className="cs-related-service">
-                    <span className="micro-label">Related service</span>
-                    <strong>{related.service.title}</strong>
-                    <ArrowUpRight size={20} aria-hidden="true" />
-                  </Link>
-                )}
-                {related.posts.length > 0 && (
-                  <div className="cs-related-posts">
-                    <span className="micro-label">Related reading</span>
-                    <ul>
-                      {related.posts.map((p) => (
-                        <li key={p.href}>
-                          <Link href={p.href}>
-                            {p.title}
-                            <ArrowUpRight size={15} aria-hidden="true" />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </nav>
-            )}
-            <GalleryBackLink href={back} className="cs-backlink">
-              <ArrowLeft size={15} /> Back to all {label.toLowerCase()}
-            </GalleryBackLink>
-          </div>
-        </section>
+        {(outcome || study.delivered.length > 0) && (
+          <section className="cs-end">
+            {outcome && <div className="cs-outcome"><h2>{outcome.title}</h2><CaseCopy bits={outcome.bits} /></div>}
+            {study.delivered.map((d) => (
+              <div key={d.title} className="cs-given"><h2>{d.title}</h2><ul>{d.items.map((i) => <li key={i}>{i}</li>)}</ul></div>
+            ))}
+          </section>
+        )}
 
-        <ProjectsMarquee words={marquee} />
-        {items.length > 0 && <ProjectsCta items={items} cms={false} />}
-        {project?.next && <CaseNext next={project.next} position={((project.index + 1) % items.length) + 1} total={items.length} />}
+        {study.more.map((part) => <section key={part.title} className="cs-end"><div className="cs-outcome"><h2>{part.title}</h2><CaseCopy bits={part.bits} /></div></section>)}
+        {entry.faq && entry.faq.items.length > 0 && <section className="cs-end"><ArticleFaqSection faq={entry.faq} /></section>}
+
+        {next && <CaseNext next={next} />}
+
+        {(related.service || related.posts.length > 0) && (
+          <nav className="cs-related" aria-label="Related pages">
+            {related.service && <Link href={related.service.href}><small>Service</small>{related.service.title}<ArrowUpRight size={20} aria-hidden="true" /></Link>}
+            {related.posts.map((p) => <Link key={p.href} href={p.href}><small>Insight</small>{p.title}<ArrowUpRight size={20} aria-hidden="true" /></Link>)}
+          </nav>
+        )}
       </div>
     </div>
   );

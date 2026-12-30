@@ -12,51 +12,43 @@ import { Reveal } from '@/components/ui/Reveal';
 import CareerApplyForm from '@/components/ui/CareerApplyForm';
 import GrowCtaCard from '@/components/ui/GrowCtaCard';
 import DetailVisualCharts from './DetailVisualCharts';
-import ProjectHero from './ProjectHero';
 import { dims } from '@/lib/dims';
 import ArticleFaqSection from './ArticleFaqSection';
 import type { ArticleFaqData } from '@/lib/cms/schema';
 import { GalleryBackLink } from '@/components/transition/ProjectTransition';
 import type { RelatedLinks } from '@/lib/related';
-import CaseStudy, { type CaseProject } from '@/components/case-study/CaseStudy';
 import { PrimaryButton } from '@/components/ui/SiteButton';
 import { CAREERS_OPEN } from '@/lib/content';
 
-export default function DetailPage({ entry, page, back, label, related, project }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks; project?: CaseProject }) {
+export default function DetailPage({ entry, page, back, label, related }: { entry: LiveEntry; page: PageKey; back: string; label: string; related?: RelatedLinks }) {
   const isJob = back === '/careers';
   const unifiedLayout = page === 'services' || page === 'blog' || isJob;
   const chartKind = isJob ? 'careers' : page === 'services' ? 'services' : 'blog';
   const destination = isJob ? '#apply' : '/contact';
   const cta = isJob ? 'Apply for this role' : 'Let’s talk about your project';
-  const { metrics, blocks } = useMemo(() => {
-    const metrics: { value: string; label: string }[] = [];
-    if (back === '/projects') { for (let i = 0; i < 4; i += 2) { if (/^[0-9#]/.test(entry.blocks[i]?.text || '') && entry.blocks[i + 1]) metrics.push({ value: entry.blocks[i].text, label: entry.blocks[i + 1].text }); } }
-    const metricText = new Set(metrics.flatMap(m => [m.value, m.label]));
-    const blocks = entry.blocks.map((b, i) => ({ ...b, i })).filter(b => !['p', 'h2', 'h3', 'h4', 'h5'].includes(b.type) || (!metricText.has(b.text) && b.text !== entry.summary && b.text !== 'Visit our events page'));
-    return { metrics, blocks };
-  }, [entry.blocks, entry.summary, back]);
+  const blocks = useMemo(
+    () => entry.blocks.map((b, i) => ({ ...b, i })).filter(b => !['p', 'h2', 'h3', 'h4', 'h5'].includes(b.type) || (b.text !== entry.summary && b.text !== 'Visit our events page')),
+    [entry.blocks, entry.summary],
+  );
   const faq = 'faq' in entry ? (entry.faq as ArticleFaqData | undefined) : undefined;
   const faqItems = (faq?.items ?? []).filter((it) => it.title.trim() && it.body.trim());
   // FAQ structured data covers FAQ blocks inside the body and the article's own FAQ section.
   const faqData = faqJsonLd(faqItems.length ? [...blocks, { type: 'faqs', text: faq!.heading, items: faqItems }] : blocks);
   const altText = 'alt' in entry && typeof entry.alt === 'string' ? entry.alt : entry.title;
-  const projectHero = page === 'projects' && Boolean(entry.image);
   const body = useRef<HTMLDivElement>(null);
   const html = 'html' in entry ? (entry.html as string | undefined) : undefined;
   // Auto-layout: the copy is read for lists, facts, steps, quotes… (lib/cms/structure).
   // Its HTML arrives sanitized from the server (lib/cms/safe-html.ts).
   const doc = useMemo(() => structureEntry(blocks, html), [blocks, html]);
 
-  // Case-study content rises into the expanded page block by block as it scrolls in.
+  // Content rises into the page block by block as it scrolls in.
   useEffect(() => {
     const root = body.current;
     if (!root) return;
     const { gsap, ScrollTrigger } = ensureGsap();
     const ctx = gsap.context(() => {
       const items = root.querySelectorAll<HTMLElement>(
-        projectHero
-          ? '.detail-aside, .project-metrics > div, .rich-copy > *, .detail-end > *'
-          : '.rx-cards > *, .rx-prose-card, .rx-visual-card, .rx-stats > *, .rx-steps > li, .rx-quotes > *, .rx-checklist, .rx-facts, .rx-note, .rx-callout, .rx-heading--num',
+        '.rx-cards > *, .rx-prose-card, .rx-visual-card, .rx-stats > *, .rx-steps > li, .rx-quotes > *, .rx-checklist, .rx-facts, .rx-note, .rx-callout, .rx-heading--num',
       );
       gsap.set(items, { y: 56, autoAlpha: 0 });
       ScrollTrigger.batch(items, {
@@ -66,26 +58,8 @@ export default function DetailPage({ entry, page, back, label, related, project 
       });
     }, root);
     return () => ctx.revert();
-  }, [projectHero, entry.slug, doc]);
-  // Project case studies have their own cinematic template (it keeps the card → hero transition's end frame).
-  if (projectHero) {
-    return (
-      <CaseStudy
-        entry={entry}
-        alt={altText}
-        doc={doc}
-        metrics={metrics}
-        faq={faq}
-        faqData={faqData}
-        related={related}
-        html={html}
-        back={back}
-        label={label}
-        project={project}
-      />
-    );
-  }
-  return <><StageSetter page={page} />{projectHero && <ProjectHero slug={entry.slug} title={entry.title} summary={entry.summary} category={entry.category} date={entry.date} image={entry.image} imageSize={entry.imageSize} alt={altText} back={back} label={label} />}<div ref={body} className={projectHero ? 'project-detail-body' : 'ink-surface'} {...(projectHero ? { 'data-light-surface': '' } : {})}>{!projectHero && <header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{unifiedLayout ? (
+  }, [entry.slug, doc]);
+  return <><StageSetter page={page} /><div ref={body} className="ink-surface"><header className="detail-header"><GalleryBackLink href={back} className="text-link"><ArrowLeft size={15} /> {label}</GalleryBackLink>{unifiedLayout ? (
     <div className={`detail-header-grid mt-6${isJob ? ' detail-header-grid--solo' : ''}`}>
       <div className="detail-header-main">
         <Reveal>
@@ -118,9 +92,9 @@ export default function DetailPage({ entry, page, back, label, related, project 
     </div>
   ) : (
     <Reveal><h1 data-cms-entry="title">{entry.title}</h1><p className="micro-label">{entry.category}{entry.date && ` / ${entry.date}`}</p><p data-cms-entry="summary" className="detail-deck mt-7">{entry.summary}</p></Reveal>
-  )}</header>}
-    <div className={`detail-layout${projectHero ? ' detail-layout--after-hero' : ''}${unifiedLayout ? ' detail-layout--centered' : ''}`}>{!unifiedLayout && <aside className="detail-aside"><span className="micro-label">{label}</span><p>Ideas, expertise and a shared ambition.<br />Thinklab Digital Solutions.</p><Link href={destination}>{cta}<ArrowUpRight size={16} /></Link><GalleryBackLink href={back}>Explore more<ArrowUpRight size={16} /></GalleryBackLink></aside>}<article>
-      {entry.image && !projectHero && (
+  )}</header>
+    <div className={`detail-layout${unifiedLayout ? ' detail-layout--centered' : ''}`}>{!unifiedLayout && <aside className="detail-aside"><span className="micro-label">{label}</span><p>Ideas, expertise and a shared ambition.<br />Thinklab Digital Solutions.</p><Link href={destination}>{cta}<ArrowUpRight size={16} /></Link><GalleryBackLink href={back}>Explore more<ArrowUpRight size={16} /></GalleryBackLink></aside>}<article>
+      {entry.image && (
         <div data-cms-entry="image" className="detail-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -133,7 +107,6 @@ export default function DetailPage({ entry, page, back, label, related, project 
           />
         </div>
       )}
-      {metrics.length > 0 && <div className="project-metrics">{metrics.map(m => <div key={m.label}><strong>{m.value}</strong><span>{m.label}</span></div>)}</div>}
       {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData }} />}
       {unifiedLayout && <DetailVisualCharts doc={doc} kind={chartKind} title={entry.title} category={entry.category} />}
       <RichContent doc={doc} html={html} cardProse={unifiedLayout} />

@@ -31,6 +31,7 @@ import {
 } from 'react';
 import type * as THREE_NS from 'three';
 import { gsap } from '@/lib/gsap';
+import { logoMark, markShape } from '@/lib/logo-marks';
 import { hasWebGL } from '@/components/experience/WebGLGate';
 import {
   CAM_Z,
@@ -78,14 +79,6 @@ const PAGE_BG = '#f0f0e9'; // gallery page colour the bent cards fade into
 const FOG_RGB = '240, 240, 233';
 const CARD_INSET: Insets = { top: CARD_PAD, right: CARD_PAD, bottom: CARD_PAD, left: CARD_PAD };
 const ZERO_INSET: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
-// Must mirror .project-hero .ph-logo in globals.css
-const heroInset = (cover?: boolean): Insets =>
-  cover
-    ? ZERO_INSET
-    : window.innerWidth < 768
-      ? { top: 0.16, right: 0.12, bottom: 0.52, left: 0.12 }
-      : { top: 0.16, right: 0.3, bottom: 0.46, left: 0.3 };
-
 // clientWidth excludes a classic (Windows/Linux) scrollbar, matching fixed/100%-wide boxes;
 // on macOS/iOS overlay scrollbars it equals innerWidth. Keeps every frame identical across OSes.
 const viewport = (): Box => ({
@@ -126,6 +119,23 @@ const scaleBox = (b: Box, s: number): Box => ({
   w: b.w * s,
   h: b.h * s,
 });
+/**
+ * Where the logo's file lies in the opening of a project page: placed so that the logo itself, without
+ * the empty space around it, fills `.cs-hero-logo` in case-study.css, which these numbers mirror.
+ */
+const heroInset = (src?: string): Insets => {
+  const vp = viewport();
+  const frame = vp.w <= 900 ? { top: 0.18, right: 0.15, bottom: 0.54, left: 0.15 } : { top: 0.17, right: 0.3, bottom: 0.46, left: 0.3 };
+  const mark = logoMark(src);
+  if (!mark) return frame;
+  const [l, t, r, b] = mark.box;
+  const at = contain(inset(vp, frame), markShape(mark));
+  const w = at.w / (r - l);
+  const h = at.h / (b - t);
+  const x = at.x - w * l;
+  const y = at.y - h * t;
+  return { top: y / vp.h, left: x / vp.w, bottom: 1 - (y + h) / vp.h, right: 1 - (x + w) / vp.w };
+};
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpInsets = (a: Insets, b: Insets, t: number): Insets => ({
   top: lerp(a.top, b.top, t),
@@ -356,11 +366,11 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
     u.uRadius.value = lerp(m.radius, 0, t);
     u.uBorder.value = 1 - t;
     u.uCover.value = m.cover ? 1 : 0;
-    u.uScrim.value = m.cover ? t : 0;
-    (u.uBg.value as THREE_NS.Color).set(m.cover || m.dark ? '#120d21' : '#ffffff');
+    u.uScrim.value = 0;
+    (u.uBg.value as THREE_NS.Color).set(m.cover ? '#120d21' : m.dark ? logoMark(m.logo?.src)?.bg ?? '#120d21' : '#ffffff');
     u.uScale.value = lerp(m.logoScale, 1, t);
     (u.uMesh.value as THREE_NS.Vector2).set(w, h);
-    const ins = lerpInsets(m.inset, heroInset(m.cover), t);
+    const ins = lerpInsets(m.inset, heroInset(m.logo?.src), t);
     (u.uIns.value as THREE_NS.Vector4).set(ins.top, ins.right, ins.bottom, ins.left);
     if (m.logo?.tex) {
       u.uTex.value = m.logo.tex;
@@ -378,7 +388,7 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
     const node = panel.current;
     const img = logoImg.current;
     if (!node) return;
-    node.style.background = m.cover ? '#0a0714' : m.dark ? '#120d21' : '#ffffff';
+    node.style.background = m.cover ? '#120d21' : m.dark ? logoMark(m.logo?.src)?.bg ?? '#120d21' : '#ffffff';
     const { card } = m;
     const vp = viewport();
     const x = lerp(card.x, 0, t);
@@ -408,20 +418,16 @@ export default function ProjectTransitionProvider({ children }: { children: Reac
     if (fog.current) {
       const aTop = 0.85 * kTop * u;
       const aBot = 0.85 * kBot * u;
-      if (m.cover && t > 0.002) {
-        fog.current.style.background = `linear-gradient(180deg, rgba(10,7,20,${(0.45 * t).toFixed(3)}) 0%, rgba(10,7,20,${(0.12 * t).toFixed(3)}) 38%, rgba(10,7,20,${(0.72 * t).toFixed(3)}) 72%, rgba(10,7,20,${(0.92 * t).toFixed(3)}) 100%)`;
-      } else {
-        fog.current.style.background =
-          aTop + aBot > 0.002
-            ? `linear-gradient(to bottom, rgba(${FOG_RGB}, ${aTop}) ${y}px, rgba(${FOG_RGB}, ${aBot}) ${y + h}px)`
-            : 'none';
-      }
+      fog.current.style.background =
+        aTop + aBot > 0.002
+          ? `linear-gradient(to bottom, rgba(${FOG_RGB}, ${aTop}) ${y}px, rgba(${FOG_RGB}, ${aBot}) ${y + h}px)`
+          : 'none';
     }
 
     if (img && m.logo) {
       const fit = m.cover ? coverRect : contain;
       const from = scaleBox(fit(inset(card, m.inset), m.logo.aspect), m.logoScale);
-      const to = fit(inset(vp, heroInset(m.cover)), m.logo.aspect);
+      const to = fit(inset(vp, heroInset(m.logo.src)), m.logo.aspect);
       // Laid out once at hero size and only ever scaled down → crisp at rest.
       img.style.objectFit = m.cover ? 'cover' : 'contain';
       img.style.width = `${to.w}px`;

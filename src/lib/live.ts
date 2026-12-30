@@ -27,7 +27,7 @@ const projectTags: Record<string, string> = {
   'avocado-brownies': 'Food & beverage · Digital marketing',
   'bliss-valley': 'Real estate · Digital marketing',
   'bhaskara-homes-by-pvr-group': 'Real estate · Digital marketing',
-  'reform-studios': 'Architecture · Digital marketing',
+  'reform-studios': 'Fitness · Digital marketing',
   impactgrad: 'Website development · Digital strategy',
   clarins: 'Brand strategy · Customer engagement',
 };

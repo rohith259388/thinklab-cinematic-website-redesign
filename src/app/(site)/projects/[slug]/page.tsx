@@ -4,7 +4,8 @@ import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { entries, databaseDown, resolveRedirect } from "@/lib/cms/public";
 import { withSafeHtml } from '@/lib/cms/safe-html';
 import { relatedLinks } from '@/lib/related';
-import DetailPage from "@/components/content/DetailPage";
+import CaseStudy from "@/components/case-study/CaseStudy";
+import "@/components/home/home-sections.css";
 import { stripBrandSuffix, breadcrumbSchema, pickTitle, DESCRIPTION_OVERRIDES } from "@/lib/seo";
 import { toProjectCard } from "@/lib/live";
 import { toWorkItem } from "@/components/projects/data";
@@ -49,7 +50,7 @@ export default async function Page({ params }: Props) {
     notFound();
   }
   if (entry.archive) redirect(entry.source);
-  // The case study's facts, "Next project" and the closing logo orbit come from the project list.
+  // The case study's facts and "Next project" come from the project list.
   const items = all.filter((e) => !e.archive).map((e) => toWorkItem(toProjectCard(e), e.date));
   const index = items.findIndex((i) => i.slug === slug);
   const current = index >= 0 ? items[index] : toWorkItem(toProjectCard(entry), entry.date);
@@ -68,14 +69,7 @@ export default async function Page({ params }: Props) {
           ),
         }}
       />
-      <DetailPage
-        entry={withSafeHtml(entry)}
-        related={await relatedLinks('projects', entry)}
-        page="projects"
-        back="/projects"
-        label="Projects"
-        project={{ current, next, items, index: Math.max(index, 0) }}
-      />
+      <CaseStudy entry={withSafeHtml(entry)} related={await relatedLinks('projects', entry)} current={current} next={next} />
     </CmsPage>
   );
 }
