@@ -4,7 +4,7 @@ import * as THREE from 'three';
  * Shared shader uniforms — imported directly by materials.
  *
  * Kept out of '@/lib/motion' on purpose: motion.ts is imported by always-loaded UI
- * (IntroLoader, ExperienceShell, StageSetter, HomeJourney), and importing three.js
+ * (IntroLoader, ExperienceShell, StageSetter, HomeHero), and importing three.js
  * there pulled the whole library into every page's initial bundle. Only the
  * lazily-loaded WebGL scene imports this file.
  */

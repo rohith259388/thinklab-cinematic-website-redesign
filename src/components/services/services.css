@@ -29,7 +29,7 @@
 
 /* ── 2. Services: one at a time ── */
 .sv-show { position: relative; margin-top: clamp(16px, 3vw, 52px); }
-.sv #services { position: absolute; top: 70px; scroll-margin-top: 0; }
+.sv-show #services { position: absolute; top: 70px; scroll-margin-top: 0; }
 
 .sv-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 0 var(--gutter); }
 .sv-top p { text-wrap: balance; max-width: 19em; padding-bottom: .35em; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.45; color: #34352f; }
@@ -58,7 +58,7 @@
 
 /* The section holds still while the services change: the scroll itself pulls each photo up over the last */
 @media (min-height: 540px) {
-  .sv-show { height: calc(100svh + 6.34 * var(--step)); view-timeline: --sv-show block; }
+  .sv-show { height: calc(100svh + var(--lengths) * var(--step)); view-timeline: --sv-show block; }
   .sv-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
   .sv-list { touch-action: pan-y; }
   .sv-list > li { position: absolute; inset: 0; pointer-events: none; }

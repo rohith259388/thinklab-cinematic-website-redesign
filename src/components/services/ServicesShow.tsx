@@ -1,24 +1,26 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CmsText } from '@/components/cms/Canvas';
 import { SERVICES } from '@/lib/content';
 import { SHOW } from './show';
 
-const ITEMS = SERVICES.map((s) => ({ ...s, ...SHOW[s.id], title: s.title.replace('Workflow/AI', 'Workflow & AI') }));
+const ALL = SERVICES.map((s) => ({ ...s, ...SHOW[s.id], title: s.title.replace('Workflow/AI', 'Workflow & AI') }));
 
 /** Of each service's share of the scroll, how much it simply stays on screen before the next rises. */
 const REST = 0.34;
-/** The scroll in service-lengths; the last service only rests. */
-const LENGTHS = ITEMS.length - 1 + REST;
 
 /**
- * The seven services, one at a time: the section holds still while each photo is pulled up over
+ * The services, one at a time: the section holds still while each photo is pulled up over
  * the last one by the scroll itself; the words and the heading's last word follow. On touch screens a sideways swipe does the same.
+ * The home page shows the first few (`limit`) with a button to the rest (`cta`).
  */
-export default function ServicesShow() {
+export default function ServicesShow({ limit, cta }: { limit?: number; cta?: ReactNode }) {
+  const items = ALL.slice(0, limit);
+  /** The scroll in service-lengths; the last service only rests. */
+  const lengths = items.length - 1 + REST;
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const touch = useRef({ x: 0, y: 0 });
@@ -38,9 +40,9 @@ export default function ServicesShow() {
     const sync = () => {
       raf = 0;
       const run = travel();
-      const last = ITEMS.length - 1;
+      const last = Math.floor(lengths);
       if (run > 1) {
-        const at = Math.min(LENGTHS, Math.max(0, (-root.current!.getBoundingClientRect().top / run) * LENGTHS));
+        const at = Math.min(lengths, Math.max(0, (-root.current!.getBoundingClientRect().top / run) * lengths));
         const i = Math.min(last, Math.floor(at));
         const rise = i === last ? 0 : Math.min(1, Math.max(0, (at - i - REST) / (1 - REST)));
         [...ul.children].forEach((li, n) => (li as HTMLElement).style.setProperty('--rise', String(n <= i ? 1 : n === i + 1 ? rise : 0)));
@@ -62,7 +64,7 @@ export default function ServicesShow() {
       window.removeEventListener('resize', schedule);
       ul.removeEventListener('scroll', schedule);
     };
-  }, []);
+  }, [lengths]);
 
   /** Scrolls the page to a service: when it is tabbed to, or swiped to. */
   const show = (i: number, glide = false) => {
@@ -70,14 +72,14 @@ export default function ServicesShow() {
     if (run <= 1 || i === active) return;
     requestAnimationFrame(() => {
       if (!root.current) return;
-      const top = window.scrollY + root.current.getBoundingClientRect().top + ((i + REST / 3) / LENGTHS) * run;
+      const top = window.scrollY + root.current.getBoundingClientRect().top + ((i + REST / 3) / lengths) * run;
       if (window.__lenis) window.__lenis.scrollTo(top, glide ? { duration: 1.1, force: true } : { immediate: true, force: true });
       else window.scrollTo({ top, behavior: glide ? 'smooth' : 'instant' });
     });
   };
 
   return (
-    <section ref={root} className="sv-show" aria-label="Our services">
+    <section ref={root} className="sv-show" style={{ '--lengths': lengths } as CSSProperties} aria-label="Our services">
       <span id="services" aria-hidden="true" />
       <div className="sv-stage">
         <header className="sv-top">
@@ -86,11 +88,14 @@ export default function ServicesShow() {
             <span className="sv-do" aria-hidden="true">
               We do{' '}
               <span className="sv-word">
-                {ITEMS.map((s, i) => <span key={s.id} data-at={i === active ? 'now' : i < active ? 'past' : 'next'}>{s.word}</span>)}
+                {items.map((s, i) => <span key={s.id} data-at={i === active ? 'now' : i < active ? 'past' : 'next'}>{s.word}</span>)}
               </span>
             </span>
           </h2>
-          <p><CmsText field="services.list.body">Pick one, or let them work together. One team looks after all of it.</CmsText></p>
+          <div className="sv-aside">
+            <p><CmsText field="services.list.body">Pick one, or let them work together. One team looks after all of it.</CmsText></p>
+            {cta}
+          </div>
         </header>
 
         <ul
@@ -100,10 +105,10 @@ export default function ServicesShow() {
           onTouchEnd={(e) => {
             const x = e.changedTouches[0].clientX - touch.current.x;
             const y = e.changedTouches[0].clientY - touch.current.y;
-            if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.5) show(Math.min(ITEMS.length - 1, Math.max(0, active - Math.sign(x))), true);
+            if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.5) show(Math.min(items.length - 1, Math.max(0, active - Math.sign(x))), true);
           }}
         >
-          {ITEMS.map((s, i) => (
+          {items.map((s, i) => (
             <li key={s.id} data-at={i === active ? 'now' : i < active ? 'past' : 'next'} style={{ '--at': s.at, '--rise': i ? 0 : 1, zIndex: i } as CSSProperties}>
               <Link href={`/services/${s.id}`} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) show(i); }}>
                 <span className="sv-photo">

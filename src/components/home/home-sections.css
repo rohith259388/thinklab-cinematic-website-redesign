@@ -2,7 +2,7 @@
    One idea, light through glass, and a different composition for every section.
    Site colours only: void #050505, night #15141b, paper #f0f0e9 / #fcfcf7, ink #20211f,
    soft black #34352f, lilac #c5b0ff, violet #644be2, greys #bdbbc4 / #9a97a8.
-   The opening (HomeJourney) is styled in globals.css · .hx = everything below it · motion is at the end. */
+   The opening (HomeHero) is styled in globals.css · .hx = everything below it · motion is at the end. */
 
 .hx {
   --gutter: clamp(20px, 5vw, 84px);
@@ -41,7 +41,8 @@
   padding-bottom: 0;
 }
 
-.journey + .hx {
+.home-hero + .hx {
+  display: flow-root;
   z-index: 2;
   border-radius: 40px 40px 0 0;
 }
@@ -123,6 +124,30 @@
 
 .hx .hx-disc {
   border-color: rgba(32, 33, 31, .3);
+}
+
+/* ── Services: the Services page's section (services.css), with less scrolling per service here ── */
+@media (min-height: 540px) {
+  .home-hero + .hx .sv-show {
+    --step: 56svh;
+  }
+}
+
+.sv-aside .hero-cta {
+  margin: clamp(4px, 1svh, 12px) 0 0;
+}
+
+/* Upright screens: the button sits under the service, always on screen. */
+@media (min-height: 540px) and (orientation: portrait) {
+  .home-hero + .hx .sv-stage {
+    padding-bottom: 84px;
+  }
+
+  .home-hero + .hx .sv-aside {
+    position: absolute;
+    bottom: 18px;
+    left: var(--gutter);
+  }
 }
 
 /* ── 1. How we work: stepped columns under numerals cut from the silk ── */

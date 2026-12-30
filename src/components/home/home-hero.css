@@ -1,0 +1,46 @@
+/* ── Home opening over the bulb, then the company name joined to the services section (HomeHero) ── */
+.home-hero {
+  position: relative;
+}
+
+.home-hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.home-name {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30svh 0 clamp(56px, 13svh, 120px); /* the first words fade within the top part */
+  text-align: center;
+  color: #fcfcf7;
+  text-shadow: 0 2px 28px rgba(5, 5, 10, .85);
+  pointer-events: none;
+}
+
+.home-name-kicker {
+  font-size: 12px;
+  letter-spacing: .22em;
+}
+
+.home-name-title {
+  margin-top: 16px;
+  padding: 0 20px;
+  font-size: clamp(42px, 6.4vw, 112px);
+  line-height: 1;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.home-name-cta {
+  margin-top: 30px;
+  text-shadow: none;
+}
+
+.home-name-cta a {
+  pointer-events: auto;
+}

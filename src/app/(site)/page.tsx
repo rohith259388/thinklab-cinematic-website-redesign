@@ -13,13 +13,15 @@ import {
 } from "@/lib/content";
 import GrowBanner from "@/components/ui/GrowBanner";
 import StageSetter from "@/components/experience/StageSetter";
-import HomeJourney from "@/components/home/HomeJourney";
+import HomeHero from "@/components/home/HomeHero";
+import ServicesShow from "@/components/services/ServicesShow";
 import ContactBook from "@/components/home/ContactBook";
 import InsightsBento from "@/components/home/InsightsBento";
 import { entries, siteContent } from "@/lib/cms/public";
 import { CmsText } from "@/components/cms/Canvas";
 import { Reveal, SplitWords } from "@/components/ui/Reveal";
 import "@/components/home/home-sections.css";
+import "@/components/services/services.css";
 
 const ProjectBendGallery = dynamic(() => import("@/components/home/ProjectBendGallery"), {
   loading: () => <Loader minHeight={500} />,
@@ -101,9 +103,19 @@ export default async function HomePage() {
             }}
           />
           {/* 1. HERO SECTION */}
-          <HomeJourney />
+          <HomeHero />
 
           <div className="studio-content home-ink hx">
+            {/* SERVICES — the Services page's section, with the first four */}
+            <ServicesShow
+              limit={4}
+              cta={
+                <PrimaryButton href="/services">
+                  <CmsText field="home.services.cta">View All Services</CmsText>
+                </PrimaryButton>
+              }
+            />
+
             {/* 1. HOW WE WORK — three stepped columns under numerals cut out of light */}
             <section className="hx-process section-pad">
               <header className="hx-process-intro">
