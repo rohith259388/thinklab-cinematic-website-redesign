@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { BRAND } from '@/lib/content';
 import ServiceWorker from '@/components/ui/ServiceWorker';
+import InlineScript from '@/components/ui/InlineScript';
 
 // League Spartan is the one typeface for the whole site: headings, body and the small
 // uppercase labels (--font-grotesk and --font-plex point at it too, see globals.css).
@@ -146,9 +147,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           the animated intro plays. IntroLoader.tsx checks the same class and finishes
           immediately (no scroll lock, no wait) when it's absent.
         */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{
+        <InlineScript
+          html={`(function(){try{
               // A reload must not restore a mid-page scroll before the scroll-driven scenes
               // exist: the hero's pieces would show half-placed until JS caught up. Start at the top.
               if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -157,8 +157,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               if (sessionStorage.getItem('thinklab-intro-seen')) return;
               document.documentElement.classList.add('js');
               sessionStorage.setItem('thinklab-intro-seen', '1');
-            } catch (e) {}})()`,
-          }}
+            } catch (e) {}})()`}
         />
         <script
           type="application/ld+json"
