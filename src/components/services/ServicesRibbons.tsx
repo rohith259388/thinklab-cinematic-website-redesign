@@ -20,7 +20,7 @@ const CORD = 9;
 const TONES = ['197,176,255', '160,136,246', '122,97,234', '100,75,226', '72,48,178'];
 
 /**
- * "Every service. One team." as a picture: seven silk ribbons, one per service, sweep in from
+ * The services as a picture: seven silk ribbons, one per service, sweep in from
  * both sides and join into one that ends at the button. Drawn on a canvas behind the hero.
  */
 export default function ServicesRibbons({ count = FROM.length, seed = 0 }: { count?: number; seed?: number }) {

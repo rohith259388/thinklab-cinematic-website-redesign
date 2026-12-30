@@ -1,0 +1,92 @@
+/* ── A service's solutions ──────────────────────────────────────
+   Three or four panels; the open one is wide and dark, and plays its film. */
+.so { display: grid; grid-template-columns: var(--cols); gap: clamp(10px, 1.1vw, 18px); height: clamp(520px, 68svh, 700px); transition: grid-template-columns .8s var(--ease); }
+.so { --still: 16.4vw; }
+.so:not(:has(> li:nth-child(4))) { --still: 20.4vw; }
+.so > li { min-width: 0; }
+.so-rise { height: 100%; }
+.so-panel { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: clamp(20px, 1.9vw, 34px); overflow: hidden; border-radius: clamp(24px, 2.2vw, 34px); background: #fcfcf7; color: #20211f; transition: color .4s; }
+/* The dark sheet rises from the foot of the panel */
+.so-panel::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: #0c0918; clip-path: inset(100% 0 0 0); transition: clip-path .8s var(--ease); }
+.so-panel[data-open] { color: #fcfcf7; }
+.so-panel[data-open]::before { clip-path: inset(0); }
+
+/* The still and the film share one box, so the light only seems to dim */
+.so-film { position: absolute; top: 50%; left: 50%; z-index: -1; width: var(--still); aspect-ratio: 4 / 3; translate: -50% -62%; pointer-events: none; transition: width .8s var(--ease), top .8s var(--ease), translate .8s var(--ease); }
+.so-panel[data-open] .so-film { top: 0; width: min(37.6vw, 56svh); translate: -50% 0; }
+.so-film > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.so-film img { transition: opacity .35s .15s; }
+.so-film video { opacity: 0; mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent), linear-gradient(transparent, #000 7% 88%, transparent); mask-composite: intersect; transition: opacity .35s; }
+.so-panel[data-open] .so-film img { opacity: 0; }
+.so-panel[data-open] .so-film video { opacity: 1; transition: opacity .45s .12s; }
+
+.hx.sd .so h3 { font-size: clamp(25px, 2.3vw, 44px); line-height: 1.02; letter-spacing: -.05em; }
+/* Names too long for a closed panel at the usual size */
+.hx.sd .so[data-long] h3 { font-size: clamp(20px, 1.8vw, 36px); }
+.so h3 button { display: block; width: 100%; text-align: left; letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
+.so h3 button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.so h3 button:focus-visible { outline: 0; }
+.so-panel:has(button:focus-visible) { outline: 3px solid #644be2; outline-offset: 4px; }
+.so h3 span { display: block; }
+.so h3 span + span { color: #85828f; transition: color .4s; }
+.so-panel[data-open] h3 span + span { color: #c5b0ff; }
+
+/* Words keep one width, so nothing re-wraps while a panel opens */
+.so-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .8s var(--ease), visibility 0s .8s; }
+.so-panel[data-open] .so-more { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .8s var(--ease), visibility 0s; }
+.so-more > div { width: clamp(320px, 29vw, 470px); min-height: 0; overflow: hidden; }
+.so-more p { padding-top: 14px; font-size: 17px; line-height: 1.5; color: #dcdae4; text-wrap: pretty; }
+.so-more a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 0; font-size: 17px; color: #fcfcf7; transition: color .3s; }
+.so-more a:hover { color: #c5b0ff; }
+.so-more a svg { transition: translate .3s var(--ease); }
+.so-more a:hover svg { translate: 3px -3px; }
+.so-more a:focus-visible { outline: 2px solid #c5b0ff; outline-offset: -2px; border-radius: 8px; }
+
+/* ── Tablets and phones: a stack that folds ── */
+@media (max-width: 1099px) {
+  .so { grid-template-columns: minmax(0, 1fr); height: auto; transition: none; }
+  .so-panel { height: auto; padding: 22px; scroll-margin-top: 100px; }
+  /* The film sits above the words and folds away with them */
+  .so { --film: min(100vw - var(--gutter) * 2, 480px); }
+  .so-panel, .so-panel[data-open] { transition: color .4s, padding-top .8s var(--ease); }
+  .so-panel[data-open] { padding-top: calc(var(--film) * .75); }
+  .so-film, .so-panel[data-open] .so-film { top: 0; width: var(--film); translate: -50% 0; transition: none; }
+  .so-panel:not([data-open]) .so-film { visibility: hidden; }
+  .hx.sd .so h3, .hx.sd .so[data-long] h3 { font-size: clamp(25px, 4vw, 34px); }
+  .so h3 button { min-height: 44px; white-space: normal; }
+  .so h3 span { display: inline; }
+  .so-more > div { width: auto; max-width: 560px; }
+}
+
+.so-marks { display: none; }
+
+/* ── Phones: cards to swipe through, all as tall as the tallest ── */
+@media (max-width: 700px) {
+  .so { --film: calc(100vw - var(--gutter) * 2 - 26px); display: flex; gap: 12px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .so::-webkit-scrollbar { display: none; }
+  .so > li { flex: 0 0 var(--film); scroll-snap-align: start; scroll-snap-stop: always; }
+  /* Cards off to the side are ready before they are swiped to */
+  .so .so-rise { transform: none !important; }
+  .so-panel, .so-panel[data-open] { justify-content: flex-start; height: 100%; padding: calc(var(--film) * .75 + 4px) 22px 16px; border-radius: 28px; color: #fcfcf7; transition: none; }
+  .so-panel::before { clip-path: none; }
+  .so-panel:not([data-open]) .so-film { visibility: visible; }
+  .so-film img { display: none; }
+  .so-film video, .so-panel[data-open] .so-film video { opacity: 1; transition: none; }
+  .hx.sd .so h3, .hx.sd .so[data-long] h3 { font-size: clamp(25px, 7.4vw, 32px); }
+  .so h3 button { min-height: 0; }
+  .so h3 span + span { color: #c5b0ff; }
+  .so-more, .so-panel[data-open] .so-more { flex: 1; grid-template-rows: 1fr; visibility: visible; transition: none; }
+  .so-more > div { display: flex; flex-direction: column; }
+  .so-more p { padding-top: 10px; }
+  /* Links line up along the foot of the cards */
+  .so-more a { width: fit-content; min-height: 44px; margin-top: auto; padding: 12px 0 8px; }
+
+  .so-marks { display: flex; justify-content: center; margin-top: 6px; }
+  .so-marks button { display: grid; place-items: center; width: 40px; height: 44px; }
+  .so-marks button::before { content: ""; width: 28px; height: 4px; border-radius: 4px; background: rgb(32 33 31 / .16); transition: background-color .3s, transform .4s var(--ease); }
+  .so-marks [aria-current]::before { background: #644be2; transform: scaleX(1.14); }
+  .so-marks button:focus-visible { outline: 3px solid #644be2; outline-offset: -4px; border-radius: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so, .so *, .so *::before { transition: none !important; }
+}

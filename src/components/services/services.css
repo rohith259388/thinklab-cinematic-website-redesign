@@ -7,7 +7,7 @@
 
 /* ── 1. Opening: ribbons from both sides join into one, ending at the button ── */
 .sv .sv-open { position: relative; display: flex; flex-direction: column; align-items: center; min-height: min(100svh, 1080px); padding-top: clamp(104px, 15svh, 168px); padding-bottom: clamp(20px, 3.6svh, 40px); overflow: clip; text-align: center; }
-.sv .sv-open h1 { position: relative; z-index: 1; font-size: min((100vw - var(--gutter) * 2) / 8.9, 24svh, 210px); font-weight: 400; line-height: .98; letter-spacing: -.068em; white-space: nowrap; }
+.sv .sv-open h1 { position: relative; z-index: 1; font-size: min((100vw - var(--gutter) * 2) / 11.6, 24svh, 210px); font-weight: 400; line-height: .98; letter-spacing: -.068em; white-space: nowrap; }
 .sv-accent { color: #644be2; }
 .sv-ribbons { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (max-height: 480px) { .sv-ribbons { display: none; } }
@@ -156,7 +156,7 @@
 
 /* ── Phones and upright tablets ── */
 @media (max-width: 700px), (max-width: 1000px) and (orientation: portrait) {
-  .sv .sv-open h1 { font-size: min((100vw - var(--gutter) * 2) / 4.95, 13svh); }
+  .sv .sv-open h1 { font-size: min((100vw - var(--gutter) * 2) / 7, 13svh); }
   .sv .sv-open h1 > span { display: block; }
   .sv-clients { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-inline: calc(var(--gutter) * -1); text-align: center; }
   .sv-clients p { max-width: none; }

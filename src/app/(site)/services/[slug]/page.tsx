@@ -6,6 +6,7 @@ import { entries, resolveRedirect } from '@/lib/cms/public';
 import { clientLogo, SERVICE_PROJECTS, type ServiceProject } from '@/lib/landing-pages';
 import { relatedLinks } from '@/lib/related';
 import ServicePage from '@/components/services/ServicePage';
+import StrategicPlanningCards from '@/components/landing/StrategicPlanningCards';
 import { BRAND } from '@/lib/content';
 import { normalizeTitle } from '@/lib/seo';
 
@@ -57,9 +58,17 @@ async function serviceProjects(slug: string): Promise<{ matched: boolean; items:
     items: list.map((c) => {
       // CMS-only projects carry the generic tag line; their category ("Legal Services | Australia") says more.
       const generic = c.tags === 'Design · Development · Strategy' && c.category && c.category !== 'Selected work';
-      return { slug: c.slug, title: c.title, href: c.href, tags: generic ? c.category : c.tags, ...clientLogo(c.slug, c.image) };
+      return { slug: c.slug, title: c.title, href: c.href, tags: generic ? c.category : c.tags, summary: c.summary, ...clientLogo(c.slug, c.image) };
     }),
   };
+}
+/** The service's related articles with their covers. */
+async function insightsFor(entry: Parameters<typeof relatedLinks>[1]) {
+  const [{ posts }, all] = await Promise.all([relatedLinks('services', entry), entries('blog')]);
+  return posts.map(({ href, title }) => {
+    const post = all.find((a) => href === `/blog/${a.slug}`);
+    return { href, title, image: post?.image || undefined, date: post?.date || undefined };
+  });
 }
 export function generateStaticParams() { return serviceDetails.filter(e => !e.archive).map(e => ({ slug: e.slug })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -114,7 +123,11 @@ export default async function Page({ params }: Props) {
           ]),
         }}
       />
-      <ServicePage entry={entry} related={await relatedLinks('services', entry)} projects={await serviceProjects(slug)} />
+      {slug === 'strategic-planning' ? (
+        <StrategicPlanningCards entry={entry} projects={await serviceProjects(slug)} insights={await insightsFor(entry)} />
+      ) : (
+        <ServicePage entry={entry} related={await relatedLinks('services', entry)} projects={await serviceProjects(slug)} />
+      )}
     </CmsPage>
   );
 }

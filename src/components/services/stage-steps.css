@@ -1,0 +1,102 @@
+/* ── Our 4 Stage Process ─────────────────────────────────
+   The Services page's results (.sv-results), here for four stages that unfold when pointed at. */
+.hx.sd .st-head { margin-bottom: clamp(44px, 4.4vw, 84px); }
+.hx.sd .st-head h2 { font-size: clamp(52px, 7.6vw, 140px); line-height: .98; }
+.st-head h2 > span { display: block; }
+
+.hx .st.hx-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px clamp(22px, 2.8vw, 52px); align-items: start; }
+.hx .st.hx-steps > li:nth-child(n) { position: relative; margin-top: calc(var(--i) * clamp(28px, 3.7vw, 70px)); }
+.hx .st .st-figure { display: flex; margin-left: -.04em; font-size: min(17.4vw, 330px); view-timeline: --st-figure; }
+/* One sheet of silk runs behind both digits: --x is how far along it a digit stands. The padding is
+   for the curves, which reach outside the letter's own box and would be cut flat. */
+.hx .st.hx-steps > li .st-figure .hx-step-num { flex: none; margin: -.04em -.1em 0 0; padding: .04em .1em 0 0; background-size: 2.7em auto; background-position: calc(-1.15em - var(--x, 0em)) 30%; animation-name: st-shine; font-size: 1em; }
+/* The silk's lilac part only, as in the results */
+@keyframes st-shine {
+  from { background-position: calc(-.93em - var(--x, 0em)) 34%; }
+  to { background-position: calc(-1.4em - var(--x, 0em)) 24%; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hx .st.hx-steps > li .st-figure .hx-step-num { animation-timeline: --st-figure; }
+  }
+}
+/* The second digit is a reel behind a window just larger than a digit, soft at its top and bottom */
+.st-reel { --x: .5em; height: .84em; margin-top: -.07em; padding: .07em .1em 0 0; overflow: clip; mask: linear-gradient(transparent, #000 .06em calc(100% - .06em), transparent); }
+.st-reel > span { display: grid; row-gap: .14em; will-change: transform; }
+
+.hx .st h3 { margin-top: clamp(12px, 1.3vw, 24px); font-size: clamp(25px, 2.05vw, 38px); text-wrap: balance; }
+.st h3 button { text-align: left; letter-spacing: inherit; cursor: pointer; transition: color .3s; }
+/* The whole stage is the button */
+.st h3 button::after { content: ""; position: absolute; inset: 0; }
+.st h3 button:focus-visible { outline: 0; }
+.st > li:has(button:focus-visible) { outline: 3px solid #644be2; outline-offset: 12px; border-radius: 12px; }
+.st > li:is(:hover, [data-open]) h3 button { color: #644be2; }
+
+/* The short line gives way to the full copy */
+.st-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .6s var(--ease), visibility 0s; }
+.st-fold > p { min-height: 0; overflow: hidden; }
+/* The gap above is part of the text, so it folds away too */
+.st-fold > p::before { content: ""; display: block; height: 8px; }
+.hx .st .st-fold > p { max-width: 420px; margin: 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.st > li:not([data-open]) .st-full, .st > [data-open] .st-line { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .6s var(--ease), visibility 0s .6s; }
+
+.st-foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(24px, 2.1vw, 36px); padding-top: clamp(14px, 1.3vw, 24px); }
+.st-foot::before, .st-foot::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: rgb(32 33 31 / .18); transform-origin: 0 50%; transition: transform .9s calc(.25s + var(--i) * .12s) var(--ease); }
+/* A violet line runs over the grey one while the stage is pointed at or open */
+.st-foot::after { height: 2px; background: #644be2; transform: scaleX(0); transition: transform .6s var(--ease); }
+.st > li:is(:hover, [data-open]) .st-foot::after { transform: none; }
+.hx .st .st-foot p { margin: 0; font-size: clamp(18px, 1.35vw, 24px); line-height: 1.2; letter-spacing: -.03em; color: #20211f; }
+.st-foot p span { display: block; margin-bottom: 3px; font-size: 14px; letter-spacing: 0; color: #6b6978; }
+.st-foot i { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #c5b0ff; color: #15141b; transition: transform .45s var(--ease), background-color .3s, color .3s; }
+.st > li:hover .st-foot i { background: #20211f; color: #fcfcf7; transform: scale(1.08); }
+/* Open: the plus becomes a minus */
+.st-foot i path:last-child { transform-origin: 50% 50%; transition: transform .45s var(--ease); }
+.st > [data-open] .st-foot i, .st > [data-open]:hover .st-foot i { background: #644be2; color: #fcfcf7; transform: none; }
+.st > [data-open] .st-foot i path:last-child { transform: scaleY(0); }
+
+/* Before a stage arrives */
+.st > [data-wait] .st-foot::before { transform: scaleX(0); transition: none; }
+.st > [data-wait] .st-foot i { transform: scale(0); transition: none; }
+
+/* Four abreast: the list is already as tall as its longest stage opened, and part of that room
+   comes out of the gap before the next section */
+@media (min-width: 1101px) {
+  .hx .st.hx-steps { min-height: var(--tall, 0); margin-bottom: calc(min(var(--room, 0px), 6vw) * -1); }
+}
+
+@media (max-width: 1100px) {
+  .hx .st.hx-steps { grid-template-columns: 1fr 1fr; gap: 56px 36px; }
+  .hx .st.hx-steps > li:nth-child(n) { margin-top: 0; padding-left: 0; }
+  .hx .st.hx-steps > li:nth-child(even) { margin-top: 64px; }
+  .hx .st .st-figure { font-size: 32vw; }
+}
+
+@media (max-width: 700px) {
+  .hx.sd .st-head h2 { font-size: 15vw; }
+  .hx.sd .st-head { margin-bottom: 40px; }
+  /* Both buttons on one line, or each the full width where they don't fit */
+  .hx .st-head > div { width: 100%; }
+  .hx .st-head .hx-ctas { gap: 8px; align-items: stretch; width: 100%; }
+  .st-head .hx-ctas > * { flex: 1 1 auto; justify-content: space-between; min-height: 54px; white-space: nowrap; }
+  .hx .st-head .hero-cta { gap: 4px; margin: 0; padding-left: 18px; }
+  .st-head .hero-cta-icon { margin-left: 0; }
+  .st-head .hero-cta-spark { display: none; }
+  .st-head .btn-drop { padding-inline: 16px; }
+
+  /* The figure and its button on one row, the words under them */
+  .hx .st.hx-steps { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .hx .st.hx-steps > li:nth-child(n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; margin-top: 0; padding-top: 24px; }
+  .st > li > :is(h3, .st-fold) { grid-column: 1 / -1; }
+  .hx .st .st-figure { font-size: min(42vw, 300px); }
+  .hx .st h3 { margin-top: 10px; font-size: clamp(27px, 7.6vw, 34px); }
+  .st-foot { display: contents; }
+  .st-foot i { grid-area: 1 / 2; align-self: center; }
+  .hx .st .st-foot p { display: flex; grid-column: 1 / -1; gap: 8px; align-items: baseline; width: fit-content; margin-top: 16px; padding: 10px 16px 9px; border-radius: 99px; background: #fcfcf7; font-size: 17px; }
+  .st-foot p span { margin: 0; }
+}
+/* Touch has no pointing: a stage only lights up when it is open */
+@media (hover: none) {
+  .st > li:not([data-open]):hover h3 button { color: inherit; }
+  .st > li:not([data-open]):hover .st-foot::after { transform: scaleX(0); }
+  .st > li:not([data-open]):hover .st-foot i { background: #c5b0ff; color: #15141b; transform: none; }
+}

@@ -40,8 +40,8 @@ export default function ServicesPage() {
         <header className="sv-open section-pad">
           <ServicesRibbons />
           <h1>
-            <span><CmsText field="services.hero.line1" split><SplitWords text="Every service." /></CmsText></span>{' '}
-            <span className="sv-accent"><CmsText field="services.hero.line2" split><SplitWords text="One team." /></CmsText></span>
+            <span><CmsText field="services.hero.line1" split><SplitWords text="Our services" /></CmsText></span>{' '}
+            <span className="sv-accent"><CmsText field="services.hero.line2" split><SplitWords text="change everything." /></CmsText></span>
           </h1>
           <p className="sv-open-lead">
             <CmsText field="services.open.body">Everything your business needs to grow online, planned and built together.</CmsText>

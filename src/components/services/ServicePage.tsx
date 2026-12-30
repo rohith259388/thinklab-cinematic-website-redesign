@@ -12,10 +12,11 @@ import { BRAND, LOCAL_SERVICES, SERVICES } from '@/lib/content';
 import type { ServiceProject } from '@/lib/landing-pages';
 import type { LiveEntry } from '@/lib/live';
 import type { RelatedLinks } from '@/lib/related';
-import { normalizeTitle } from '@/lib/seo';
 import { COPY_NOTES, readServiceCopy, splitBullets, splitLi, splitSummary, type Block, type Item } from '@/lib/service-copy';
-import ServicesClients from './ServicesClients';
-import ServicesRibbons from './ServicesRibbons';
+import ServiceOpening from './ServiceOpening';
+import SolutionPanels from './SolutionPanels';
+import StageSteps from './StageSteps';
+import WhyReasons from './WhyReasons';
 import { LOCAL_SHOW, SHOW } from './show';
 import '@/components/home/home-sections.css';
 import '@/components/home/contact-book.css';
@@ -65,6 +66,16 @@ function TwoTone({ text }: { text: string }) {
     </>
   );
 }
+
+/** The services whose solutions, stages and reasons have their own films and graphics, and how each sums up its stages. */
+const PLAYED = {
+  'digital-marketing': 'From the first research to steady growth. Explore any stage for the full story.',
+  'website-development': 'From the first conversation to a live website. Explore any stage for the full story.',
+  'brand-strategy': 'From the first research to a brand people recognise. Explore any stage for the full story.',
+  'crm-services': 'From how you sell today to a CRM your team can rely on. Explore any stage for the full story.',
+  'pr-events': 'From the first idea to a brand people remember. Explore any stage for the full story.',
+  'workflow-automation': 'From how you work today to work that runs itself. Explore any stage for the full story.',
+};
 
 const nameOf = (it: Item) => it.title?.text ?? it.fallbackTitle ?? '';
 
@@ -117,29 +128,17 @@ export default function ServicePage({ entry, related, projects }: {
   projects?: { matched: boolean; items: ServiceProject[] };
 }) {
   const local = LOCAL_SERVICES.find((s) => s.id === entry.slug);
-  const index = SERVICES.findIndex((s) => s.id === entry.slug);
-  const service = local ?? SERVICES[index];
+  const service = local ?? SERVICES.find((s) => s.id === entry.slug);
   const place = LOCAL_SHOW[entry.slug];
   const photo = place?.photo ?? entry.slug;
   const show = SHOW[photo];
   const word = place?.word ?? show?.word ?? 'this.';
   const doc = readServiceCopy(entry.blocks, entry.summary, COPY_NOTES[entry.slug]?.untitled, Boolean(local));
 
-  // "Digital Marketing | Services", "SEO Company | in Vijayawada"
-  const title = normalizeTitle(entry.title);
-  const at = title.includes(' in ') ? title.lastIndexOf(' in ') : title.length > 34 ? title.indexOf(' ', title.length / 2 - 2) : title.lastIndexOf(' ');
-  const [first, second] = [title.slice(0, at), title.slice(at + 1)];
-  const twoLines = title.length > 31;
-  const longest = twoLines ? Math.max(first.length, second.length) : title.length;
-
   const summary = splitSummary(entry.summary);
   const overview = [...(doc.what?.body ?? []), ...(local ? [] : doc.opening)].filter((b) => b.type === 'p');
   // The main services show the first paragraph; one that only introduces a list ends before it.
   const about = local ? overview : overview.slice(0, 1).map((b) => ({ ...b, text: b.text.replace(/\s+[^.!?]+:\s*$/, '').trim() || b.text }));
-  const work = projects?.matched
-    ? projects.items.map((p) => ({ id: p.slug.startsWith('clarins') ? 'clarins' : p.slug, href: p.href }))
-        .filter((p, i, all) => all.findIndex((q) => q.id === p.id) === i)
-    : undefined;
   // The Services page's reviews cover the first client; the second is quoted beside "Why choose us".
   const voice = doc.voices?.items[1];
   const faq = doc.extra.find((g) => /frequently asked/i.test(g.heading.text));
@@ -148,24 +147,16 @@ export default function ServicePage({ entry, related, projects }: {
   const formService = SERVICES.find((s) => s.id === (place?.service ?? entry.slug))?.title;
   const posts = related?.posts ?? [];
   const steps = doc.process?.items ?? [];
+  // Twelve reasons that are six said twice, once in general and once for this service: each pair becomes one.
+  const reasons = (doc.why?.items ?? []).map((it) => ({ title: nameOf(it), text: it.body.map((b) => b.text).join(' ') }));
+  const whys = reasons.length === 12 ? reasons.slice(6).map((r, k) => ({ title: r.title, text: `${reasons[k].text} ${r.text}` })) : reasons;
+  const page = entry.slug in PLAYED ? (entry.slug as keyof typeof PLAYED) : undefined;
 
   return (
     <>
       <StageSetter page="services" />
       <div className="studio-content home-ink hx sv sd">
-        {/* OPENING — the Services page's ribbons: here one for each thing this service includes */}
-        <header key={entry.slug} className="sv-open section-pad" data-lines={twoLines ? 2 : 1} style={{ '--chars': longest } as CSSProperties}>
-          <ServicesRibbons count={Math.max(4, service?.capabilities.length ?? 4)} seed={(index < 0 ? LOCAL_SERVICES.findIndex((s) => s.id === entry.slug) + SERVICES.length : index) + 1} />
-          <h1>
-            <span><SplitWords text={first} /></span>{' '}
-            <span className="sv-accent"><SplitWords text={second} /></span>
-          </h1>
-          <p className="sv-open-lead">{service?.summary ?? summary.lead}</p>
-          <div className="sv-open-cta">
-            <PrimaryButton href="#contact">{local?.cta ?? 'Get Your Growth Plan'}</PrimaryButton>
-          </div>
-          <ServicesClients work={work} />
-        </header>
+        <ServiceOpening entry={entry} projects={projects} />
 
         {/* WHAT WE DO — heading top left, photo under it, the words beside it */}
         <section id="service-overview" className="sd-do section-pad">
@@ -208,7 +199,9 @@ export default function ServicePage({ entry, related, projects }: {
             {doc.solutions ? (
               <>
                 <Head text={doc.solutions.heading.text} intro={doc.solutions.intro} />
-                <Rows items={doc.solutions.items} name="included" />
+                {page
+                  ? <SolutionPanels items={doc.solutions.items.map((it) => ({ title: nameOf(it), text: it.body.map((b) => b.text).join(' ') }))} />
+                  : <Rows items={doc.solutions.items} name="included" />}
               </>
             ) : (
               <>
@@ -220,7 +213,22 @@ export default function ServicePage({ entry, related, projects }: {
         )}
 
         {/* HOW IT WORKS — the home page's big silk figures, one for each stage */}
-        {doc.process && (
+        {doc.process && page && (
+          <section className="section-pad">
+            <header className="hx-process-intro sd-head st-head">
+              <h2><TwoTone text={doc.process.heading.text} /></h2>
+              <div>
+                <p>{PLAYED[page]}</p>
+                <div className="hx-ctas">
+                  <PrimaryButton href="#contact">Start Your Project</PrimaryButton>
+                  <SecondaryButton href="/projects">See Our Work</SecondaryButton>
+                </div>
+              </div>
+            </header>
+            <StageSteps page={page} steps={steps.map((it) => ({ title: nameOf(it), text: it.body.map((b) => b.text.replace(/\.\.$/, '.')).join(' ') }))} />
+          </section>
+        )}
+        {doc.process && !page && (
           <section className="section-pad">
             <Head text={doc.process.heading.text} intro={doc.process.intro}>
               <PrimaryButton href="#contact">Start Your Project</PrimaryButton>
@@ -240,7 +248,23 @@ export default function ServicePage({ entry, related, projects }: {
         )}
 
         {/* WHY US — a sheet of paper, with a client's own words beside the reasons */}
-        {doc.why && (
+        {doc.why && page && (
+          <section className="wy section-pad">
+            <header className="hx-process-intro sd-head wy-head">
+              <h2><TwoTone text={doc.why.heading.text} /></h2>
+              {voice && (
+                <div>
+                  <figure>
+                    <blockquote>“{voice.quote.text}”</blockquote>
+                    <figcaption>{voice.name}<span>{voice.role}</span></figcaption>
+                  </figure>
+                </div>
+              )}
+            </header>
+            <WhyReasons set={page} items={whys} />
+          </section>
+        )}
+        {doc.why && !page && (
           <section className="sd-why section-pad">
             <div className="sd-why-side">
               <h2><TwoTone text={doc.why.heading.text} /></h2>

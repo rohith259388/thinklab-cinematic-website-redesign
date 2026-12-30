@@ -275,6 +275,7 @@ export type ServiceProject = ClientLogo & {
   title: string;
   href: string;
   tags: string;
+  summary?: string;
 };
 
 /** The logo to show for a project, and how (see PROJECT_LOGO); empty when there is none. */

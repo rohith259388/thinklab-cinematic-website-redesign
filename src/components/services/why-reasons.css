@@ -1,0 +1,64 @@
+/* ── Why Choose Us ───────────────────────────────────────
+   A sheet of paper: large names that open when pointed at, each under a line spun from its own silk ribbon. */
+.hx .wy.section-pad { margin-top: clamp(96px, 12vw, 212px); padding-block: clamp(64px, 7.4vw, 130px); border-radius: 40px; background: #fcfcf7; }
+.hx.sd .wy-head { align-items: flex-end; margin-bottom: clamp(36px, 4.2vw, 80px); }
+.hx.sd .wy-head h2 { max-width: 9em; font-size: clamp(48px, 6.4vw, 118px); line-height: .98; }
+.wy-head h2 > span { display: block; }
+.wy-head figure { padding-left: 22px; border-left: 3px solid #c5b0ff; }
+.wy-head blockquote { font-size: 18px; line-height: 1.45; color: #20211f; text-wrap: pretty; }
+.wy-head figcaption { margin-top: 12px; font-size: 16px; color: #20211f; }
+.wy-head figcaption span { display: block; color: #6b6978; }
+
+.wy-body { position: relative; padding-left: 45%; }
+/* From the edge of the page to the start of the list's lines */
+.wy-ribbons { position: absolute; top: -90px; left: calc(var(--gutter) * -1); width: calc(45% + var(--gutter)); height: calc(100% + 150px); pointer-events: none; }
+
+.wy-list > li { position: relative; border-top: 1px solid rgb(32 33 31 / .18); }
+.wy-list > li:last-child { border-bottom: 1px solid rgb(32 33 31 / .18); }
+/* A violet line runs over the grey one above the open reason */
+.wy-list > li::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; background: #644be2; transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease); }
+.wy-list > [data-open]::before { transform: none; }
+
+.hx .wy-list h3 { font-size: clamp(27px, 2.85vw, 54px); line-height: 1.04; letter-spacing: -.05em; }
+.wy-list h3 button { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: calc(100% + 24px); margin-inline: -12px; padding: clamp(17px, 1.45vw, 28px) 12px; text-align: left; letter-spacing: inherit; color: #77747f; cursor: pointer; transition: color .35s; }
+.wy-list h3 button:focus-visible { outline: 3px solid #644be2; outline-offset: -3px; border-radius: 12px; }
+.wy-list > [data-open] h3 button { color: #20211f; }
+.wy-list h3 svg { flex: none; transition: rotate .5s var(--ease), color .35s; }
+.wy-list > [data-open] h3 svg { rotate: 45deg; color: #644be2; }
+
+.wy-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .6s var(--ease), visibility 0s .6s; }
+.wy-list > [data-open] .wy-more { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .6s var(--ease), visibility 0s; }
+.wy-more > p { min-height: 0; max-width: 560px; overflow: hidden; font-size: 18px; line-height: 1.5; color: #34352f; text-wrap: pretty; }
+/* Always three lines (four where a reason runs longer) and a gap, so the list keeps one height whichever reason is open */
+.wy-more > p::before { content: ""; float: left; height: 3lh; }
+.wy-list[data-long] .wy-more > p::before { height: 4lh; }
+.wy-more > p::after { content: ""; display: block; clear: left; height: clamp(16px, 1.6vw, 30px); }
+
+@media (max-width: 1000px) {
+  .hx.sd .wy-head { align-items: flex-start; }
+  .wy-body { padding-left: 0; }
+  .wy-ribbons { position: static; display: block; width: calc(100% + var(--gutter) * 2); height: clamp(230px, 40vw, 330px); margin: 0 calc(var(--gutter) * -1) 34px; }
+  .hx .wy-list h3 { font-size: clamp(25px, 4vw, 38px); }
+}
+@media (max-width: 700px) {
+  .hx .wy.section-pad { border-radius: 30px; }
+  .hx.sd .wy-head h2 { font-size: 12.4vw; }
+  .hx .wy-list h3 { font-size: min(5.6vw, 30px); }
+  .wy-list h3 button { padding-block: 16px; }
+  .wy-more > p { font-size: 17px; }
+
+  /* Heading, graphic, reasons, and the client's words after them */
+  .hx .wy.section-pad { display: flex; flex-direction: column; }
+  .hx .wy .wy-head { display: contents; }
+  .wy-head h2 { position: relative; z-index: 2; }
+  .wy-head > div { order: 1; margin-top: 44px; }
+  .wy-ribbons { height: clamp(190px, 54vw, 230px); margin-block: 14px 26px; }
+}
+/* The graphic stays in sight, under the site's bar, while the reasons pass beneath it */
+@media (max-width: 700px) and (min-height: 600px) {
+  .wy-ribbons { position: sticky; top: 70px; z-index: 1; background: #fcfcf7; box-shadow: 0 -72px 0 #fcfcf7, 0 10px 12px #fcfcf7; pointer-events: auto; transition: top .45s var(--ease); }
+  body:has(.site-header.is-hidden) .wy-ribbons { top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wy-list *, .wy-list > li::before { transition: none !important; }
+}
