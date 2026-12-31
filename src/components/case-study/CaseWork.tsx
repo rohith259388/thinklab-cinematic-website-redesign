@@ -9,7 +9,7 @@ import CaseScene, { scenesFor } from './scenes';
 /** How much copy there is: a line or two is set large, and a lot of it gets more of the stage. */
 const amount = (w: Part) => {
   const n = w.bits.reduce((sum, b) => sum + (b.kind === 'p' ? b.text.length : b.kind === 'list' ? b.items.reduce((m, t) => m + Math.max(40, t.title.length + (t.body?.length ?? 0)), 0) : 60), 0);
-  return !n ? 'none' : n < 240 ? 'little' : n > 560 ? 'much' : undefined;
+  return !n ? 'none' : n < 240 ? 'little' : n > 900 ? 'most' : n > 560 ? 'much' : undefined;
 };
 
 const PHONE = '(max-width: 900px)';

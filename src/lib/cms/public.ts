@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { getDb, requestContext } from './store';
 import { emptyContent, type Content, type Kind, type Document } from './schema';
 import { type RedirectRule } from './redirects';
-import { projects, articles, careers } from '../live';
+import { projects, articles, careers, projectWork } from '../live';
 import { preferWebp } from '../webp';
 import { withImageSizes } from '../image-size';
 import { blogCategory } from '../blog-categories';
@@ -183,6 +183,17 @@ function parseItemTimestamp(item: { updated?: string | Date; date?: string }): n
 }
 
 /**
+ * The Clarins case study is shown from the bundled copy (live-content.json), in place of the older
+ * text saved in the database. scripts/apply-clarins-content.mjs writes the same copy there; once it
+ * has been run with --apply, this can go and the page is edited in the database again.
+ */
+const CLARINS = 'clarins-australia-seo-ads';
+const clarins = projects.find((e) => e.slug === 'clarins') as ((typeof projects)[number] & { html?: string }) | undefined;
+const clarinsCopy: Partial<Content> = clarins?.html
+  ? { title: clarins.title, summary: clarins.summary, category: clarins.category, tags: projectWork('clarins') ?? '', html: clarins.html, blocks: [], seoTitle: 'Clarins SEO & Marketing Case Study' }
+  : {};
+
+/**
  * Published entries of a kind, newest CMS items first.
  */
 export async function entries(kind: 'projects' | 'blog' | 'careers') {
@@ -197,6 +208,7 @@ export async function entries(kind: 'projects' | 'blog' | 'careers') {
         .map((d) => ({
           ...d.published!,
           ...(kind === 'blog' ? { category: blogCategory(d.published!.category) } : {}),
+          ...(kind === 'projects' && d.slug === CLARINS ? clarinsCopy : {}),
           slug: d.slug,
           updated: d.updated,
         }))
@@ -218,7 +230,7 @@ export async function entries(kind: 'projects' | 'blog' | 'careers') {
           return ai - bi;
         })
     : // Clarins' address is the CMS one, which next.config.ts redirects to; the bundled copy has the old slug.
-      fallback.map((e) => (e.slug === 'clarins' ? { ...e, slug: 'clarins-australia-seo-ads' } : e));
+      fallback.map((e) => (e.slug === 'clarins' ? { ...e, slug: CLARINS } : e));
 }
 
 /** '/about/' → 'about', '/blog/x' → 'blog/x', '/' or '' → '/' (the slug format CMS page documents use). */

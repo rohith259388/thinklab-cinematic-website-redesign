@@ -15,7 +15,7 @@ export default function CaseCopy({ bits }: { bits: Bit[] }) {
               <ol className="cs-flow">{b.steps.map((s) => <li key={s}>{s}</li>)}</ol>
             ) : (
               <ul data-wide={b.items.some((it) => it.body || it.title.length > 34) || undefined}>
-                {b.items.map((it) => <li key={it.title}>{it.title}{it.body && `: ${it.body}`}</li>)}
+                {b.items.map((it) => <li key={it.title}>{it.body ? <><strong>{it.title}</strong>: {it.body}</> : it.title}</li>)}
               </ul>
             )}
           </Fragment>

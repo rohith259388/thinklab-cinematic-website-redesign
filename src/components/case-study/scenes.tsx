@@ -159,7 +159,7 @@ export type SceneName = keyof typeof SCENES;
 /** Drawings that suit a piece of work, by the words in its title, best first. */
 const SUITS: [RegExp, SceneName[]][] = [
   [/hoarding|banner/i, ['ads']],
-  [/photograph/i, ['photo']],
+  [/photograph|shoot/i, ['photo']],
   [/image edit|retouch/i, ['edit']],
   [/production|video|reel/i, ['reel']],
   [/payment|checkout/i, ['pay']],

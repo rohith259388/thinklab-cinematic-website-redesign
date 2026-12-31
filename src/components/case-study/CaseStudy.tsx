@@ -65,7 +65,7 @@ export default function CaseStudy({ entry, related, current, next }: { entry: En
             {about && <CaseCopy bits={about.bits} />}
           </div>
           <dl className="cs-facts">
-            {factsOf(entry, current, study).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            {factsOf(entry, current, study).map(([label, value]) => <div key={label} data-wide={(typeof value === 'string' && value.length > 60) || undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
         </section>
 

@@ -182,6 +182,12 @@ export function readCase(entry: LiveEntry & { html?: string }): Case {
     const next = lead.slice(firstSentence(lead).length).trim();
     c.statement = next || (c.about!.bits[0]?.kind === 'p' ? (c.about!.bits.shift() as { text: string }).text : undefined);
   }
+  // A long first paragraph: its first sentence is the statement, and the rest is read below it.
+  if (c.about && c.statement && c.statement.length > 400) {
+    const first = firstSentence(c.statement);
+    const after = c.statement.slice(first.length).trim();
+    if (after) { c.about.bits.unshift({ kind: 'p', text: after }); c.statement = first; }
+  }
   for (const key of ['about', 'challenge', 'approach', 'outcome'] as const) if (!c[key]?.bits.length) delete c[key];
   return c;
 }
