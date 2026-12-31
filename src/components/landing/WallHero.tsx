@@ -18,7 +18,7 @@ function Card({ card }: { card: WallCard }) {
 }
 
 /**
- * The hero of the five marketing pages: service name centred over a curved wall of work that
+ * The hero of the marketing pages: service name centred over a curved wall of work that
  * turns slowly around the visitor and can be dragged. Same template everywhere, own cards per page.
  */
 export default function WallHero({

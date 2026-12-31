@@ -1,26 +1,10 @@
 'use client';
 
-import { useEffect, useState } from "react";
 import { LANDING_IMG } from "@/lib/landing-pages";
 import { Btn, Eyebrow, FAQ, landingTestimonial, NextService, PlaceholderTag, Reveal, type QA } from "./ui";
-import CinemaTowerHero, { type CinemaTile } from "./CinemaTowerHero";
+import WallHero from "./WallHero";
 
 const testimonial = landingTestimonial(4);
-
-function Timecode() {
-  const [f, setF] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setF((x) => x + 1), 1000 / 24);
-    return () => clearInterval(id);
-  }, []);
-  const s = Math.floor(f / 24);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    <span className="font-mono tabular-nums">
-      00:{pad(Math.floor(s / 60) % 60)}:{pad(s % 60)}:{pad(f % 24)}
-    </span>
-  );
-}
 
 function Play({ size = "md" }: { size?: "md" | "lg" }) {
   const s = size === "lg" ? "h-20 w-20" : "h-12 w-12";
@@ -64,45 +48,30 @@ const faqs: QA[] = [
   { q: "How many revisions are included?", a: "We include feedback rounds in every project and agree the details upfront, so you're always comfortable with the final cut." },
 ];
 
-const leftTower: CinemaTile[] = [
-  { kind: "photo", src: LANDING_IMG.reels.hero, alt: "Videographer operating a cinema camera in a production studio", label: "On Set", aspect: "tall" },
-  { kind: "poster", text: "Hook.\nStory.\nPayoff.", tone: "violet", tag: "9:16 · 4K · 24FPS" },
-  { kind: "photo", src: LANDING_IMG.reels.creation, alt: "Filming vertical reels content", label: "Production", aspect: "tall" },
-];
-
-const rightTower: CinemaTile[] = [
-  { kind: "poster", text: "Seconds to\nstop the\nscroll.", tone: "cream", tag: "Reels & Shorts" },
-  { kind: "photo", src: LANDING_IMG.reels.ideation, alt: "Content ideation and shot planning", label: "Ideation", aspect: "square" },
-  { kind: "photo", src: LANDING_IMG.reels.script, alt: "Hook and script writing session", label: "Scripts", aspect: "tall" },
-  { kind: "photo", src: LANDING_IMG.reels.optimise, alt: "Platform formatting and optimisation", label: "Optimisation", aspect: "wide" },
-];
-
 export default function ReelsLanding() {
   return (
-    <div className="lp-root bg-black">
-      {/* HERO — Brand & Video tilted 3D counter-scrolling cinema tower */}
-      <CinemaTowerHero
-        title="Short videos."
-        accent="Big possibilities."
-        lead="In a world that moves fast, your brand has seconds to make an impression. We create short-form video content that captures attention, communicates your message and gives people a reason to watch."
+    <div className="lp-root">
+      <WallHero
+        wall="reels-shorts"
+        title="Reels & Shorts"
+        accent="Marketing"
+        lead="Short videos. Big possibilities. We create short-form video content that captures attention, communicates your message and gives people a reason to watch."
         cta="Create Your Next Reel"
-        leftColumn={leftTower}
-        rightColumn={rightTower}
       />
 
       {/* 02 INTRO — phone frame */}
-      <section className="relative overflow-hidden bg-lp-ink">
+      <section data-light-surface className="bg-lp-cream text-lp-ink">
         <div className="mx-auto grid max-w-[1440px] items-center gap-16 px-6 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
-            <h2 className="text-6xl font-black leading-[0.88] tracking-[-0.05em] md:text-[120px]">
-              The first few seconds <span className="text-lp-lav">change</span> everything.
+            <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.035em] md:text-8xl">
+              The first few seconds <span className="text-[#5436d2]">change</span> everything.
             </h2>
             <div className="mt-12 grid max-w-2xl gap-8 sm:grid-cols-2">
-              <p className="text-lg leading-relaxed text-lp-cream/65">People decide almost instantly whether to keep watching. We design every video around that moment: a strong hook, clear storytelling and a reason to stay.</p>
-              <div className="space-y-4 border-l border-lp-cream/15 pl-6">
+              <p className="text-lg leading-relaxed text-lp-ink/65">People decide almost instantly whether to keep watching. We design every video around that moment: a strong hook, clear storytelling and a reason to stay.</p>
+              <div className="space-y-4 border-l border-lp-ink/15 pl-6">
                 {["Hook", "Story", "Payoff"].map((w, i) => (
                   <div key={w} className="flex items-baseline gap-4">
-                    <span className="text-xs font-bold text-lp-lav">0{i + 1}</span>
+                    <span className="text-xs font-bold text-[#5436d2]">0{i + 1}</span>
                     <span className="text-2xl font-bold">{w}</span>
                   </div>
                 ))}
@@ -111,8 +80,8 @@ export default function ReelsLanding() {
           </Reveal>
           <Reveal className="flex justify-center lg:col-span-5" delay={150}>
             <div className="relative">
-              <div className="absolute -inset-10 rounded-full bg-lp-lav/20 blur-[80px]" />
-              <div className="relative w-[280px] rounded-[48px] border-[10px] border-[#1d1726] bg-black p-1 shadow-2xl shadow-black md:w-[320px]">
+              <div className="absolute -inset-10 rounded-full bg-lp-lav/50 blur-[80px]" />
+              <div className="relative w-[280px] rounded-[48px] border-[10px] border-[#1d1726] bg-black p-1 text-lp-cream shadow-2xl shadow-lp-ink/40 md:w-[320px]">
                 <div className="absolute left-1/2 top-3 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-black" />
                 <div className="group relative aspect-[9/19] overflow-hidden rounded-[38px]">
                   <img src={LANDING_IMG.reels.phone} alt="Creator filming vertical video on a smartphone gimbal" className="lp-img-zoom h-full w-full object-cover" loading="lazy" />
@@ -133,18 +102,18 @@ export default function ReelsLanding() {
       </section>
 
       {/* 03 SERVICES — 9:16 previews */}
-      <section className="bg-black">
+      <section className="bg-lp-ink">
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <h2 className="max-w-4xl text-5xl font-black tracking-[-0.045em] md:text-8xl">From the first frame to the final view.</h2>
+              <h2 className="max-w-4xl text-5xl font-black tracking-[-0.035em] md:text-8xl">From the first frame to the final view.</h2>
             </div>
           </Reveal>
           <div className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((s, i) => (
               <Reveal key={s.n} delay={i * 100} className={i % 2 === 1 ? "lg:mt-16" : ""}>
                 <article className="group">
-                  <div className="relative aspect-[9/16] overflow-hidden rounded-[24px]">
+                  <div className="relative aspect-[9/16] overflow-hidden rounded-[28px]">
                     <img src={s.img} alt={s.t} className="lp-img-zoom h-full w-full object-cover" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
                     <span className="absolute left-5 top-5 text-6xl font-black tracking-tighter text-lp-cream/90">{s.n}</span>
@@ -162,30 +131,30 @@ export default function ReelsLanding() {
       </section>
 
       {/* 04 SHOWCASE — largest section */}
-      <section className="relative bg-lp-ink">
-        <div className="mx-auto max-w-[1600px] px-6 py-28 md:px-10 md:py-40">
+      <section data-light-surface className="bg-lp-cream text-lp-ink">
+        <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal className="mx-auto max-w-5xl text-center">
-            <h2 className="text-5xl font-black leading-[0.92] tracking-[-0.045em] md:text-[104px]">
-              Made to catch the eye. <span className="text-lp-cream/40">Created to hold attention.</span>
+            <h2 className="text-5xl font-black leading-[0.95] tracking-[-0.035em] md:text-8xl">
+              Made to catch the eye. <span className="text-lp-ink/45">Created to hold attention.</span>
             </h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               {["Product Promotional", "Lifestyle Reels", "Brand Storytelling", "Educational Shorts"].map((c) => (
-                <span key={c} className="rounded-full border border-lp-cream/15 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-lp-cream/70">{c}</span>
+                <span key={c} className="rounded-full border border-lp-ink/15 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-lp-ink/70">{c}</span>
               ))}
             </div>
-            <PlaceholderTag className="mt-6 text-lp-cream/40">Sample formats · replace with client work</PlaceholderTag>
+            <PlaceholderTag className="mt-6 bg-lp-lilac text-lp-ink/60">Sample formats · replace with client work</PlaceholderTag>
           </Reveal>
           <div className="mt-20 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
             {[0, 1, 2, 3].map((col) => (
               <div key={col} className={`flex flex-col gap-4 md:gap-5 ${col === 1 ? "md:mt-24" : col === 2 ? "md:-mt-10" : col === 3 ? "md:mt-40" : ""}`}>
                 {[showcase[col], showcase[col + 4]].map((v, k) => (
                   <Reveal key={v.t} delay={(col * 2 + k) * 60}>
-                    <a href="#contact" className="group relative block aspect-[9/16] overflow-hidden rounded-[22px] md:rounded-[28px]">
+                    <a href="#contact" className="group relative block aspect-[9/16] overflow-hidden rounded-[22px] text-lp-cream md:rounded-[28px]">
                       <img src={v.img} alt={v.t} className="lp-img-zoom h-full w-full object-cover" loading="lazy" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/30" />
-                      <div className="absolute left-4 right-4 top-4 flex items-center justify-between text-[length:max(var(--fs-floor),10px)] font-bold uppercase tracking-[0.15em] md:left-5 md:right-5 md:top-5">
+                      <div className="absolute left-4 right-4 top-4 flex flex-col items-start gap-2 xl:flex-row xl:items-center xl:justify-between text-[length:max(var(--fs-floor),10px)] font-bold uppercase tracking-[0.15em] md:left-5 md:right-5 md:top-5">
                         <span className="rounded-full bg-black/40 px-3 py-1.5 backdrop-blur">{v.c}</span>
-                        <span className="font-mono">{v.len}</span>
+                        <span className="px-3 font-mono xl:px-0">{v.len}</span>
                       </div>
                       <div className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-500 group-hover:opacity-100"><Play size="lg" /></div>
                       <h3 className="absolute bottom-4 left-4 right-4 text-base font-bold leading-tight md:bottom-6 md:left-5 md:text-xl">{v.t}</h3>
@@ -199,16 +168,16 @@ export default function ReelsLanding() {
       </section>
 
       {/* 05 PROCESS — film strip timeline */}
-      <section className="bg-black">
+      <section className="bg-lp-ink">
         <div className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
           <Reveal>
-            <h2 className="text-5xl font-black tracking-[-0.045em] md:text-8xl">From concept to content.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.035em] md:text-8xl">From concept to content.</h2>
           </Reveal>
-          <Reveal className="mt-16 overflow-hidden rounded-[20px] bg-[#16111f]" delay={100}>
-            <div className="film-holes h-5 bg-[#241c31]" />
-            <div className="grid divide-lp-cream/10 md:grid-cols-4 md:divide-x">
+          <Reveal className="mt-16 overflow-hidden rounded-[28px] bg-lp-ink-2" delay={100}>
+            <div className="film-holes h-5 bg-lp-ink-3" />
+            <div className="grid divide-lp-cream/10 md:grid-cols-2 lg:grid-cols-4 lg:divide-x">
               {steps.map((s) => (
-                <div key={s.n} className="group relative border-b border-lp-cream/10 p-8 transition-colors duration-500 hover:bg-lp-lav hover:text-lp-ink md:border-b-0 md:p-10">
+                <div key={s.n} className="group relative border-b border-lp-cream/10 p-8 transition-colors duration-500 hover:bg-lp-lav hover:text-lp-ink md:p-10 md:max-lg:odd:border-r lg:border-b-0">
                   <div className="flex items-center justify-between text-xs font-bold tracking-[0.2em] text-lp-cream/40 group-hover:text-lp-ink/60">
                     <span>SCENE {s.n}</span>
                     <span className="font-mono">TAKE 1</span>
@@ -219,37 +188,39 @@ export default function ReelsLanding() {
                 </div>
               ))}
             </div>
-            <div className="film-holes h-5 bg-[#241c31]" />
+            <div className="film-holes h-5 bg-lp-ink-3" />
           </Reveal>
         </div>
       </section>
 
-      {/* 06 TESTIMONIAL — dark cinematic */}
-      <section className="relative overflow-hidden bg-lp-ink">
-        <div className="absolute inset-x-0 top-0 h-16 bg-black md:h-24" />
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-black md:h-24" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lp-lav/10 blur-[120px]" />
-        <div className="relative mx-auto max-w-[1100px] px-6 py-40 text-center md:px-10 md:py-56">
-          <Reveal>
-            <h2 className="text-4xl font-black tracking-[-0.04em] md:text-6xl">Every second should make an impression.</h2>
-            <blockquote className="mt-14 text-2xl font-medium leading-[1.35] text-lp-cream/85 md:text-4xl">“{testimonial.quote}”</blockquote>
-            <div className="mt-12 flex flex-col items-center gap-2">
-              <p className="font-bold">{testimonial.name}</p>
-              <p className="text-sm text-lp-cream/50">{testimonial.role}</p>
-              <PlaceholderTag className="mt-3 border border-lp-cream/15 text-lp-cream/40">{testimonial.note}</PlaceholderTag>
+      {/* 06 TESTIMONIAL */}
+      <section data-light-surface className="bg-lp-lilac text-lp-ink">
+        <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-36 lg:grid-cols-12">
+          <Reveal className="lg:col-span-4">
+            <h2 className="text-5xl font-black tracking-[-0.035em] md:text-6xl">Every second should make an impression.</h2>
+          </Reveal>
+          <Reveal className="lg:col-span-7 lg:col-start-6" delay={120}>
+            <blockquote className="text-3xl font-medium leading-[1.25] tracking-tight md:text-[42px]">“{testimonial.quote}”</blockquote>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-lp-lav text-lg font-black">{testimonial.initials}</span>
+              <div>
+                <p className="font-bold">{testimonial.name}</p>
+                <p className="text-sm text-lp-ink/55">{testimonial.role}</p>
+              </div>
+              <PlaceholderTag className="border border-lp-ink/15 text-lp-ink/50 sm:ml-auto">{testimonial.note}</PlaceholderTag>
             </div>
           </Reveal>
         </div>
       </section>
 
       {/* 07 FAQ */}
-      <section className="bg-black">
+      <section data-light-surface className="bg-lp-cream text-lp-ink">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <h2 className="text-5xl font-black tracking-[-0.04em] md:text-7xl">Good to know.</h2>
+            <h2 className="text-5xl font-black tracking-[-0.035em] md:text-7xl">Good to know.</h2>
           </Reveal>
           <Reveal className="lg:col-span-8" delay={100}>
-            <FAQ items={faqs} tone="dark" icons />
+            <FAQ items={faqs} />
           </Reveal>
         </div>
       </section>
@@ -259,7 +230,7 @@ export default function ReelsLanding() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 py-24 md:px-10 md:py-32 lg:grid-cols-12">
           <Reveal className="lg:col-span-6">
             <Eyebrow className="text-lp-ink/60" dot={false}><span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-current" />Action</Eyebrow>
-            <h2 className="mt-8 text-6xl font-black leading-[0.9] tracking-[-0.05em] md:text-[104px]">Your next great idea deserves the spotlight.</h2>
+            <h2 className="mt-8 text-6xl font-black leading-[0.92] tracking-[-0.045em] md:text-[104px]">Your next great idea deserves the spotlight.</h2>
             <div className="mt-12">
               <Btn href="/contact" variant="dark">Create Your Next Reel</Btn>
             </div>

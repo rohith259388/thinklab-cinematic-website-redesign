@@ -29,7 +29,8 @@ const projectTags: Record<string, string> = {
   'bhaskara-homes-by-pvr-group': 'Real estate · Digital marketing',
   'reform-studios': 'Fitness · Digital marketing',
   impactgrad: 'Website development · Digital strategy',
-  clarins: 'Brand strategy · Customer engagement',
+  clarins: 'Search Engine Optimisation · Social Media Marketing · Product Photography · Video Production',
+  'clarins-australia-seo-ads': 'Search Engine Optimisation · Social Media Marketing · Product Photography · Video Production',
 };
 /** The hand-written description of the work done on a project, if there is one. */
 export const projectWork = (slug: string): string | undefined => projectTags[slug];

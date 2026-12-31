@@ -114,6 +114,7 @@ export const TITLE_OVERRIDES: Record<string, string> = {
   '/blog/best-digital-marketing-services-in-pune': 'Digital Marketing in Pune',
   '/projects/amigo-ai': 'Amigo AI Interview Assistant',
   '/projects/geeta-home-appliances': 'Geeta Home Appliances Shopify Store',
+  '/projects/clarins-australia-seo-ads': 'Clarins SEO & Marketing Case Study',
 };
 
 /** Unique descriptions for pages whose saved description is a copy of another page's, or too short to be useful. */
@@ -127,7 +128,7 @@ export const DESCRIPTION_OVERRIDES: Record<string, string> = {
   '/projects/impactgrad':
     'Case study: Thinklab Digital Solutions redesigned the website for Impact Grad, an education consultancy focused on finance and economics.',
   '/projects/clarins-australia-seo-ads':
-    'Case study: Thinklab Digital Solutions delivered digital marketing, brand strategy and retail promotion for Clarins.',
+    'Clarins case study: integrated SEO, social media marketing, product photography and video production for a premium skincare and cosmetics brand.',
 };
 
 /** Page title: a hand-shortened override wins only if it really is shorter than the saved title. */

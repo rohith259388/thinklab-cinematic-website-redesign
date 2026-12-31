@@ -1,0 +1,90 @@
+/* ── About hero: a glass sculpture between the words (glassRing.ts) ── */
+
+.abh {
+  --gutter: clamp(20px, 5vw, 84px);
+  position: relative;
+  isolation: isolate;
+  height: clamp(600px, 100svh, 1150px);
+  overflow: clip;
+  background: #f0f0e9;
+  color: #20211f;
+}
+
+/* Over the words, because the glass bends them; the button stays on top. */
+.abh .hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* The two halves face each other across the glass, like the home page's opening. */
+.abh h1 {
+  font-size: min(8.4vw, 17svh, 190px);
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: -.06em;
+}
+
+.abh h1 > span {
+  position: absolute;
+  top: 19%;
+  left: var(--gutter);
+  width: min-content;
+}
+
+.abh h1 > .abh-accent {
+  top: auto;
+  right: var(--gutter);
+  bottom: 12%;
+  left: auto;
+  color: #644be2;
+  text-align: right;
+}
+
+.abh-foot {
+  position: absolute;
+  bottom: 12%;
+  left: var(--gutter);
+  max-width: 21em;
+  font-size: clamp(17px, 1.3vw, 22px);
+}
+
+.abh-foot p {
+  margin-bottom: clamp(16px, 2.8svh, 28px);
+  color: #34352f;
+  line-height: 1.45;
+}
+
+.abh-foot .hero-cta {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+}
+
+/* Upright screens: the words on top, the glass below. */
+@media (max-width: 760px), (orientation: portrait) {
+  .abh {
+    display: flex;
+    flex-direction: column;
+    height: clamp(700px, 100svh, 1300px);
+    padding: clamp(100px, 13svh, 180px) var(--gutter) 0;
+  }
+
+  .abh h1 {
+    font-size: min((100vw - var(--gutter) * 2) / 6, 11svh);
+  }
+
+  .abh h1 > span,
+  .abh h1 > .abh-accent {
+    position: static;
+    display: block;
+    width: auto;
+    text-align: left;
+  }
+
+  .abh-foot {
+    position: static;
+    margin-top: 16px;
+  }
+}

@@ -6,7 +6,7 @@ import type { WorkItem } from '@/components/projects/data';
 import type { LiveEntry } from '@/lib/live';
 import type { ArticleFaqData } from '@/lib/cms/schema';
 import type { RelatedLinks } from '@/lib/related';
-import { readCase, type Part } from './case';
+import { readCase, type Case, type Part } from './case';
 import CaseHero from './CaseHero';
 import CaseCopy from './CaseCopy';
 import CaseNext from './CaseNext';
@@ -17,16 +17,18 @@ import './case-study.css';
 type Entry = LiveEntry & { html?: string; alt?: string; faq?: ArticleFaqData };
 
 /** What is known about the project, one row each. */
-function factsOf(entry: Entry, current: WorkItem, site?: string) {
+function factsOf(entry: Entry, current: WorkItem, { site, facts }: Case) {
   const [industry, place] = /selected work/i.test(entry.category) ? [] : entry.category.split(/\s*\|\s*/);
   const scope = /^Design · Development · Strategy$/.test(current.tags) || current.tags.length > 90 ? undefined : current.tags;
   const year = current.year ?? entry.date?.match(/\b20\d{2}\b/)?.[0];
   return ([
-    ['Industry', industry],
-    ['Location', place],
-    ['Project', scope],
-    ['Services', current.lineLabels.join(' · ')],
-    ['Year', year],
+    ...(facts.length ? facts.map((f) => [f.label, f.value] as const) : [
+      ['Industry', industry],
+      ['Location', place],
+      ['Project', scope],
+      ['Services', current.lineLabels.join(' · ')],
+      ['Year', year],
+    ] as const),
     ['Website', site && <a href={site} target="_blank" rel="noreferrer">{new URL(site).hostname.replace(/^www\./, '')}<ArrowUpRight size={18} aria-hidden="true" /></a>],
   ] as const).filter(([, value]) => value);
 }
@@ -47,6 +49,8 @@ export default function CaseStudy({ entry, related, current, next }: { entry: En
   const [head, ...tail] = entry.title.split(/\s+[—–]\s+/);
   const name = head.replace(/\s*\(.*\)\s*$/, '');
   const { about, challenge, approach, outcome } = study;
+  // Copy that opens with its own facts is a complete brief: its headings are used, not the page's.
+  const own = study.facts.length > 0;
 
   return (
     <div className="cs">
@@ -56,11 +60,12 @@ export default function CaseStudy({ entry, related, current, next }: { entry: En
       <div className="studio-content home-ink hx cs-body" data-occlude="">
         <section className="cs-brief" aria-label="About the project">
           <div>
+            {own && about && <h2>{about.title}</h2>}
             {study.statement && <CaseStatement text={study.statement} />}
             {about && <CaseCopy bits={about.bits} />}
           </div>
           <dl className="cs-facts">
-            {factsOf(entry, current, study.site).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            {factsOf(entry, current, study).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
         </section>
 
@@ -72,8 +77,8 @@ export default function CaseStudy({ entry, related, current, next }: { entry: En
         )}
 
         {study.work.length > 0 && (
-          <section className="cs-did" aria-labelledby="what-we-did">
-            <h2 id="what-we-did">What we did.</h2>
+          <section className="cs-did" aria-label="What we did">
+            {!own && <h2>What we did.</h2>}
             <CaseWork work={study.work} client={{ name, image: entry.image }} />
           </section>
         )}

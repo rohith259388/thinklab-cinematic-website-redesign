@@ -1,0 +1,251 @@
+/* ── Careers hero: the team side by side, with one place still empty ── */
+
+.crh {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4.5svh, 56px);
+  min-height: min(100svh, 1150px);
+  padding: clamp(104px, 14svh, 160px) var(--gutter) clamp(20px, 3svh, 36px);
+}
+
+.crh-top {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 23em);
+  gap: 24px 48px;
+  align-items: end;
+}
+
+.crh h1 {
+  font-size: min(8.4vw, 15svh, 170px);
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: -.06em;
+}
+
+.crh h1 > span {
+  display: block;
+}
+
+.crh h1 > .crh-accent {
+  color: #644be2;
+}
+
+.crh-say {
+  color: #34352f;
+  font-size: clamp(16px, 1.2vw, 20px);
+  line-height: 1.45;
+}
+
+.crh-say p {
+  margin: 12px 0 clamp(14px, 2.4svh, 24px);
+}
+
+.crh-say .hero-cta {
+  margin: 0;
+}
+
+.crh-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px rgb(32 33 31 / .2);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.crh-status::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8b8798;
+  content: '';
+}
+
+.crh-status[data-open]::before {
+  background: #644be2;
+}
+
+/* The line-up */
+.crh-team {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr 1fr 1.3fr;
+  gap: 16px;
+  min-height: 260px;
+}
+
+.crh-team li {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #19171d;
+  animation: crh-rise 1s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.crh-team li:nth-child(2) { animation-delay: .07s; }
+.crh-team li:nth-child(3) { animation-delay: .14s; }
+.crh-team li:nth-child(4) { animation-delay: .3s; }
+
+/* Position only: the cards are never hidden while the page loads. */
+@keyframes crh-rise {
+  from { transform: translateY(70px); }
+}
+
+.crh-team img {
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.crh-tag {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  padding: 9px 15px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #fcfcf7;
+  color: #20211f;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+/* The empty place */
+.crh-team .crh-you {
+  background: #c6a8ff;
+}
+
+.crh-you a {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.crh-you a:focus-visible {
+  outline: 3px solid #20211f;
+  outline-offset: -7px;
+}
+
+.crh-you svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.crh-name {
+  fill: none;
+  stroke: #fcfcf7;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.crh-body {
+  fill: #d8c4ff;
+  stroke: #2b1c7a;
+  stroke-width: 3;
+  stroke-dasharray: 11 9;
+  stroke-linecap: round;
+  animation: crh-dash 1.6s linear infinite;
+}
+
+@keyframes crh-dash {
+  to { stroke-dashoffset: -40; }
+}
+
+.crh-plus {
+  transform-origin: 200px 220px;
+  transition: rotate .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+.crh-plus circle {
+  fill: #20211f;
+  transition: fill .3s;
+}
+
+.crh-plus path {
+  fill: none;
+  stroke: #fcfcf7;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.crh-you .crh-tag {
+  right: 14px;
+  width: fit-content;
+  margin-inline: auto;
+  background: #20211f;
+  color: #fcfcf7;
+  text-align: center;
+}
+
+.crh-role {
+  display: block;
+  animation: crh-role .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes crh-role {
+  from { transform: translateY(130%); }
+}
+
+@media (hover: hover) {
+  .crh-you a:hover .crh-plus {
+    rotate: 90deg;
+  }
+
+  .crh-you a:hover .crh-plus circle {
+    fill: #644be2;
+  }
+}
+
+/* Phones and upright tablets: words, then the team two by two. */
+@media (max-width: 760px), (orientation: portrait) {
+  .crh {
+    padding-top: clamp(100px, 12svh, 170px);
+  }
+
+  .crh-top {
+    grid-template-columns: 1fr;
+  }
+
+  .crh h1 {
+    font-size: min((100vw - var(--gutter) * 2) / 5.4, 11svh);
+  }
+
+  .crh-say {
+    max-width: 27em;
+  }
+
+  .crh-team {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(clamp(200px, 26vw, 300px), 1fr);
+    gap: 12px;
+  }
+
+  .crh-team li {
+    border-radius: 22px;
+  }
+
+  .crh-tag {
+    bottom: 10px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 14px;
+  }
+
+  .crh-you .crh-tag {
+    right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crh-team li,
+  .crh-body,
+  .crh-role {
+    animation: none;
+  }
+}

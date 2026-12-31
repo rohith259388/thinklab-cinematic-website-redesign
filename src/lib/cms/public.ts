@@ -217,7 +217,8 @@ export async function entries(kind: 'projects' | 'blog' | 'careers') {
           // 4. Both are legacy items: preserve the established curation order.
           return ai - bi;
         })
-    : fallback;
+    : // Clarins' address is the CMS one, which next.config.ts redirects to; the bundled copy has the old slug.
+      fallback.map((e) => (e.slug === 'clarins' ? { ...e, slug: 'clarins-australia-seo-ads' } : e));
 }
 
 /** '/about/' → 'about', '/blog/x' → 'blog/x', '/' or '' → '/' (the slug format CMS page documents use). */

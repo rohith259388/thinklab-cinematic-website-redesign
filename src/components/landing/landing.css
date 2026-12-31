@@ -164,7 +164,7 @@
   background-repeat: repeat-x;
 }
 
-/* ---- Wall hero: the five marketing pages (WallHero.tsx) ---- */
+/* ---- Wall hero: the marketing pages (WallHero.tsx) ---- */
 .wall-hero {
   /* Card width; the circle, its depth and the lens all follow from it (14 cards to a turn). */
   --w: clamp(186px, min(17.5vw, 31svh), 420px);

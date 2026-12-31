@@ -110,7 +110,7 @@ export const LANDING_IMG = {
     p5: px(7670683, 1200),
   },
   reels: {
-    hero: "/images/landing/reels-hero.jpg",
+    hero: "/images/landing/reels-shorts-hero.webp",
     phone: px(13250851, 900),
     ideation: px(39219855, 900),
     script: px(6593719, 900),
@@ -127,7 +127,7 @@ export const LANDING_IMG = {
     cta: px(4243663, 1600),
   },
   editing: {
-    hero: px(8100060, 1600),
+    hero: "/images/landing/video-editing-hero.webp",
     intro: px(8100067, 2400),
     cut: px(1188751, 1000),
     colour: px(8100065, 1000),
@@ -228,8 +228,6 @@ export const SERVICE_PROJECTS: Record<string, string[]> = {
     "just-in-time-electricals",
   ],
   "google-ads-agency-vijayawada": [
-    "clarins-australia-seo-ads",
-    "clarins",
     "sandhatri-amaraone",
     "urbanfit-gym",
     "all-aces-australia",

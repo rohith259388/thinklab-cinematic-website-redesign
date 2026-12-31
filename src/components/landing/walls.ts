@@ -12,6 +12,8 @@ export type WallKey =
   | "social-media-marketing"
   | "social-media-agency"
   | "content-marketing"
+  | "reels-shorts"
+  | "video-editing"
   | "seo-company-vijayawada"
   | "google-ads-agency-vijayawada"
   | "social-media-marketing-agency-vijayawada"
@@ -68,6 +70,24 @@ export const WALLS: Record<WallKey, WallCard[]> = {
     photo("notes", "Blogs"),
     words("Words with direction.", "ink"),
     photo("desk", "Strategy"),
+  ],
+  "reels-shorts": [
+    art(LANDING_IMG.reels.hero),
+    photo("reel-field", "Production"),
+    words("Hook.\nStory.\nPayoff.", "violet"),
+    photo("script", "Scripts"),
+    photo("reel", "Creators"),
+    words("Seconds to stop the scroll.", "ink"),
+    photo("chef", "Brand stories"),
+  ],
+  "video-editing": [
+    art(LANDING_IMG.editing.hero),
+    photo("timeline", "Editing"),
+    words("Cut.\nGrade.\nMix.", "violet"),
+    photo("mixer", "Sound design"),
+    photo("edit", "Colour grading"),
+    words("Raw footage. Polished finish.", "ink"),
+    photo("motion", "Motion graphics"),
   ],
   "seo-company-vijayawada": [
     art("/images/services/seo-company-vijayawada.webp"),

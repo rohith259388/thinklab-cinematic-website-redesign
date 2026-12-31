@@ -4,11 +4,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
-import PageHero from '@/components/ui/PageHero';
+import CareersHero from '@/components/careers/CareersHero';
 import { entries } from '@/lib/cms/public';
 import { Reveal } from '@/components/ui/Reveal';
 import { CAREERS_OPEN } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
+import '@/components/careers/careers.css';
 const defaultMetadata: Metadata = pageMetadata({
   title: 'Digital Marketing Jobs in Vijayawada',
   description: CAREERS_OPEN
@@ -23,19 +24,9 @@ export default async function CareersPage() {
     <CmsPage path="/careers">
       <>
         <StageSetter page="about" />
-        <div className="ink-surface">
-          <PageHero
-            page="about"
-            kicker={CAREERS_OPEN ? 'Make your next move' : 'Applications closed'}
-            title="Good minds."
-            accent="Great together."
-            body={
-              CAREERS_OPEN
-                ? 'Designers, builders, storytellers and problem solvers. Bring your curiosity to a team that turns ideas into work that matters.'
-                : 'These roles are currently inactive. We are not accepting applications right now — please check back later.'
-            }
-          />
-          <section className="editorial-wrap">
+        <div className="studio-content home-ink cr" data-occlude data-light-surface>
+          <CareersHero open={CAREERS_OPEN} roles={careers.map((job) => job.title)} />
+          <section id="roles" className="editorial-wrap">
             <div className="job-list">
               {careers.map((job, i) => (
                 <Reveal key={job.slug}>

@@ -58,6 +58,7 @@ html[data-pt="forward"] .cs-hero [data-pt-copy] > * { opacity: 0; }
 /* About: the statement, and the facts beside it */
 .cs-brief { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 23vw, 360px); gap: clamp(36px, 7vw, 130px); align-items: start; }
 .cs-brief > :first-child:empty { display: none; }
+.cs .cs-brief h2 { margin-bottom: .7em; font-size: clamp(32px, 3.4vw, 60px); line-height: 1; letter-spacing: -.055em; }
 .cs-statement { font-size: clamp(26px, 2.75vw, 48px); line-height: 1.16; letter-spacing: -.045em; text-wrap: pretty; }
 .cs-statement span { transition: color .35s; }
 .cs-statement [data-dim] { color: #a8a5b3; }
@@ -101,6 +102,7 @@ html[data-pt="forward"] .cs-hero [data-pt-copy] > * { opacity: 0; }
 .cs-act-copy > strong { font-size: clamp(28px, 2.7vw, 46px); font-weight: 400; line-height: 1.02; letter-spacing: -.05em; text-wrap: balance; }
 .cs-act .cs-copy { margin: clamp(14px, 2.4svh, 26px) 0 clamp(18px, 3svh, 30px); font-size: clamp(17px, 1.18vw, 19px); line-height: 1.45; color: #dcdae4; }
 .cs-act .cs-copy > * + * { margin-top: .7em; }
+.cs-act .cs-copy strong { color: #fcfcf7; }
 .cs-act .cs-copy ul:not([data-wide]) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr)); }
 .cs-act .cs-copy ul li { color: #fcfcf7; }
 .cs-act .cs-copy ul li::before, .cs-act .cs-flow li::after { color: #c5b0ff !important; }
@@ -112,21 +114,21 @@ html[data-pt="forward"] .cs-hero [data-pt-copy] > * { opacity: 0; }
 .cs-scene { display: block; width: 100%; height: auto; overflow: visible; }
 
 @media (min-width: 901px) {
-  /* Every stage shares one cell, so the page keeps its height whichever is open */
+  /* Every stage opens in the same place, as tall as its own words */
   .cs-work { display: grid; grid-template-columns: clamp(250px, 25vw, 440px) minmax(0, 1fr); grid-template-rows: repeat(var(--n), auto) 1fr; column-gap: clamp(28px, 4vw, 76px); }
   .cs-work > li { display: contents; }
   .cs-work h3 { grid-column: 1; }
-  .cs-act { grid-area: 1 / 2 / -1 / 3; visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
-  .cs-act > div { height: 100%; }
-  .cs-work [data-open] .cs-act { z-index: 1; visibility: visible; opacity: 1; transition: opacity .3s; }
+  .cs-act { display: none; grid-area: 1 / 2 / -1 / 3; align-self: start; }
+  .cs-work [data-open] .cs-act { display: block; animation: cs-show .3s; }
   .cs-work [data-open] h3 svg { transform: rotate(-90deg); }
   /* No words of its own: the drawing takes the room */
   .cs-act-in[data-copy="none"] { grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); min-height: clamp(400px, 60svh, 620px); }
   .cs-act-in { min-height: clamp(400px, 56svh, 620px); }
   .cs-act-in[data-copy="little"] .cs-copy { font-size: clamp(20px, 1.7vw, 30px); line-height: 1.32; letter-spacing: -.02em; }
-  .cs-act-in[data-copy="much"] { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .cs-act-in[data-copy="much"] { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); min-height: 0; }
   .cs-act-in[data-copy="much"] .cs-copy { font-size: clamp(16px, 1.12vw, 18px); line-height: 1.42; }
 }
+@keyframes cs-show { from { opacity: 0; } }
 /* The open drawing settles in, then breathes */
 @media (prefers-reduced-motion: no-preference) {
   .cs-work [data-open] .cs-scene [data-f] { animation: cs-in .8s cubic-bezier(.22, 1, .36, 1) backwards, cs-float 6s 1s ease-in-out infinite alternate; }

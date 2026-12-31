@@ -27,6 +27,8 @@ export type Case = {
   delivered: { title: string; items: string[] }[];
   more: Part[];
   site?: string;
+  /** "Industry: …" lines the copy opens with. When it gives its own facts, only those are shown. */
+  facts: { label: string; value: string }[];
 };
 
 type Node = { tag: 'p' | 'li' | 'h' | 'raw'; text: string; html?: string };
@@ -121,6 +123,10 @@ export function readCase(entry: LiveEntry & { html?: string }): Case {
     metrics.push({ value: value.text, label: label.text });
   }
 
+  const facts: Case['facts'] = [];
+  for (let m; (m = nodes[0]?.text.match(/^(industry|business model|services):\s*(\S.*)$/i)); nodes.shift())
+    facts.push({ label: m[1], value: m[2].replace(/\.$/, '') });
+
   let site: string | undefined;
   type Group = { title: string; numbered?: boolean; nodes: Node[] };
   const groups: Group[] = [{ title: '', nodes: [] }];
@@ -137,14 +143,14 @@ export function readCase(entry: LiveEntry & { html?: string }): Case {
     else groups[groups.length - 1].nodes.push(n);
   }
 
-  const c: Case = { metrics, opening: firstSentence(tidy(entry.summary)), work: [], delivered: [], more: [], site };
+  const c: Case = { metrics, opening: firstSentence(tidy(entry.summary)), work: [], delivered: [], more: [], site, facts };
   for (const g of groups) {
     if (!g.nodes.length) continue; // a title over other titles
     const part: Part = { title: g.title, bits: bits(g.nodes) };
     const lists = part.bits.flatMap((b) => (b.kind === 'list' ? b.items.map((i) => i.title) : b.kind === 'p' ? [b.text] : []));
     if (g.numbered) c.work.push(part);
     else if (/deliver|technolog/i.test(g.title)) c.delivered.push({ title: g.title.replace(/^think\s?lab digital solutions /i, 'We '), items: lists.flatMap(unglue) });
-    else if (/challenge|objective|problem|brief|goal/i.test(g.title) && !c.challenge) c.challenge = part;
+    else if (/challenge|objective|problem|brief|goal/i.test(g.title) && !/outcome/i.test(g.title) && !c.challenge) c.challenge = part;
     else if (/approach|solution/i.test(g.title) && !c.approach) c.approach = part;
     else if (/outcome|result|impact/i.test(g.title) && !c.outcome) c.outcome = part;
     else if (!c.about && !c.challenge && !c.approach && !c.work.length) c.about = part;

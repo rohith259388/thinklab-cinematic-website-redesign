@@ -1,0 +1,43 @@
+/* ── Careers: the site's paper page, opening on the team line-up (careers-hero.css) ── */
+
+.cr {
+  --gutter: clamp(20px, 5vw, 84px);
+  position: relative;
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* The roles, in ink on paper. */
+.cr .editorial-wrap {
+  max-width: none;
+  padding: clamp(28px, 4vw, 64px) var(--gutter) clamp(80px, 9vw, 150px);
+}
+
+.cr .job-list,
+.cr .job-row {
+  border-color: rgba(32, 33, 31, .2);
+}
+
+.cr .job-row h2 {
+  font-weight: 400;
+}
+
+.cr .job-row p {
+  color: #55534f;
+  font-size: 16px;
+}
+
+.cr a.job-row:hover {
+  color: #644be2;
+}
+
+/* Quieter, but still easy to read. */
+.cr .job-row.is-inactive {
+  color: #5f5d6b;
+  opacity: 1;
+}
+
+.cr .job-status-pill {
+  border-color: rgba(32, 33, 31, .28);
+  color: #55534f;
+}

@@ -1,0 +1,275 @@
+/* ── About page ────────────────────────────────────────────────────────────
+   The light surface, headings, stepped numerals, FAQ sheet and banner come from the home
+   page (.hx, home-sections.css). These are the pieces only About has. */
+
+/* The hero is part of the same light page, so the surface needs no rounded top. */
+.hx.abt {
+  border-radius: 0;
+}
+
+/* Opening: the title takes the width it needs, as on a service's page. */
+@media (min-width: 701px) and (orientation: landscape), (min-width: 1001px) {
+  .hx.abt .sv-open h1 {
+    font-size: min((100vw - var(--gutter) * 2) / 12.2, 22svh, 190px);
+  }
+}
+
+.hx.abt {
+  padding-bottom: clamp(20px, 3vw, 44px);
+}
+
+.hx.abt > .sv + .section-pad {
+  padding-top: clamp(80px, 9vw, 150px);
+}
+
+/* The numerals carry whole paragraphs here, so they step down less than on the home page. */
+.hx.abt .hx-step-num {
+  font-size: clamp(150px, 19vw, 340px);
+}
+
+.hx.abt .hx-steps > li:nth-child(2) {
+  margin-top: clamp(28px, 4vw, 72px);
+}
+
+.hx.abt .hx-steps > li:nth-child(3) {
+  margin-top: clamp(56px, 8vw, 144px);
+}
+
+/* ── Names on a moving line: brands, cities ── */
+.abt-strip {
+  padding-top: clamp(72px, 8vw, 140px);
+}
+
+.abt-strip > p {
+  margin-bottom: 26px;
+  padding-inline: var(--gutter);
+  color: #6b6978;
+  font-size: 17px;
+}
+
+.abt-strip span > span {
+  color: #20211f;
+  font-size: clamp(32px, 4.4vw, 72px);
+  letter-spacing: -.05em;
+}
+
+.abt-strip svg {
+  color: #644be2;
+}
+
+/* The marquee's fades are drawn for the dark pages. */
+.abt-strip .group > .pointer-events-none {
+  --tw-gradient-from: #f0f0e9;
+  background-image: linear-gradient(to right, #f0f0e9, rgba(240, 240, 233, 0));
+}
+
+.abt-strip .group > .pointer-events-none:last-child {
+  background-image: linear-gradient(to left, #f0f0e9, rgba(240, 240, 233, 0));
+}
+
+/* ── Founder: a sheet, the words beside the portrait ── */
+.abt-founder {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 6vw, 110px);
+  margin-top: clamp(72px, 8vw, 140px);
+  padding: clamp(24px, 3vw, 48px);
+  padding-left: var(--gutter);
+  border-radius: 40px;
+  background: #fcfcf7;
+}
+
+.abt-founder-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: clamp(20px, 3vw, 48px);
+}
+
+.hx .abt-founder h2 {
+  font-size: clamp(44px, 6.4vw, 116px);
+}
+
+.abt-founder-copy p {
+  max-width: 30em;
+  color: #34352f;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.45;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
+}
+
+.abt-founder-copy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.abt-founder-copy li {
+  padding: 10px 18px;
+  border: 1px solid rgba(32, 33, 31, .2);
+  border-radius: 999px;
+  color: #20211f;
+  font-size: 15px;
+}
+
+.abt .team-photo {
+  border-radius: var(--r, 28px);
+}
+
+/* ── Process: four stops on one line, on the silk ── */
+.abt-process {
+  margin-top: clamp(72px, 8vw, 140px);
+  padding: clamp(64px, 7vw, 120px) var(--gutter);
+  border-radius: 40px;
+  background: linear-gradient(80deg, rgba(5, 5, 5, .9), rgba(5, 5, 5, .6)), url("/images/art/silk-wide.webp") center / cover, #0d0b12;
+}
+
+.hx .abt-process h2,
+.hx .abt-process h3 {
+  color: #fcfcf7;
+}
+
+.hx .abt-process h2 .muted {
+  color: #c5b0ff;
+}
+
+.abt-process ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(48px, 6vw, 100px);
+}
+
+.abt-process li {
+  position: relative;
+  padding-right: clamp(20px, 2.4vw, 40px);
+}
+
+.abt-process li:not(:last-child)::before {
+  position: absolute;
+  top: 24px;
+  right: 12px;
+  left: 62px;
+  height: 1px;
+  background: rgba(197, 176, 255, .4);
+  content: "";
+}
+
+.abt-stop {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #c5b0ff;
+  color: #15141b;
+  font-size: 15px;
+}
+
+.abt-process h3 {
+  margin-top: 28px;
+  font-size: clamp(23px, 1.9vw, 32px);
+  line-height: 1.1;
+}
+
+.abt-process p {
+  margin-top: 14px;
+  color: #d3d0dc;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ── Team ── */
+.abt .team-portraits {
+  margin-top: 0;
+}
+
+.abt .team-portraits h3 {
+  color: #20211f;
+  font-size: clamp(22px, 1.9vw, 30px);
+}
+
+.abt .team-portraits p {
+  align-items: center;
+  color: #6b6978;
+  font-size: 16px;
+}
+
+.abt .team-portraits svg {
+  color: #644be2;
+  transition: transform .5s var(--ease);
+}
+
+.abt .team-portraits a:hover svg {
+  transform: rotate(45deg);
+}
+
+/* The heading here is longer than the home page's. */
+.hx.abt .hx-faq h2 {
+  font-size: min(5.2vw, 12svh, 96px);
+}
+
+/* ── Smaller screens ── */
+@media (max-width: 1000px) {
+  .abt-process ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 0;
+  }
+
+  .abt-process li:nth-child(2)::before {
+    content: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .abt-founder,
+  .abt-process {
+    border-radius: 30px;
+  }
+
+  .hx.abt .hx-steps > li:nth-child(n) {
+    margin-top: 0;
+  }
+
+  .abt-founder {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .abt-process ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .abt-process li:not(:last-child)::before,
+  .abt-process li:nth-child(2)::before {
+    top: 58px;
+    right: auto;
+    bottom: -28px;
+    left: 25px;
+    width: 1px;
+    height: auto;
+    content: "";
+  }
+
+  .abt-process li {
+    padding: 0 0 0 72px;
+  }
+
+  .abt-stop {
+    position: absolute;
+    top: 0;
+    left: -72px;
+  }
+
+  .abt-process h3 {
+    margin-top: 0;
+    padding-top: 12px;
+  }
+
+  .hx.abt .hx-faq h2 {
+    font-size: min(11vw, 7svh);
+  }
+}
