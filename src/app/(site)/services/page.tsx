@@ -1,10 +1,9 @@
 import CmsPage from '@/components/cms/Page';
 import { siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
-import { Mail, Phone } from 'lucide-react';
-import { BRAND, HOME_FAQS } from '@/lib/content';
+import { HOME_FAQS } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
-import ContactBook from '@/components/home/ContactBook';
+import HomeContact from '@/components/home/HomeContact';
 import BookTestimonials from '@/components/home/BookTestimonials';
 import ServicesClients from '@/components/services/ServicesClients';
 import ServicesRibbons from '@/components/services/ServicesRibbons';
@@ -17,7 +16,6 @@ import { SplitWords } from '@/components/ui/Reveal';
 import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import { pageMetadata } from '@/lib/seo';
 import '@/components/home/home-sections.css';
-import '@/components/home/contact-book.css';
 import '@/components/services/services.css';
 
 const defaultMetadata: Metadata = pageMetadata({
@@ -113,42 +111,7 @@ export default function ServicesPage() {
         </section>
 
         {/* 6. CONTACT — as on the home page */}
-        <section id="contact" className="home-contact hx-enquiry" aria-label="Contact Thinklab Digital Solutions">
-          <ContactBook source="services">
-            <h2>
-              <CmsText field="services.contact.title" split><SplitWords text="Tell us your goal." /></CmsText>
-              <br />
-              <span className="muted"><CmsText field="services.contact.accent" split><SplitWords text="We’ll plan it." /></CmsText></span>
-            </h2>
-            <p>
-              <CmsText field="services.contact.body">Share a few details and we’ll tell you which services will help first.</CmsText>
-            </p>
-            <ul className="home-contact-lines">
-              <li>
-                <a href={`mailto:${BRAND.email}`}>
-                  <span className="home-contact-icon"><Mail size={16} /></span>
-                  {BRAND.email}
-                </a>
-              </li>
-              {BRAND.phones.map((p) => (
-                <li key={p.href}>
-                  <a href={p.href}>
-                    <span className="home-contact-icon"><Phone size={16} /></span>
-                    {p.label} <span className="micro-label">{p.region}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="home-contact-next">
-              <h3><CmsText field="services.next.title">What happens next</CmsText></h3>
-              <ol>
-                <li><CmsText field="services.next.1">We reply within one business day.</CmsText></li>
-                <li><CmsText field="services.next.2">We get to know your goals on an introductory call.</CmsText></li>
-                <li><CmsText field="services.next.3">We propose the right scope of work for you.</CmsText></li>
-              </ol>
-            </div>
-          </ContactBook>
-        </section>
+        <HomeContact page="services" />
       </div>
     </CmsPage>
   );

@@ -1000,11 +1000,11 @@
   padding-block: clamp(4px, 1.4svh, 18px);
 }
 
-.hx .hx-contact h2 {
+.hx .hx-contact header h2 {
   font-size: min(6.1vw, 12svh, 116px);
 }
 
-.hx .hx-contact h2 .muted {
+.hx .hx-contact header h2 .muted {
   color: #644be2;
 }
 
@@ -1068,7 +1068,7 @@
     gap: 32px;
   }
 
-  .hx .hx-contact h2 {
+  .hx .hx-contact header h2 {
     font-size: clamp(46px, 9vw, 90px);
   }
 
@@ -1083,7 +1083,7 @@
     border-radius: 30px 30px 0 0;
   }
 
-  .hx .hx-contact h2 {
+  .hx .hx-contact header h2 {
     font-size: 13vw;
   }
 
@@ -1113,7 +1113,7 @@
     padding-bottom: clamp(16px, 3.6svh, 44px);
   }
 
-  .hx .hx-contact h2 {
+  .hx .hx-contact header h2 {
     font-size: min(6.1vw, 10.6svh, 108px);
   }
 

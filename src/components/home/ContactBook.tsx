@@ -9,8 +9,8 @@ const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
 });
 
 /**
- * The enquiry section. Without children it is the home page's short form. With children (the
- * Services pages) those are the details on the left and the form sits beside them.
+ * The enquiry section. Without children it is the short form (HomeContact). With children (the
+ * Projects page) those are the details on the left and the form sits beside them.
  */
 export default function ContactBook({ children, source = 'home', service }: { children?: ReactNode; source?: string; service?: string }) {
   const form = (

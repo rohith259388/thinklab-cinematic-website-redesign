@@ -54,9 +54,11 @@ export default function HomeHero() {
 
   useEffect(() => {
     const { ScrollTrigger } = ensureGsap();
+    // Held here, not read from the ref on each update: when the page is left, React clears the
+    // ref before this effect is cleaned up, and a scroll still gliding can update in between.
+    const el = hero.current!;
     // Gone before the company name reaches them, and then out of reach of clicks.
     const update = (p: number) => {
-      const el = hero.current!;
       el.style.opacity = (1 - p).toFixed(3);
       el.style.visibility = p < 1 ? 'visible' : 'hidden';
       el.style.transform = p ? `translate3d(0, ${(-p * 90).toFixed(1)}px, 0)` : '';

@@ -63,10 +63,10 @@
 .spc-post-body { display: block; padding: clamp(20px, 1.8vw, 30px); }
 .spc-post-body small { font-size: 15px; color: #5d5b66; }
 .spc-post-body h3 { margin-top: 8px; font-size: clamp(23px, 1.8vw, 32px); line-height: 1.08; text-wrap: balance; }
-.hx.spc-sheet .hx-enquiry { margin-top: clamp(84px, 9.5vw, 168px); }
+.hx.spc-sheet .hx-contact { margin-top: clamp(84px, 9.5vw, 168px); }
 
 .spc :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #644be2; outline-offset: 3px; }
-.spc :is(.grow-banner, .home-contact-intro) :is(a, button):focus-visible { outline-color: #c5b0ff; }
+.spc .grow-banner :is(a, button):focus-visible { outline-color: #c5b0ff; }
 
 @media (min-width: 700px) {
   .spc-posts { grid-template-columns: repeat(3, minmax(0, 1fr)); }

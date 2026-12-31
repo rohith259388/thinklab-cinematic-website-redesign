@@ -7,12 +7,14 @@ import { Suspense } from 'react';
 import { MapPin, Phone } from 'lucide-react';
 import { BRAND, CONTACT_META } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
-import PageHero from '@/components/ui/PageHero';
+import ContactSwing from '@/components/contact/ContactSwing';
 import Magnetic from '@/components/ui/Magnetic';
 import { Reveal, EnergyLine } from '@/components/ui/Reveal';
 import { CmsText } from '@/components/cms/Canvas';
-import { SecondaryButton } from '@/components/ui/SiteButton';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
 import { pageMetadata } from '@/lib/seo';
+import '@/components/home/home-sections.css';
+import '@/components/contact/contact.css';
 
 const LeadForm = dynamic(() => import('@/components/ui/LeadForm'), {
   loading: () => <div className="lf-sheet"><Loader minHeight={420} /></div>,
@@ -30,16 +32,16 @@ export default function ContactPage() {
   return <CmsPage path="/contact">{(
     <>
       <StageSetter page="contact" />
-      <div className="ink-surface">
-      <PageHero
-        page="contact"
-        kicker={CONTACT_META.kicker}
-        title="It starts with"
-        accent="a conversation."
-        body={CONTACT_META.body}
-      />
+      <div className="studio-content home-ink hx ct">
+        <header className="ct-open">
+          <ContactSwing />
+          <p className="ct-lead"><CmsText field="hero.body">{CONTACT_META.body}</CmsText></p>
+          <PrimaryButton href="#enquiry"><CmsText field="hero.button">Start a Conversation</CmsText></PrimaryButton>
+        </header>
+      </div>
 
-      <section className="mx-auto max-w-[1500px] px-5 pb-16 md:px-10 md:pb-24">
+      <div className="ink-surface">
+      <section id="enquiry" className="mx-auto max-w-[1500px] px-5 pb-16 md:px-10 md:pb-24">
         <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
           <Reveal>
             <Suspense fallback={<div className="lf-sheet"><Loader minHeight={420} /></div>}>

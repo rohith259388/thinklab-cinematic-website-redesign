@@ -1,14 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Mail, Phone, Plus } from 'lucide-react';
+import { ArrowUpRight, Plus } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
 import BookTestimonials from '@/components/home/BookTestimonials';
-import ContactBook from '@/components/home/ContactBook';
+import HomeContact from '@/components/home/HomeContact';
 import Accordion from '@/components/ui/Accordion';
 import GrowBanner from '@/components/ui/GrowBanner';
 import { Reveal, SplitWords } from '@/components/ui/Reveal';
 import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
-import { BRAND, LOCAL_SERVICES, SERVICES } from '@/lib/content';
+import { LOCAL_SERVICES, SERVICES } from '@/lib/content';
 import type { ServiceProject } from '@/lib/landing-pages';
 import type { LiveEntry } from '@/lib/live';
 import type { RelatedLinks } from '@/lib/related';
@@ -19,7 +19,6 @@ import StageSteps from './StageSteps';
 import WhyReasons from './WhyReasons';
 import { LOCAL_SHOW, SHOW, studioPhoto } from './show';
 import '@/components/home/home-sections.css';
-import '@/components/home/contact-book.css';
 import './services.css';
 import './service-page.css';
 
@@ -378,40 +377,8 @@ export default function ServicePage({ entry, related, projects }: {
           </nav>
         )}
 
-        {/* CONTACT — as on the Services page, with this service already chosen */}
-        <section id="contact" className="home-contact hx-enquiry" aria-label="Contact Thinklab Digital Solutions">
-          <ContactBook source={`services/${entry.slug}`} service={formService}>
-            {doc.closing ? (
-              <>
-                <h2 className="sd-closing"><TwoTone text={doc.closing.heading!.text} /></h2>
-                {doc.closing.body.map((b) => <p key={b.i}>{rich(b.text)}</p>)}
-              </>
-            ) : (
-              <>
-                <h2><SplitWords text="Tell us your goal." /><br /><span className="muted"><SplitWords text="We’ll plan it." /></span></h2>
-                <p>Share a few details and we’ll tell you what will help first.</p>
-              </>
-            )}
-            <ul className="home-contact-lines">
-              <li>
-                <a href={`mailto:${BRAND.email}`}><span className="home-contact-icon"><Mail size={16} /></span>{BRAND.email}</a>
-              </li>
-              {BRAND.phones.map((p) => (
-                <li key={p.href}>
-                  <a href={p.href}><span className="home-contact-icon"><Phone size={16} /></span>{p.label} <span className="micro-label">{p.region}</span></a>
-                </li>
-              ))}
-            </ul>
-            <div className="home-contact-next">
-              <h3>What happens next</h3>
-              <ol>
-                <li>We reply within one business day.</li>
-                <li>We get to know your goals on an introductory call.</li>
-                <li>We propose the right scope of work for you.</li>
-              </ol>
-            </div>
-          </ContactBook>
-        </section>
+        {/* CONTACT — as on the home page, with this service already chosen and its own photo */}
+        <HomeContact page={entry.slug} service={formService} />
       </div>
     </>
   );

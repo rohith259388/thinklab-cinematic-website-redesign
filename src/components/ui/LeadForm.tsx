@@ -29,10 +29,10 @@ export default function LeadForm({
   /** Given: the caller supplies the page around the form and shows the thank-you (ContactBook). */
   onSent?: (name: string) => void;
 }) {
-  // The home page shows a short version; the Contact page has every field.
-  const compact = source === 'home';
-  // The Services pages ask for the same few fields, under the form's own heading.
-  const short = compact || source.startsWith('services') || source === 'projects';
+  // The home and service pages show a short version; the Contact page has every field.
+  const compact = source === 'home' || source === 'reviews' || source.startsWith('services');
+  // The Projects page asks for the same few fields, under the form's own heading.
+  const short = compact || source === 'projects';
   const SendButton = compact ? PrimaryButton : SecondaryButton;
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
@@ -107,7 +107,7 @@ export default function LeadForm({
 
   const fields = (
     <form onSubmit={submit} aria-label="Project enquiry form">
-      {/* On the home page the section's own heading introduces the form. */}
+      {/* On those pages the section's own heading introduces the form. */}
       {!compact && <h3 className="lf-title">Tell us what you have in mind.</h3>}
 
       <div className="lf-grid">
@@ -195,7 +195,7 @@ export default function LeadForm({
         >
           {status === 'sending' ? 'Sending your message' : 'Send your enquiry'}
         </SendButton>
-        {/* The Services pages already say this in the steps beside the form. */}
+        {/* The Projects page already says this in the steps beside the form. */}
         {(compact || !short) && <p className="lf-note">We reply within one business day.</p>}
       </div>
     </form>

@@ -1,20 +1,18 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import StageSetter from '@/components/experience/StageSetter';
-import ContactBook from '@/components/home/ContactBook';
+import HomeContact from '@/components/home/HomeContact';
 import GrowBanner from '@/components/ui/GrowBanner';
 import ServiceOpening from '@/components/services/ServiceOpening';
 import SolutionPanels from '@/components/services/SolutionPanels';
 import StageSteps from '@/components/services/StageSteps';
 import WhyReasons from '@/components/services/WhyReasons';
 import { PrimaryButton, SecondaryButton } from '@/components/ui/SiteButton';
-import { BRAND } from '@/lib/content';
 import type { ServiceProject } from '@/lib/landing-pages';
 import type { ContentBlock, LiveEntry } from '@/lib/live';
 import '@/components/home/home-sections.css';
-import '@/components/home/contact-book.css';
 import '@/components/services/services.css';
 import '@/components/services/service-page.css';
 import './strategic-planning-cards.css';
@@ -208,18 +206,7 @@ export default function StrategicPlanningCards({ entry, projects, insights }: {
           </section>
         )}
 
-        <section id="contact" className="home-contact hx-enquiry" aria-label="Contact Thinklab Digital Solutions">
-          <ContactBook source="services/strategic-planning" service="Strategic Planning">
-            <h2>Let’s plan it <span className="muted">together.</span></h2>
-            <p>Share a few details about your goals and we’ll take it from there.</p>
-            <ul className="home-contact-lines">
-              <li><a href={`mailto:${BRAND.email}`}><span className="home-contact-icon"><Mail size={16} /></span>{BRAND.email}</a></li>
-              {BRAND.phones.map((p) => (
-                <li key={p.href}><a href={p.href}><span className="home-contact-icon"><Phone size={16} /></span>{p.label} <span className="micro-label">{p.region}</span></a></li>
-              ))}
-            </ul>
-          </ContactBook>
-        </section>
+        <HomeContact page="strategic-planning" service="Strategic Planning" />
       </div>
     </div>
   );

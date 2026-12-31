@@ -1,0 +1,135 @@
+/* The Reviews page: the Services page's layout (services.css) with the clients' words in it. */
+
+/* ── Every review, one at a time (.sv-show) ── */
+/* A plain card with the client's logo, as on the Projects page */
+.rvw-panel { display: grid; place-items: center; overflow: hidden; border-radius: clamp(20px, 2.2vw, 32px); background: #fff; }
+.rvw-panel img { width: min(calc(var(--w) * 30%), 68%); height: auto; }
+.rvw-words blockquote { font-size: clamp(24px, min(2.75vw, 5.2svh), 52px); line-height: 1.2; letter-spacing: -.035em; text-wrap: pretty; color: #20211f; }
+.rvw-words figcaption { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: clamp(16px, 4svh, 44px); font-size: clamp(17px, 1.3vw, 21px); line-height: 1.45; color: #44424d; }
+.rvw-words b { display: block; font-weight: 500; color: #20211f; }
+.rvw-words .sv-orb:hover i { background: #20211f; color: #fcfcf7; transform: scale(1.1) rotate(45deg); }
+.rvw-words .sv-orb:focus-visible { outline: 3px solid #644be2; outline-offset: 4px; border-radius: 50%; }
+
+@media (min-height: 540px) {
+  .rvw-list { position: relative; flex: 1; min-height: 0; touch-action: pan-y; }
+  .rvw-list > li { position: absolute; inset: 0; pointer-events: none; }
+  .rvw-list > li[data-at="now"] { pointer-events: auto; }
+  .rvw-list > li:not(:first-child) .rvw-panel { background: none; } /* one card stays; only the logo in it changes */
+  .rvw-panel img { opacity: 0; transition: opacity .25s, transform .7s var(--ease); }
+  .rvw-list > [data-at="past"] img { transform: translateY(-34px); }
+  .rvw-list > [data-at="next"] img { transform: translateY(34px); }
+  .rvw-list > [data-at="now"] img { opacity: 1; transition: opacity .5s .2s, transform .8s .12s var(--ease); }
+  .rvw-words { opacity: 0; transition: opacity .25s, transform .7s var(--ease); }
+  .rvw-list > [data-at="past"] .rvw-words { transform: translateY(-34px); }
+  .rvw-list > [data-at="next"] .rvw-words { transform: translateY(34px); }
+  .rvw-list > [data-at="now"] .rvw-words { opacity: 1; transition: opacity .5s .2s, transform .8s .12s var(--ease); }
+}
+@media (min-height: 540px) and (orientation: landscape) {
+  .rvw-list { margin: 0 var(--gutter); container-type: size; }
+  .rvw-list > li { display: flex; align-items: center; }
+  .rvw-panel { flex: none; width: min(100cqh, 42vw); height: 100%; }
+  .rvw-words { width: min(40vw, max(740px, 66svh)); margin-inline: auto; }
+}
+@media (min-height: 540px) and (orientation: portrait) {
+  .rvw-show { --words: clamp(290px, 36svh, 350px); }
+  .hx .rvw-show .sv-stage h2 { font-size: min(12.4vw, 7.4svh, 104px); }
+  .rvw-show .sv-do { flex-direction: column; gap: 0; }
+  .rvw-list > li { display: flex; flex-direction: column; }
+  .rvw-panel { flex: 1; width: 100%; min-height: 0; }
+  .rvw-words { display: flex; flex: 0 0 var(--words); flex-direction: column; justify-content: space-between; padding-top: 18px; }
+  .rvw-words blockquote { font-size: clamp(23px, min(6.2vw, 3.2svh), 40px); }
+  .rvw-words figcaption { margin-top: 10px; }
+  .rvw-words .sv-orb { width: 96px; }
+}
+/* Too short to hold still: a row to swipe */
+@media (max-height: 539px) {
+  .rvw-list { display: flex; gap: 14px; margin-top: 20px; padding: 0 var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rvw-list > li { flex: none; width: min(420px, 82vw); scroll-snap-align: start; }
+  .rvw-panel { height: 160px; }
+  .rvw-words { padding-top: 16px; }
+  .rvw-words blockquote { font-size: 22px; }
+  .rvw-words .sv-orb { display: none; }
+}
+
+/* ── In their own words: the home page's ring (.hx-ring), with a sliding strip of logos below ── */
+.rvw-step { z-index: 1; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fcfcf7; box-shadow: 0 10px 28px -12px rgb(44 28 122 / .35), inset 0 0 0 1px rgb(100 75 226 / .16); color: #2b1c7a; transition: background-color .3s, color .3s; }
+.rvw-step:focus-visible { outline: 3px solid #644be2; outline-offset: 4px; }
+@media (hover: hover) { .rvw-step:hover { background: #20211f; color: #fcfcf7; } }
+.hx .rvw-voiced { padding-top: clamp(84px, 11svh, 120px); }
+.hx .rvw-voiced h2 { font-size: min(12.4vw, 11svh, 120px); }
+.hx .rvw-ring .hx-ring-stage { padding-bottom: clamp(24px, 4svh, 48px); }
+.hx .rvw-ring .hx-ring-card { gap: clamp(16px, 2.6svh, 28px); }
+.hx .rvw-ring .hx-ring-card[data-place="2"] { visibility: hidden; transition: transform 1.1s var(--ease), opacity .7s, visibility 0s 1.1s; }
+.rvw-tile { position: relative; display: grid; place-items: center; overflow: hidden; background: #fff; }
+.rvw-tile > span { position: relative; width: calc(var(--k) * var(--wide)); aspect-ratio: var(--shape); overflow: hidden; }
+.rvw-tile img { position: absolute; max-width: none; }
+.rvw-tile[data-fill] > span { width: 165%; }
+.hx .rvw-ring blockquote { max-width: none; padding: 0; font-size: inherit; line-height: inherit; letter-spacing: 0; text-indent: 0; }
+/* The heading's words start where the review's do; its opening mark hangs to the left of both */
+.rvw-ring blockquote p:first-child { max-width: 20em; font-size: clamp(24px, min(2.8vw, 4.7svh), 50px); line-height: 1.12; letter-spacing: -.045em; text-indent: -.4em; text-wrap: balance; }
+.rvw-ring blockquote p + p { max-width: 44em; margin-top: clamp(20px, 3.4svh, 40px); font-size: clamp(16px, min(1.28vw, 2.2svh), 22px); line-height: 1.5; text-wrap: pretty; opacity: .86; }
+.rvw-ring figcaption i { font-style: normal; }
+.rvw-ring figcaption i::before { content: "·"; margin: 0 .5em; }
+.hx .rvw-ring .hx-ring-foot { justify-content: center; gap: 14px; }
+.rvw-ring .rvw-step { flex: none; }
+.hx .rvw-ring .hx-ring-logos { position: relative; display: flex; gap: 8px; width: min(100%, 1180px); padding-inline: 9%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000); }
+.hx .rvw-ring .hx-ring-logos button { flex: none; width: clamp(150px, 12.6vw, 200px); height: clamp(84px, 11.4svh, 112px); padding: 6px; border-radius: 26px; }
+.hx .rvw-ring .hx-ring-logos .rvw-tile { --k: clamp(40px, 5.4svh, 54px); display: grid; width: 100%; height: 100%; border-radius: 20px; background: #fff; }
+.hx .rvw-ring .hx-ring-logos img { padding: 0; object-fit: fill; }
+.hx-ring-logos button:focus-visible { outline: 3px solid #644be2; outline-offset: -3px; }
+
+/* Upright screens: the section is as tall as its card, not the screen */
+@media (max-width: 700px), (max-width: 1000px) and (orientation: portrait) {
+  .hx .rvw-voiced { min-height: 0; padding-block: clamp(56px, 12vw, 96px) clamp(32px, 7vw, 56px); }
+  .hx .rvw-ring .hx-ring-stage { flex: none; }
+  .hx .rvw-ring .hx-ring-card { width: 78vw; }
+}
+/* Phones: the home page's card, its size and shape, filled by the whole review. Everything in it is
+   measured in --u, a 327th of the card's width, so it is laid out the same on every phone; --size
+   (words.ts) gives a shorter review larger letters, so that each one
+   reaches the foot, less a twentieth for a little air above the name. */
+@media (max-width: 700px) {
+  .hx .rvw-ring .hx-ring-card { --u: calc((100vw - var(--gutter) * 2 - 26px) / 327); width: calc(var(--u) * 327); min-height: calc(var(--u) * 415); gap: calc(var(--u) * 10); padding: calc(var(--u) * 22); }
+  .hx .rvw-ring blockquote { display: flex; flex: 1; flex-direction: column; }
+  .rvw-ring blockquote p:first-child { max-width: none; font-size: calc(var(--u) * 23); line-height: 1.14; letter-spacing: -.035em; }
+  .rvw-ring blockquote p + p { max-width: none; margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * var(--size) * .95); line-height: 1.38; }
+  .hx .rvw-ring figcaption { gap: 0; font-size: calc(var(--u) * 12.5); line-height: 1.35; }
+  .hx .rvw-ring figcaption b { font-size: calc(var(--u) * 17); line-height: 1.2; }
+  .rvw-ring figcaption i { display: block; }
+  .rvw-ring figcaption i::before { content: none; }
+  /* The logos the full width of the screen, the arrows side by side under them */
+  .hx .rvw-ring .hx-ring-foot { flex-flow: row wrap; gap: 14px 12px; }
+  .hx .rvw-ring .hx-ring-logos { flex: none; order: -1; width: 100vw; margin-inline: calc(var(--gutter) * -1); padding-inline: calc(50vw - 70px); mask-image: none; }
+  .hx .rvw-ring .hx-ring-logos button { width: 140px; height: 82px; padding: 5px; border-radius: 22px; }
+  .hx .rvw-ring .hx-ring-logos .rvw-tile { --k: 38px; border-radius: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .rvw-words, .rvw-panel img { transition: none !important; } }
+
+/* ── Opening: the headline, with violet silk crossing beneath it ── */
+.hx .rvw-top { position: relative; display: flex; flex-direction: column; align-items: center; min-height: min(100svh, 1240px); padding: clamp(104px, 16.2svh, 210px) var(--gutter) clamp(20px, 3.6svh, 40px); overflow: clip; text-align: center; }
+.rvw-top > * { position: relative; z-index: 1; }
+.rvw-top .rvw-silk { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rvw-top-label { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 1.9vw, 34px); align-self: stretch; }
+.rvw-top-label::before, .rvw-top-label::after { content: ""; flex: 0 1 min(12.5vw, 240px); height: 1px; background: linear-gradient(90deg, transparent, #9c82ee); }
+.rvw-top-label::after { transform: scaleX(-1); }
+.rvw-top-label > span { padding: .92em 1.2em .8em 1.5em; border: 1px solid #a996ee; border-radius: 99px; background: rgb(240 233 255 / .55); font-size: clamp(14px, 1.12vw, 22px); font-weight: 500; line-height: 1; letter-spacing: .26em; text-transform: uppercase; color: #5b3fdb; }
+.hx .rvw-top h1 { margin-top: clamp(24px, 6.4svh, 74px); font-size: clamp(52px, min(6vw, 11.6svh), 150px); font-weight: 500; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
+.rvw-top-lead { max-width: 24em; margin-top: clamp(14px, 3svh, 36px); font-size: clamp(18px, min(1.75vw, 3.1svh), 36px); line-height: 1.38; text-wrap: balance; color: #4a4a50; }
+/* The logos at the foot, as on the Services page, with room above them for the silk */
+.rvw-top .sv-clients { margin-top: auto; }
+.rvw-top-cta { margin-bottom: clamp(104px, 18svh, 230px); margin-top: clamp(18px, 4.2svh, 48px); }
+.rvw-top-cta .hero-cta { margin: 0; }
+.rvw-top-cta .hero-cta-label { font-size: 17px; }
+.rvw-top-cta .hero-cta-spark { display: none; }
+
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+  .hx .rvw-top h1 { font-size: 8.6vw; }
+  .rvw-top-lead { font-size: 24px; }
+}
+@media (max-width: 700px) {
+  .hx .rvw-top { padding-top: clamp(100px, 15.5svh, 150px); }
+  .hx .rvw-top h1 { margin-top: clamp(20px, 4svh, 38px); font-size: min(15.4vw, 9.4svh); }
+  .rvw-top h1 > span { display: block; }
+  .rvw-top-label > span { font-size: 13px; }
+}
+@media (max-height: 480px) { .hx .rvw-top { padding-top: 84px; } .hx .rvw-top h1 { margin-top: 12px; font-size: 48px; } .rvw-top-label { display: none; } }

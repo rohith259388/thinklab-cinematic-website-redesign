@@ -1,0 +1,45 @@
+/* ── Contact page opening: a bulb swings on a cord and wipes the headline ── */
+.studio-content.ct { border-radius: 0; }
+.ct-open { --bulb: clamp(120px, 24svh, 250px); --gap: clamp(8px, 1.6svh, 18px); position: relative; display: flex; flex-direction: column; align-items: center; min-height: min(100svh, 1080px); padding: clamp(92px, 13svh, 150px) var(--gutter) clamp(26px, 5svh, 56px); overflow: clip; text-align: center; }
+.ct-words { display: grid; align-self: stretch; margin-block: auto calc(var(--bulb) + var(--gap) * 2.6); font-size: min(13.6vw, 18.6svh, 230px); line-height: .9; letter-spacing: -.066em; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+.ct-words > * { grid-area: 1 / 1; display: grid; justify-items: center; align-content: center; margin: 0; font-size: 1em; font-weight: 400; line-height: inherit; letter-spacing: inherit; }
+.ct-words span { display: block; width: max-content; }
+.hx .ct-words h1 { font-size: 1em; line-height: .9; letter-spacing: -.066em; color: #644be2; }
+.ct-need { visibility: hidden; color: #20211d; }
+.ct-words[data-ready] .ct-need[data-on] { visibility: visible; }
+
+.ct-drop { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: ct-drop 1.3s cubic-bezier(.22, 1.2, .36, 1) both; }
+.ct-gap { position: absolute; width: 1px; height: var(--gap); }
+/* The rope: a dark twisted cord, its lit side, its strands, and a soft shadow on the paper */
+.ct-rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; }
+.ct-rope-core { stroke: #1d1b18; stroke-width: var(--rope, 6px); }
+.ct-rope-lit { stroke: #6e685c; stroke-width: calc(var(--rope, 6px) * .42); transform: translateX(calc(var(--rope, 6px) * -.13)); }
+.ct-rope-twist { stroke: #1d1b18; stroke-width: calc(var(--rope, 6px) * .8); stroke-dasharray: 2.4 3.4; }
+.ct-rope-shade { transform: translateX(17px); stroke: #5d5a52; stroke-opacity: .055; }
+.ct-rope-shade path:nth-child(1) { stroke-width: 14px; }
+.ct-rope-shade path:nth-child(2) { stroke-width: 9px; }
+.ct-rope-shade path:nth-child(3) { stroke-width: 5px; }
+.ct-bulb { position: absolute; top: -3px; left: calc(var(--bulb) * -100 / 280); height: var(--bulb); aspect-ratio: 200 / 280; transform-origin: 50% 3px; will-change: transform; pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; }
+.ct-bulb[data-held] { cursor: grabbing; }
+/* A larger place to take hold of it */
+.ct-bulb i { position: absolute; inset: 4% -22% -12%; border-radius: 45%; }
+.ct-bulb svg { position: relative; display: block; width: 100%; height: 100%; }
+.ct-lit { opacity: var(--lit, 1); }
+/* Its light on the paper, and its shadow */
+.ct-bulb::before { content: ""; position: absolute; top: 69%; left: 50%; width: 330%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 206 112 / .72), rgb(255 219 150 / .36) 40%, rgb(255 226 170 / 0)); transform: translate(-50%, -50%); opacity: var(--lit, 1); pointer-events: none; }
+.ct-bulb::after { content: ""; position: absolute; z-index: -1; inset: 84% 2% -12% 18%; border-radius: 50%; background: #3d3a33; opacity: .3; filter: blur(13px); }
+@keyframes ct-drop { from { transform: translateY(-75svh); } }
+
+.ct-lead { position: relative; z-index: 1; margin-top: auto; max-width: 33em; font-size: clamp(18px, 1.5vw, 25px); line-height: 1.4; text-wrap: balance; color: #34352f; }
+.ct-open .hero-cta { position: relative; z-index: 3; margin: clamp(16px, 2.8svh, 28px) 0 0; }
+.ct-open .hero-cta-label { font-size: 16px; }
+#enquiry { scroll-margin-top: 40px; padding-top: clamp(56px, 7vw, 110px); }
+
+@media (max-width: 700px) {
+  .ct-open { --bulb: min(33vw, 21svh); --gap: 9px; }
+  .ct-words { font-size: min(13.4vw, 12svh); }
+  .ct-drop { --rope: 5px; }
+  .ct-rope-shade { transform: translateX(12px); }
+}
+@media (max-height: 480px) { .ct-open { --bulb: 96px; --gap: 4px; padding-block: 84px 14px; } .ct-words { font-size: min(13.6vw, 15.5svh); } .ct-lead { display: none; } .ct-open .hero-cta { margin-top: auto; } }
+@media (prefers-reduced-motion: reduce) { .ct-drop { animation: none; } }

@@ -15,7 +15,7 @@ import GrowBanner from "@/components/ui/GrowBanner";
 import StageSetter from "@/components/experience/StageSetter";
 import HomeHero from "@/components/home/HomeHero";
 import ServicesShow from "@/components/services/ServicesShow";
-import ContactBook from "@/components/home/ContactBook";
+import HomeContact from "@/components/home/HomeContact";
 import InsightsBento from "@/components/home/InsightsBento";
 import { entries, siteContent } from "@/lib/cms/public";
 import { CmsText } from "@/components/cms/Canvas";
@@ -319,49 +319,7 @@ export default async function HomePage() {
             </section>
 
             {/* 7. CONTACT */}
-            <section id="contact" className="hx-contact" aria-label="Contact Thinklab Digital Solutions">
-              <div className="hx-contact-main">
-                <header>
-                  <h2>
-                    <CmsText field="home.contact.title" split><SplitWords text="It starts with" /></CmsText>
-                    <br />
-                    <span className="muted">
-                      <CmsText field="home.contact.accent" split><SplitWords text="a conversation." /></CmsText>
-                    </span>
-                  </h2>
-                  <p>
-                    <CmsText field="home.contact.body">
-                      Share a few details about your project and we’ll take it from there.
-                    </CmsText>
-                  </p>
-                </header>
-                <ul className="hx-contact-lines">
-                  <li>
-                    <span>Email</span>
-                    <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
-                  </li>
-                  {BRAND.phones.map((p) => (
-                    <li key={p.href}>
-                      <span>{p.region}</span>
-                      <a href={p.href}>{p.label}</a>
-                    </li>
-                  ))}
-                </ul>
-                <ContactBook />
-              </div>
-              <div className="hx-contact-photo">
-                <img
-                  src="/images/services/studio/crm-services-full.webp"
-                  srcSet="/images/services/studio/crm-services-640.webp 640w, /images/services/studio/crm-services-full.webp 896w"
-                  sizes="(max-width: 1000px) 90vw, 40vw"
-                  width={896}
-                  height={1152}
-                  alt="A woman smiling on a phone call while taking notes at her desk"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </section>
+            <HomeContact />
           </div>
         </>
       }
