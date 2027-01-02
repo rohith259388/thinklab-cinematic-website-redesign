@@ -1,10 +1,10 @@
 /** `word` finishes the heading "We do …"; `at` keeps the subject in the frame; `photo` is its file, where that isn't the service's own id. */
 export const SHOW: Record<string, { word: string; body: string; alt: string; at: string; photo?: string }> = {
   'digital-marketing': { word: 'marketing.', body: 'Search, ads and social that reach people when they’re ready to buy.', alt: 'Two people filming a product in a daylight studio', at: '36% 50%' },
-  'website-development': { word: 'websites.', body: 'Fast, beautiful websites that turn visits into enquiries and sales.', alt: 'Two designers checking a shop’s web page on a laptop and a phone, with page sketches on the table', at: '66% 50%', photo: 'web-duo' },
+  'website-development': { word: 'websites.', body: 'Fast, beautiful websites that turn visits into enquiries and sales.', alt: 'Web developer at a desk by the window, checking a furniture shop’s new website on the monitor beside the code', at: '64% 50%', photo: 'web-developer' },
   'brand-strategy': { word: 'branding.', body: 'A clear position, look and voice that people remember and trust.', alt: 'Hands choosing colour samples beside packaging boxes', at: '36% 50%' },
   'workflow-automation': { word: 'automation.', body: 'Replies, reminders and routine work that take care of themselves.', alt: 'Man at a desk checking an automation flow on a large monitor', at: '70% 50%', photo: 'automation-desk' },
-  'crm-services': { word: 'CRM.', body: 'Every lead and conversation in one place, so no one is forgotten.', alt: 'Account manager on a headset call, with a board of customers on the monitor', at: '60% 50%', photo: 'crm-call' },
+  'crm-services': { word: 'CRM.', body: 'Every lead and conversation in one place, so no one is forgotten.', alt: 'Business owner holding a phone with a customer’s profile and history on it, taking notes beside a laptop', at: '52% 50%', photo: 'crm-phone' },
   'strategic-planning': { word: 'planning.', body: 'Know what to do first, what it costs and what it should bring back.', alt: 'Strategist pinning notes to a planning wall', at: '90% 50%' },
   'pr-events': { word: 'events.', body: 'Launches and stories that get people in the room, and talking after.', alt: 'Guests laughing together at a daytime launch event', at: '25% 50%' },
   // Not a service: the photo of a page below.

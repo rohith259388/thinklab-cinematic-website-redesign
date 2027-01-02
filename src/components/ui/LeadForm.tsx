@@ -29,8 +29,8 @@ export default function LeadForm({
   /** Given: the caller supplies the page around the form and shows the thank-you (ContactBook). */
   onSent?: (name: string) => void;
 }) {
-  // The home and service pages show a short version; the Contact page has every field.
-  const compact = source === 'home' || source === 'reviews' || source.startsWith('services');
+  // The home, About, Reviews and service pages show a short version; the Contact page has every field.
+  const compact = ['home', 'about', 'reviews'].includes(source) || source.startsWith('services');
   // The Projects page asks for the same few fields, under the form's own heading.
   const short = compact || source === 'projects';
   const SendButton = compact ? PrimaryButton : SecondaryButton;
