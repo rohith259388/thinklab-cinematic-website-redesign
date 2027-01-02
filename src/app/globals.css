@@ -5825,17 +5825,11 @@ html.js .intro-overlay {
 }
 
 .grow-banner-kicker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   font-size: 13px;
   letter-spacing: .2em;
   text-transform: uppercase;
   color: #c5b0ff;
-}
-
-.grow-banner-kicker svg {
-  color: #e4c390;
 }
 
 .grow-banner h2 {

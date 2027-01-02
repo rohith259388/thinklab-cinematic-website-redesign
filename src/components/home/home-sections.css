@@ -513,29 +513,30 @@
   object-fit: contain;
 }
 
-/* ── Growth session: a window that opens to the full width ── */
+/* ── Growth session: a card that opens like a window ── */
 .hx .hx-banner-wrap {
   padding-top: clamp(96px, 12vw, 212px);
 }
 
 .hx .grow-banner--home {
   isolation: isolate;
-  max-width: none;
-  min-height: min(100svh, 1080px);
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 1320px;
+  min-height: clamp(360px, 62svh, 580px);
   border: 0;
   border-radius: 40px;
   background: linear-gradient(80deg, rgba(5, 5, 5, .84), rgba(5, 5, 5, .3) 62%, transparent), url("/images/art/silk-wide.webp") center / cover;
 }
 
 .hx .grow-banner--home .grow-banner-copy {
-  width: 58%;
-  padding: clamp(84px, 12svh, 120px) 0 clamp(32px, 6svh, 64px) var(--gutter);
+  width: 50%;
+  padding: clamp(32px, 5svh, 56px) 0 clamp(32px, 5svh, 56px) clamp(32px, 4.6vw, 76px);
 }
 
 /* The team, standing in a ring of light */
 .hx .grow-banner--home > img {
   z-index: 0;
-  right: max(3vw, calc(50% - 860px));
+  right: 4%;
   width: auto;
   max-width: 46%;
   height: 90%;
@@ -547,7 +548,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  right: max(3vw, calc(50% - 860px));
+  right: 4%;
   bottom: -16%;
   height: 96%;
   aspect-ratio: 1;
@@ -565,8 +566,8 @@
 
 .hx .grow-banner h2 {
   max-width: 6em;
-  margin: clamp(12px, 2.4svh, 22px) 0 clamp(16px, 3.4svh, 30px);
-  font-size: clamp(52px, min(8.1vw, 17svh), 160px);
+  margin: clamp(10px, 1.8svh, 18px) 0 clamp(14px, 2.6svh, 24px);
+  font-size: clamp(44px, min(5.4vw, 12svh), 92px);
   font-weight: 400;
   line-height: .92;
   letter-spacing: -.068em;
@@ -1626,13 +1627,13 @@
   .hx .grow-banner--home {
     flex-direction: column;
     align-items: stretch;
-    min-height: min(100svh, 1080px);
+    min-height: 0;
     background: linear-gradient(0deg, transparent, rgba(5, 5, 5, .66) 62%), url("/images/art/silk-wide.webp") 30% center / cover;
   }
 
   .hx .grow-banner--home .grow-banner-copy {
     width: 100%;
-    padding: clamp(40px, 9svh, 76px) var(--gutter) 0;
+    padding: clamp(30px, 5svh, 52px) clamp(24px, 6vw, 52px) 0;
   }
 
   .hx .grow-banner--home small {
@@ -1643,25 +1644,23 @@
   .hx .grow-banner--home > img {
     position: relative;
     right: auto;
-    flex: 1 1 0;
     width: 100%;
     max-width: none;
-    height: auto;
-    min-height: 210px;
+    height: clamp(240px, 36svh, 400px);
     margin: 18px 0 0;
     object-position: bottom;
   }
 
   .hx .grow-banner--home::before {
     right: 50%;
-    bottom: -11svh;
-    width: min(94vw, 43svh);
+    bottom: -7svh;
+    width: min(80vw, 38svh);
     height: auto;
     translate: 50% 0;
   }
 
   .hx .grow-banner h2 {
-    font-size: min(16.4vw, 9.4svh);
+    font-size: clamp(40px, 11.6vw, 76px);
   }
 }
 

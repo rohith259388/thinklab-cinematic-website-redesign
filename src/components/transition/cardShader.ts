@@ -57,19 +57,10 @@ export function isProjectCover(src?: string, slug?: string): boolean {
   return slug === 'amigo-ai' || Boolean(src && /amigo-ai-banner/i.test(src));
 }
 
-const DARK_LOGO_SLUGS = new Set([
-  'forge-arc-shopify-website-development',
-  'bhaskara-homes-by-pvr-group',
-  'avocado-brownies',
-  'urbanfit-gym',
-  's-b-legal-australia',
-  'sell-buy-legal',
-  'sandhatri-amaraone',
-]);
-
-/** True for white/light-on-transparent marks and dark-backed badges that sit on dark card surfaces. */
-export function isDarkLogoCard(slug?: string): boolean {
-  return Boolean(slug && DARK_LOGO_SLUGS.has(slug));
+/** All logo project cards and heroes render on white card surfaces (`#ffffff`). */
+export function isDarkLogoCard(_slug?: string): boolean {
+  void _slug;
+  return false;
 }
 
 export const CARD_VERT = /* glsl */ `

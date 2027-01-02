@@ -3,10 +3,11 @@ import { SplitWords } from '@/components/ui/Reveal';
 import { BRAND } from '@/lib/content';
 import ContactBook from './ContactBook';
 
-/** The photo beside the form, by page: the home page, /services, /reviews, then each service. Files are in
+/** The photo beside the form, by page: home, about, /services, /reviews, then each service. Files are in
     /images/services/studio; `at` keeps the subject in the frame. None repeats its page's "We do" photo. */
 const PHOTOS: Record<string, { file: string; alt: string; at?: string }> = {
   home: { file: 'crm-services', alt: 'A woman smiling on a phone call while taking notes at her desk' },
+  about: { file: 'crm-services', alt: 'A woman smiling on a phone call while taking notes at her desk' },
   services: { file: 'team-talk', alt: 'A team and their client laughing over coffee at a table in a bright office', at: '60% 40%' },
   reviews: { file: 'team-talk', alt: 'A team and their client laughing over coffee at a table in a bright office', at: '60% 40%' },
   'digital-marketing': { file: 'campaign-wall', alt: 'A marketing team going through campaign ideas on a large screen', at: '50% 40%' },
@@ -61,7 +62,7 @@ export default function HomeContact({ page = 'home', service }: {
             </li>
           ))}
         </ul>
-        <ContactBook source={['home', 'services', 'reviews'].includes(page) ? page : `services/${page}`} service={service} />
+        <ContactBook source={['home', 'services', 'reviews', 'about'].includes(page) ? page : `services/${page}`} service={service} />
       </div>
       <div className="hx-contact-photo">
         {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}

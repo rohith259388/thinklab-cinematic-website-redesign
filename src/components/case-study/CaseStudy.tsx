@@ -4,6 +4,7 @@ import StageSetter from '@/components/experience/StageSetter';
 import ArticleFaqSection from '@/components/content/ArticleFaqSection';
 import type { WorkItem } from '@/components/projects/data';
 import type { LiveEntry } from '@/lib/live';
+import GrowBanner from '@/components/ui/GrowBanner';
 import type { ArticleFaqData } from '@/lib/cms/schema';
 import type { RelatedLinks } from '@/lib/related';
 import { readCase, type Case, type Part } from './case';
@@ -33,12 +34,28 @@ function factsOf(entry: Entry, current: WorkItem, { site, facts }: Case) {
   ] as const).filter(([, value]) => value);
 }
 
-const Panel = ({ part, tone }: { part: Part; tone: string }) => (
+/** The Reviews page's card, smaller. */
+const Grow = () => (
+  <GrowBanner
+    person="solo"
+    className="cs-grow"
+    title="Your story could be next."
+    text="Share your goals and we’ll map out a clear path to get there."
+    button="Let’s build something together"
+  />
+);
+
+const Panel = ({ part, tone, grow }: { part: Part; tone: string; grow: boolean }) => (
   <article className="cs-card" data-tone={tone}>
     <h2>{part.title}</h2>
     <CaseCopy bits={part.bits} />
+    {grow && <Grow />}
   </article>
 );
+
+/** Roughly how tall a part's copy is, in characters: a list item takes a line of its own. */
+const lengthOf = (part: Part) =>
+  part.bits.reduce((sum, b) => sum + (b.kind === 'p' ? b.text.length + 40 : b.kind === 'list' ? b.items.reduce((n, i) => n + Math.max(90, i.title.length + (i.body?.length ?? 0)), 90) : 160), 0);
 
 /**
  * A project page. The copy is sorted into its parts by readCase, and a part with nothing in it is
@@ -51,6 +68,8 @@ export default function CaseStudy({ entry, related, current, next }: { entry: En
   const { about, challenge, approach, outcome } = study;
   // Copy that opens with its own facts is a complete brief: its headings are used, not the page's.
   const own = study.facts.length > 0;
+  // The "Your story could be next" card fills the shorter of the two panels, where the room is.
+  const growIn = challenge && (!approach || lengthOf(challenge) < lengthOf(approach)) ? 'challenge' : 'approach';
 
   return (
     <div className="cs">
@@ -71,8 +90,8 @@ export default function CaseStudy({ entry, related, current, next }: { entry: En
 
         {(challenge || approach) && (
           <section className="cs-pair" data-one={!challenge || !approach || undefined}>
-            {challenge && <Panel part={challenge} tone="paper" />}
-            {approach && <Panel part={approach} tone="lilac" />}
+            {challenge && <Panel part={challenge} tone="paper" grow={growIn === 'challenge'} />}
+            {approach && <Panel part={approach} tone="lilac" grow={growIn === 'approach'} />}
           </section>
         )}
 
@@ -82,6 +101,8 @@ export default function CaseStudy({ entry, related, current, next }: { entry: En
             <CaseWork work={study.work} client={{ name, image: entry.image }} />
           </section>
         )}
+
+        {!challenge && !approach && <Grow />}
 
         {(outcome || study.delivered.length > 0) && (
           <section className="cs-end">

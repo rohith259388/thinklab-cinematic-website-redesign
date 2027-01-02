@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Sparkles } from 'lucide-react';
 import { PrimaryButton } from '@/components/ui/SiteButton';
 import PersonImage from '@/components/ui/PersonImage';
 
@@ -27,7 +26,7 @@ export default function GrowBanner({
   return (
     <section className={`grow-banner ${className}`} data-person={person} aria-label="Book a growth session">
       <div className="grow-banner-copy">
-        <span className="grow-banner-kicker">Growth session <Sparkles size={14} aria-hidden="true" /></span>
+        <span className="grow-banner-kicker">Growth session</span>
         <h2>{title}</h2>
         <p>{text}</p>
         <PrimaryButton href={href}>{button}</PrimaryButton>

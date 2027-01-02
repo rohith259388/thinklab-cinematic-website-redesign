@@ -75,13 +75,33 @@ html[data-pt="forward"] .cs-hero [data-pt-copy] > * { opacity: 0; }
 /* The challenge, and the answer to it */
 .cs-body > .cs-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 20px); margin-inline: clamp(12px, 1.6vw, 26px); margin-top: clamp(56px, 5vw, 92px); }
 .cs-pair[data-one] { grid-template-columns: minmax(0, 1fr); }
-.cs-card { padding: clamp(26px, 3.4vw, 60px); border-radius: clamp(24px, 2.6vw, 40px); background: #fcfcf7; }
+.cs-card { display: flex; flex-direction: column; padding: clamp(26px, 3.4vw, 60px); border-radius: clamp(24px, 2.6vw, 40px); background: #fcfcf7; }
 .cs-card[data-tone="lilac"] { background: #c5b0ff; }
 .cs-card[data-tone="lilac"] .cs-copy { color: #20211f; }
 .cs-card[data-tone="lilac"] ul li::before { color: #4a2fd0; }
 .cs-card .cs-copy { margin-top: clamp(22px, 2.6vw, 44px); }
-.cs-pair[data-one] .cs-card { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px clamp(24px, 4vw, 70px); }
-.cs-pair[data-one] .cs-copy { margin-top: 0; }
+.cs-pair[data-one] .cs-card { display: grid; grid-template-columns: 1fr 1.6fr; grid-template-rows: auto 1fr; gap: clamp(24px, 2.2vw, 40px) clamp(24px, 4vw, 70px); }
+.cs-pair[data-one] .cs-copy { grid-area: 1 / 2 / span 2; margin-top: 0; }
+
+/* "Your story could be next", small: in the room a panel leaves free, or a slim band of its own.
+   Its contents are sized by its own width (cqw), so one set of rules fits every place it lands in. */
+.cs .hx .cs-grow { --rise: 24px; container-type: inline-size; display: block; flex: none; max-width: none; min-height: 0; overflow: visible; border: 0; border-radius: clamp(20px, 1.8vw, 30px); background: linear-gradient(90deg, rgb(12 9 24 / .8), rgb(12 9 24 / .3) 62%, transparent), url("/images/art/silk-wide.webp") 30% 42% / cover; }
+.cs .cs-body > .cs-grow { --rise: clamp(24px, 3.4vw, 56px); margin-inline: clamp(12px, 1.6vw, 26px); }
+.cs .cs-card .cs-grow { width: 100%; margin: auto 0 0; }
+.cs-card:has(.cs-grow) .cs-copy { margin-bottom: clamp(40px, 3.2vw, 56px); }
+.cs-pair[data-one] .cs-card .cs-copy { margin-bottom: 0; }
+.cs .hx .cs-grow .grow-banner-copy { width: 68%; padding: clamp(24px, 3.6cqw, 54px) 0 clamp(24px, 3.6cqw, 54px) clamp(20px, 3.8cqw, 60px); }
+.cs .hx .cs-grow :is(.grow-banner-kicker, small) { display: none; }
+.cs .hx .cs-grow h2 { max-width: none; margin: 0 0 10px; font-size: clamp(28px, 4.9cqw, 58px); line-height: 1; letter-spacing: -.055em; }
+.cs .hx .cs-grow p { max-width: 27em; margin: 0 0 22px; font-size: clamp(16px, 2.2cqw, 18px); line-height: 1.38; text-wrap: balance; }
+/* She looks over the card's edge */
+.cs .hx .cs-grow > img { position: absolute; right: 4%; bottom: 0; width: clamp(140px, 27cqw, 290px); max-width: none; height: calc(100% + var(--rise)); margin: 0; object-fit: cover; object-position: top; border-radius: 0 0 24px; }
+/* Narrow: she stands beside the words, behind the end of the button */
+@container (max-width: 440px) {
+  .cs .hx .cs-grow .grow-banner-copy { width: 100%; padding-right: 20px; }
+  .cs .hx .cs-grow :is(h2, p) { max-width: 58%; }
+  .cs .hx .cs-grow > img { right: 8px; width: min(40cqw, 160px); height: auto; }
+}
 
 /* ── 3. What we did: a list, and a stage for the open one ── */
 .cs .cs-did > h2 { font-size: clamp(46px, min(7.2vw, 13svh), 128px); line-height: .96; letter-spacing: -.062em; }
@@ -192,8 +212,9 @@ html[data-pt="forward"] .cs-hero [data-pt-copy] > * { opacity: 0; }
   .cs-facts > div, .cs-facts > div:last-child { border-bottom: 0; }
   .cs-facts > [data-wide] { grid-column: 1 / -1; }
   .cs-body > .cs-pair { grid-template-columns: minmax(0, 1fr); margin-inline: 12px; }
-  .cs-pair[data-one] .cs-card { display: block; }
+  .cs-pair[data-one] .cs-card { display: flex; }
   .cs-pair[data-one] .cs-copy { margin-top: 22px; }
+  .cs-pair[data-one] .cs-card .cs-copy { margin-bottom: 28px; }
   .cs-card { padding: 28px 22px 30px; }
 
   /* The list folds open in place */

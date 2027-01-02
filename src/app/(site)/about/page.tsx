@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import { Loader } from '@/components/ui/Loader';
 import CmsPage from '@/components/cms/Page';
-import { siteContent } from '@/lib/cms/public';
+import { entries, siteContent } from '@/lib/cms/public';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { coverProps } from '@/lib/dims';
@@ -9,8 +9,8 @@ import { team } from '@/lib/live';
 import { ArrowUpRight } from 'lucide-react';
 import { ABOUT, ABOUT_FAQS, CTA } from '@/lib/content';
 import StageSetter from '@/components/experience/StageSetter';
-import GrowBanner from '@/components/ui/GrowBanner';
-import ServicesRibbons from '@/components/services/ServicesRibbons';
+import HomeContact from '@/components/home/HomeContact';
+import AboutDome from '@/components/about/AboutDome';
 import ServicesClients from '@/components/services/ServicesClients';
 import Marquee from '@/components/ui/Marquee';
 import { Reveal, SplitWords } from '@/components/ui/Reveal';
@@ -46,28 +46,26 @@ function Title({ field, title, accent }: { field: string; title: string; accent:
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const projects = await entries('projects');
   return <CmsPage path="/about">{(
     <>
       <StageSetter page="about" />
       {/* The home page's light surface (.hx), with About's own pieces (.abt). */}
       <div className="studio-content home-ink hx abt">
-        {/* ——— OPENING: the service pages' hero; strategists, designers and engineers are three ribbons that join into one ——— */}
+        {/* ——— OPENING: inside a dome of client work, the headline in the middle ——— */}
         <div className="sv">
-          <header className="sv-open section-pad">
-            <ServicesRibbons count={3} seed={2} />
+          <AboutDome pages={projects.map((p) => p.slug)}>
             <h1>
-              <span><CmsText field="hero.title" split><SplitWords text="Curious minds." /></CmsText></span>{' '}
-              <span className="sv-accent"><CmsText field="hero.accent" split><SplitWords text="Real ambition." /></CmsText></span>
+              <span data-line><CmsText field="hero.title">Curious minds.</CmsText></span>{' '}
+              <span data-line className="abd-accent"><CmsText field="hero.accent">Real ambition.</CmsText></span>
             </h1>
-            <p className="sv-open-lead">
+            <p data-line className="abd-lead">
               <CmsText field="hero.body">We are strategists, designers and engineers with one shared belief: your next big idea deserves a team that cares as much as you do.</CmsText>
             </p>
-            <div className="sv-open-cta">
-              <PrimaryButton href="/contact">{CTA.contact}</PrimaryButton>
-            </div>
-            <ServicesClients />
-          </header>
+            <PrimaryButton href="/contact">{CTA.contact}</PrimaryButton>
+          </AboutDome>
+          <ServicesClients />
         </div>
 
         {/* ——— HISTORY / MISSION / VISION: stepped columns under silk numerals ——— */}
@@ -164,15 +162,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <div className="hx-banner-wrap">
-          <GrowBanner
-            className="grow-banner--home"
-            person="solo"
-            title={<CmsText field="about.banner.title">Let’s build something good.</CmsText>}
-            text={<CmsText field="about.banner.body">Tell us what you’re building. We’ll tell you, honestly, how we can help.</CmsText>}
-            button={CTA.contact}
-          />
-        </div>
+        <HomeContact page="about" />
       </div>
     </>
   )}</CmsPage>;

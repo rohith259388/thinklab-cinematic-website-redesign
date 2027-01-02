@@ -7,13 +7,6 @@
   border-radius: 0;
 }
 
-/* Opening: the title takes the width it needs, as on a service's page. */
-@media (min-width: 701px) and (orientation: landscape), (min-width: 1001px) {
-  .hx.abt .sv-open h1 {
-    font-size: min((100vw - var(--gutter) * 2) / 12.2, 22svh, 190px);
-  }
-}
-
 .hx.abt {
   padding-bottom: clamp(20px, 3vw, 44px);
 }
